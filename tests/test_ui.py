@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from onboarding.presentation.web import views
+from onboarding.presentation.web import view_helpers
 from onboarding.presentation.web.dependencies import templates
 
 WEB = Path(__file__).resolve().parents[1] / "src/onboarding/presentation/web"
@@ -81,12 +81,14 @@ def test_text_and_badges_meet_wcag_aa(mode, fg, bg):
 
 
 def test_tones_and_labels():
-    assert views.tone("fast_track") == "ok" and views.tone("needs_attention") == "warn"
-    assert views.tone("high_risk") == "risk" and views.tone("processing") == "info"
-    assert views.tone("whatever") == "neutral"
     assert (
-        views.label("high_risk") == "High risk"
-        and views.label("mandatory_documents") == "Mandatory documents"
+        view_helpers.tone("fast_track") == "ok" and view_helpers.tone("needs_attention") == "warn"
+    )
+    assert view_helpers.tone("high_risk") == "risk" and view_helpers.tone("processing") == "info"
+    assert view_helpers.tone("whatever") == "neutral"
+    assert (
+        view_helpers.label("high_risk") == "High risk"
+        and view_helpers.label("mandatory_documents") == "Mandatory documents"
     )
 
 
@@ -102,14 +104,14 @@ def _step(name, status="done", duration=1.0):
 
 
 def test_timeline_groups_steps_into_four_stages():
-    stages = views.timeline([_step("received"), _step("gate"), _step("read_file", "started", None),
+    stages = view_helpers.timeline([_step("received"), _step("gate"), _step("read_file", "started", None),
                              _step("extract", duration=2.5)])  # fmt: skip
     by = {s["key"]: s for s in stages}
     assert [s["key"] for s in stages] == ["intake", "reading", "verification", "decision"]
     assert by["intake"]["status"] == "done" and by["intake"]["duration"] == 2.0
     assert by["reading"]["status"] == "running" and by["reading"]["duration"] == 2.5
     assert by["verification"]["status"] == "pending" and by["decision"]["steps"] == []
-    assert views.timeline([_step("routing", "failed")])[3]["status"] == "failed"
+    assert view_helpers.timeline([_step("routing", "failed")])[3]["status"] == "failed"
 
 
 # ── rendering from plain data ───────────────────────────────────────────────────
@@ -137,7 +139,7 @@ def test_dashboard_renders_three_queues_with_counts():
 
 def test_inbox_keeps_the_filter_in_its_polling_url():
     html = _render("inbox.html", rows=[], status="flagged", queue=None, nav="inbox",
-                   email_filters=views.EMAIL_FILTERS, queue_filters=views.QUEUE_FILTERS)  # fmt: skip
+                   email_filters=view_helpers.EMAIL_FILTERS, queue_filters=view_helpers.QUEUE_FILTERS)  # fmt: skip
     assert 'hx-get="/inbox/rows?status=flagged"' in html and "No emails match" in html
 
 

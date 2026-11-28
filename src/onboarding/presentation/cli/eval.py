@@ -128,10 +128,9 @@ def main() -> None:
                 deps=deps, storage_for=bootstrap.storage, today=REFERENCE_DATE,
                 max_workers=4 if mode == "live" else 1,
             )  # fmt: skip
-            with Session(engine) as session:
-                fields, case = collect_case(
-                    session, case_id, answer, run, deps.schemas, counting.calls
-                )
+            fields, case = collect_case(
+                bootstrap.unit_of_work(sessions), case_id, answer, run, deps.schemas, counting.calls
+            )
             all_fields += fields
             cases.append(case)
             print(f"{case_id}: {case.email_status} → {case.queue} (confidence {case.confidence}), "

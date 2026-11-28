@@ -16,7 +16,7 @@ from onboarding.infrastructure.database.models import Decision, OnboardingReques
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
-from onboarding.presentation.web import dependencies, views
+from onboarding.presentation.web import dependencies, view_helpers
 from onboarding.presentation.web import main as app_module
 from onboarding.presentation.web.routes import streams
 from tests.fakes import FakeEmbedder, FakeLLM
@@ -117,7 +117,7 @@ def test_stream_snapshot_renders_the_timeline(web):
     assert email["status"] == "onboarding"
     assert [s["step"] for s in steps][:2] == ["received", "gate"]
     html = dependencies.templates.get_template("_timeline.html").render(
-        stages=views.timeline(steps)
+        stages=view_helpers.timeline(steps)
     )
     assert "Intake" in html and "Is it an onboarding request?" in html and "rules" in html
 

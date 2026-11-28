@@ -11,7 +11,7 @@ from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from onboarding.application.use_cases import chat_about_case
 from onboarding.presentation import bootstrap
-from onboarding.presentation.web import dependencies, views
+from onboarding.presentation.web import dependencies, view_helpers
 from onboarding.presentation.web.dependencies import templates
 
 router = APIRouter()
@@ -21,9 +21,9 @@ SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
 def snapshot(email_id: uuid.UUID) -> tuple[dict, list[dict]]:
-    with dependencies.session_factory()() as session:
-        email = views.email_view(session, email_id) or {}
-        steps = [views.step_view(s) for s in views.all_steps(session, email_id)]
+    queries = dependencies.email_queries()
+    email = queries.email(email_id) or {}
+    steps = [view_helpers.step_view(s) for s in queries.steps(email_id)]
     return email, steps
 
 
@@ -38,7 +38,7 @@ async def email_stream(request: Request, email_id: uuid.UUID) -> StreamingRespon
         sent_timeline = sent_header = ""
         while not await request.is_disconnected():
             email, steps = await run_in_threadpool(snapshot, email_id)
-            html = timeline_template.render(stages=views.timeline(steps))
+            html = timeline_template.render(stages=view_helpers.timeline(steps))
             if html != sent_timeline:
                 sent_timeline = html
                 yield f"event: timeline\ndata: {json.dumps({'html': html})}\n\n"
@@ -61,7 +61,10 @@ async def chat_stream(request_id: uuid.UUID, message_id: uuid.UUID) -> Streaming
             embedder=bootstrap.embedder(), search=dependencies.knowledge_search(),
         ):  # fmt: skip
             if event["type"] == "done":
-                event = {**event, "html": views.render_answer(event["content"], event["citations"])}
+                event = {
+                    **event,
+                    "html": view_helpers.render_answer(event["content"], event["citations"]),
+                }
             yield f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
 
     return StreamingResponse(

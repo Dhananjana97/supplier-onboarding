@@ -68,7 +68,9 @@ def test_case_end_to_end_on_recordings(case_id, db_session, tmp_path, request):
         storage_for=bootstrap.storage,
     )  # fmt: skip
     db_session.expire_all()
-    fields, case = collect_case(db_session, case_id, ANSWERS[case_id], run, SCHEMAS, llm.calls)
+    fields, case = collect_case(
+        bootstrap.unit_of_work(factory), case_id, ANSWERS[case_id], run, SCHEMAS, llm.calls
+    )
 
     assert case.email_status == ANSWERS[case_id]["email_status"]
     assert case.queue == ANSWERS[case_id]["queue"], (case.confidence, case.critical_wrong)

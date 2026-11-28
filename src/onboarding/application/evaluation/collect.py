@@ -2,30 +2,18 @@
 
 from pathlib import Path
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
 from onboarding.application.evaluation.accuracy import CaseResult, FieldResult, compare
 from onboarding.application.evaluation.runner import CaseRun
+from onboarding.domain.entities import Attachment
 from onboarding.domain.enums import DocType, DocumentStatus
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.extraction.document_schema import DocumentSchema
-from onboarding.infrastructure.database.models import (
-    Attachment,
-    Document,
-    Email,
-    ExtractedField,
-    OnboardingRequest,
-    Page,
-    PipelineStep,
-)
 
 
-def file_format(session: Session, attachment: Attachment) -> str:
+def file_format(uow: UnitOfWork, attachment: Attachment) -> str:
     suffix = Path(attachment.filename).suffix.lower()
     if suffix == ".pdf":
-        image = session.scalar(
-            select(Page.id).where(Page.attachment_id == attachment.id, Page.image_path.is_not(None))
-        )
+        image = any(p.image_path for p in uow.documents.pages(attachment.id))
         return "scanned_pdf" if image else "text_pdf"
     return {".png": "photo", ".jpg": "photo", ".jpeg": "photo", ".xlsx": "xlsx", ".csv": "csv"}.get(
         suffix, suffix.lstrip(".")
@@ -33,15 +21,20 @@ def file_format(session: Session, attachment: Attachment) -> str:
 
 
 def collect_case(
-    session: Session,
+    uow: UnitOfWork,
     case_id: str,
     answer: dict,
     run: CaseRun,
     schemas: dict[DocType, DocumentSchema],
     llm_calls: int,
 ) -> tuple[list[FieldResult], CaseResult]:
-    email = session.get(Email, run.email_id) if run.email_id else None
-    request = session.get(OnboardingRequest, run.request_id) if run.request_id else None
+    with uow:
+        return _collect(uow, case_id, answer, run, schemas, llm_calls)
+
+
+def _collect(uow, case_id, answer, run, schemas, llm_calls):
+    email = uow.emails.get(run.email_id) if run.email_id else None
+    request = uow.requests.get(run.request_id) if run.request_id else None
     case = CaseResult(
         case=case_id, expected_email_status=answer["email_status"],
         email_status=email.status.value if email else None, expected_queue=answer["queue"],
@@ -51,19 +44,13 @@ def collect_case(
     fields: list[FieldResult] = []
     if request is None:
         return fields, case
-    attachments = {
-        a.filename: a
-        for a in session.scalars(select(Attachment).where(Attachment.request_id == request.id))
-    }
+    attachments = {a.filename: a for a in uow.requests.attachments(request.id)}
+    extracted = uow.documents.documents(request.id, statuses=[DocumentStatus.EXTRACTED])
     for file_entry in answer["files"]:
         att = attachments.get(file_entry["file"])
-        fmt = file_format(session, att) if att else "missing"
+        fmt = file_format(uow, att) if att else "missing"
         docs = (
-            session.scalars(
-                select(Document)
-                .where(Document.attachment_id == att.id, Document.status == DocumentStatus.EXTRACTED)
-                .order_by(Document.first_page)
-            ).all()
+            sorted((d for d in extracted if d.attachment_id == att.id), key=lambda d: d.first_page)
             if att else []
         )  # fmt: skip
         for exp_doc in file_entry["documents"]:
@@ -77,10 +64,7 @@ def collect_case(
                 None,
             )
             doc = doc or next((d for d in docs if d.doc_type is doc_type), None)
-            got = (
-                {f.name: f for f in session.scalars(select(ExtractedField).where(ExtractedField.document_id == doc.id))}
-                if doc else {}
-            )  # fmt: skip
+            got = {f.name: f for f in uow.documents.fields(doc.id)} if doc else {}
             for spec in schemas[doc_type].fields:
                 expected = exp_doc["fields"].get(spec.name)
                 f = got.get(spec.name)
@@ -95,10 +79,9 @@ def collect_case(
                 ))  # fmt: skip
                 if spec.critical and outcome != "correct":
                     case.critical_wrong.append(f"{doc_type.value}.{spec.name}")
-    steps = session.scalars(select(PipelineStep).where(PipelineStep.email_id == email.id)).all()
     timed = [
         (s.step, (s.finished_at - s.started_at).total_seconds())
-        for s in steps
+        for s in uow.steps.for_email(email.id)
         if s.finished_at and s.started_at
     ]
     if timed:

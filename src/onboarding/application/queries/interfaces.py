@@ -3,7 +3,15 @@
 import uuid
 from typing import Protocol
 
-from onboarding.application.queries.dtos import ChunkText
+from onboarding.application.queries.dtos import (
+    CaseData,
+    ChunkText,
+    EmailView,
+    InboxRow,
+    NavCounts,
+    QueueSummary,
+    StepRow,
+)
 from onboarding.domain.enums import KbKind
 
 
@@ -20,3 +28,33 @@ class KnowledgeSearch(Protocol):
         ...
 
     def chunks(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, ChunkText]: ...
+
+
+class InboxQueries(Protocol):
+    def rows(
+        self, *, limit: int = 200, status: str | None = None, queue: str | None = None
+    ) -> list[InboxRow]:
+        """Newest first, optionally filtered by email status and / or request queue (D-P8i)."""
+        ...
+
+    def nav_counts(self) -> NavCounts: ...
+
+
+class DashboardQueries(Protocol):
+    def queue(self, status: str, newest: int) -> QueueSummary: ...
+
+    def count(self, statuses: list[str]) -> int:
+        """Requests in any of these statuses."""
+        ...
+
+
+class EmailLiveQueries(Protocol):
+    def email(self, email_id: uuid.UUID) -> EmailView | None: ...
+
+    def steps(self, email_id: uuid.UUID) -> list[StepRow]:
+        """In start order."""
+        ...
+
+
+class CaseQueries(Protocol):
+    def case(self, request_id: uuid.UUID) -> CaseData | None: ...

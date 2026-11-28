@@ -10,7 +10,13 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from onboarding.application.evaluation.runner import PipelineDeps
-from onboarding.application.queries.interfaces import KnowledgeSearch
+from onboarding.application.queries.interfaces import (
+    CaseQueries,
+    DashboardQueries,
+    EmailLiveQueries,
+    InboxQueries,
+    KnowledgeSearch,
+)
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
@@ -19,6 +25,10 @@ from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.database.connection import sync_sessionmaker
+from onboarding.infrastructure.database.queries.case import SqlCaseQueries
+from onboarding.infrastructure.database.queries.dashboard import SqlDashboardQueries
+from onboarding.infrastructure.database.queries.email_live import SqlEmailLiveQueries
+from onboarding.infrastructure.database.queries.inbox import SqlInboxQueries
 from onboarding.infrastructure.database.queries.knowledge_search import SqlKnowledgeSearch
 from onboarding.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
 from onboarding.infrastructure.document_types import get_document_schemas
@@ -52,6 +62,22 @@ def uow_factory(sessions: SessionFactory | None = None) -> Callable[[], UnitOfWo
 
 def knowledge_search(sessions: SessionFactory | None = None) -> KnowledgeSearch:
     return SqlKnowledgeSearch(sessions or session_factory())
+
+
+def inbox_queries(sessions: SessionFactory | None = None) -> InboxQueries:
+    return SqlInboxQueries(sessions or session_factory())
+
+
+def dashboard_queries(sessions: SessionFactory | None = None) -> DashboardQueries:
+    return SqlDashboardQueries(sessions or session_factory())
+
+
+def email_queries(sessions: SessionFactory | None = None) -> EmailLiveQueries:
+    return SqlEmailLiveQueries(sessions or session_factory())
+
+
+def case_queries(sessions: SessionFactory | None = None) -> CaseQueries:
+    return SqlCaseQueries(sessions or session_factory())
 
 
 def storage(root: Path | None = None) -> FileStorage:

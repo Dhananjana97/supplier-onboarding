@@ -86,6 +86,12 @@ def approval_verdict(uow: UnitOfWork, request: OnboardingRequest):
     return can_approve(request.status, mandatory_failed, form_missing)
 
 
+def approval_status(uow: UnitOfWork, request_id: uuid.UUID):
+    """Whether the officer may approve now, and why not (shown on the case page)."""
+    with uow:
+        return approval_verdict(uow, _request(uow, request_id))
+
+
 def _matched_supplier(uow: UnitOfWork, request_id: uuid.UUID) -> Supplier | None:
     """The supplier the request matched in code (D-P6b code part, D-P7e)."""
     finding = next(

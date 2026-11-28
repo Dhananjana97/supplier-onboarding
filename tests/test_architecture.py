@@ -47,8 +47,8 @@ APPLICATION_FORBIDDEN = {
     "anthropic",
     "openai",
 }
-# Not moved to read models yet (refactor step 6); this list must only shrink
-APPLICATION_NOT_YET_CLEAN = {"application/evaluation/collect.py"}
+# Exceptions to the application rule; empty since refactor step 6
+APPLICATION_NOT_YET_CLEAN: set[str] = set()
 # Adapters never reach into the entry points (refactor step 1)
 INFRASTRUCTURE_FORBIDDEN = {"onboarding.presentation"}
 # The sample-data generator is a dev tool: the system never depends on it (Phase 2)

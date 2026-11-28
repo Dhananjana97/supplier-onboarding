@@ -8,7 +8,7 @@ from onboarding.domain.rules.review.chat_citations import check_citations
 from onboarding.domain.rules.review.review import can_act, can_approve, note_required
 from onboarding.domain.rules.review.stream_restore import MAX_HOLD, StreamRestorer
 from onboarding.infrastructure.llm.redacting import RedactingLLM, RedactionBlocked
-from onboarding.presentation.web.views import render_answer
+from onboarding.presentation.web.view_helpers import render_answer
 
 FT, NA, HR = RequestStatus.FAST_TRACK, RequestStatus.NEEDS_ATTENTION, RequestStatus.HIGH_RISK
 

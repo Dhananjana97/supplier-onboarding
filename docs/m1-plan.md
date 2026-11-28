@@ -1,0 +1,164 @@
+# M1 — MVP Plan
+
+**Status:** DRAFT — awaiting approval.
+**Written:** Fri 27 Nov 2026, 18:00 (+0530). Deadline Sun 29 Nov, 12:00 → ~42 h left.
+Related: [master-plan.md](master-plan.md) · [requirements.md](requirements.md) ·
+[architecture.md](architecture.md) · [technical-decisions.md](technical-decisions.md) ·
+[business-assumptions.md](business-assumptions.md)
+
+---
+
+## 1. Goal
+
+A working end-to-end system: a `.eml` file dropped in `data/inbox/` becomes an onboarding
+request that is read, classified, extracted, checked, verified by the agent, scored and routed to
+a queue, shown live in the UI, and signed off (or corrected / rejected) by an officer.
+
+**M1 exit test:** the 3 demo scenarios (user-story.md) run live in the UI and land in
+Fast-track, Needs attention and High risk with cited reasons; an officer approves one; each
+request has a LangSmith trace; the automated tests pass.
+
+## 2. How each phase is run
+
+1. **Plan the phase** — a short, detailed task list (files, tests) written when the phase starts,
+   using what earlier phases actually built. Open decisions for that phase are settled first.
+2. **Build** — test first where the logic is ours (parsers, checks, routing, confidence).
+3. **Test** — the phase's exit test passes; automated tests green.
+4. **Demo** — show it running; you approve.
+5. **Done** — commit; next phase.
+
+If time runs out, the last finished phase is the submission (master plan principle 2).
+
+## 3. Phases
+
+### Phase 1 — Foundations
+Detailed plan: [phases/phase-1-foundations.md](phases/phase-1-foundations.md).
+**Builds:** project skeleton (uv, Python 3.13); Docker Compose with **app (FastAPI)**,
+**Celery worker**, **RabbitMQ**, **Postgres + pgvector**; config from environment (LLM provider
+and model, keys); database schema and migrations; LLM and embedding wrappers (provider by
+config); LangSmith tracing; a health page; a "ping" Celery task.
+**Requirements:** R55, R56, R57, R45 (wiring).
+**Exit test:** `docker compose up` → health page shows DB, RabbitMQ and worker OK; ping task
+round-trips; one traced LLM call visible in LangSmith.
+**Decisions needed first:** D-P1a–D-P1e (section 4).
+**Status (Sat 28 Nov):** built and tested — compose stack, health page at http://localhost:8010,
+ping through RabbitMQ, all 13 domain tables (T56, migration `0002`), LLM and embedding wrappers
+(live Claude and Voyage calls pass), shared test fakes, README. **Waiting on:** LangSmith trace
+(`LANGSMITH_TRACING=true`), first commit and push (GitHub repo), Level 1 approval (D-P1e),
+T58 approval.
+
+### Phase 2 — Sample data
+**Builds:** fictional Supplier Onboarding Policy (sections incl. §4.2 cover minimums, §4.4
+exceptions, restricted countries); existing supplier list (~30 records incl. bank details);
+generated supplier documents in every accepted format (text PDF, scanned PDF, XLSX, CSV, PNG,
+JPG); `.eml` files for the 3 demo scenarios plus edge cases (no attachment, not onboarding,
+unclear, merged PDF, corrupt file, two insurance certificates, missing registration form);
+expected answers for each document (used in Phase 8).
+**Requirements:** R58, R47 (test-set answers).
+**Exit test:** every sample file opens; every `.eml` parses; answers file covers every document.
+**Decisions needed first:** D-P2a.
+
+### Phase 3 — Intake, gate and live UI skeleton
+**Builds:** drop-folder watcher (T28); `.eml` reader (sender, to, subject, date, body,
+Message-ID); email row + raw file saved, file moved to `processed/` or `failed/`;
+`process_email` task; **gate** (rules first, LLM if unclear) → *onboarding* / *not onboarding*
++ reason (B31) / *flagged* (B32); onboarding request + attachments (skip inline images, detect
+real type by magic bytes, hash + size); `start_request` → `process_request` (T38, T43, T44);
+officer "mark onboarding / not onboarding" for flagged emails; **pipeline-steps table** and the
+SSE live view (T48); inbox page.
+**Requirements:** R1, R2, R3, R4 (intake part), R38, R39, R46, R50.
+**Exit test:** dropping each Phase 2 `.eml` gives the right email status; onboarding emails
+create a request with the right attachment rows; the inbox and live view update without refresh
+(the pipeline after intake is a stub at this point).
+**Decisions needed first:** D-P3a, D-P3b.
+
+### Phase 4 — Reading, classification and extraction
+**Builds:** readers to Markdown pages / images (T32, T33: pymupdf4llm, openpyxl, csv; scanned
+pages and PNG/JPG → images); page classification (T34) and grouping into documents (T35);
+per-type schemas (registration form, insurance certificate, bank letter) with value +
+confidence + source quote; extraction via LLM (vision for images); validate-and-retry (T11);
+normalisation (dates, currency, country codes, IBAN); files processed concurrently inside
+`process_request` (T43); unsupported / failed file counts as done (T45); **assemble request**:
+slots, duplicate type (B33), missing registration form (B34), unknown documents, split
+documents not merged (T36).
+**Requirements:** R4, R7, R8, R9, R15, R15a, R16, R17, R18, R19, R20, R21.
+**Exit test:** each Phase 2 document is read, classified and extracted; results visible on a
+basic case page; the merged PDF yields several documents.
+**Decisions needed first:** D-P4a, D-P4b.
+
+### Phase 5 — Knowledge base and checks
+**Builds:** knowledge-base loader: policy split by section + supplier records, embedded with
+Voyage, stored in pgvector; deterministic checks in code: mandatory documents for the category,
+IBAN checksum, insurance valid today and 30 days ahead, minimum cover for the category,
+name / registration number / account holder match across documents; skipped checks listed when
+the category is unknown (B34).
+**Requirements:** R22, R23, R24, R25, R26.
+**Exit test:** checks give the expected pass / fail on every sample request (unit tests);
+a policy search returns the right section for a sample question.
+**Decisions needed first:** D-P5a.
+
+### Phase 6 — Verification agent, confidence and routing
+**Builds:** tool registry (T14); tools `search_policy` and `lookup_supplier`; LangGraph
+verification agent producing findings with citation + risk category (R31, R31a); duplicate
+supplier and bank-change detection; confidence score in code (T23; High ≥ 90, B26a) with
+reasons; routing rules in code (R36: bank change, restricted country, possible duplicate →
+High risk); the three queues.
+**Requirements:** R27, R28, R29, R30, R31, R31a, R32, R34, R35, R36, R37, R37a, R37b.
+**Exit test:** the 3 demo scenarios land in Fast-track, Needs attention and High risk with
+cited findings; the routing rules have unit tests showing the model cannot override them.
+**Decisions needed first:** D-P6a, D-P6b.
+
+### Phase 7 — Human review and chat
+**Builds:** full case page (extracted fields with source quotes, check results, findings grouped
+by risk category, confidence + reasons, suggested queue, LangSmith link); approve / correct
+(save only, B35) / reject with note; decision log (who, when, why); approval adds the supplier
+to the supplier list (and its vector); case chat in the app, streamed, using the same tools with
+citations (T50).
+**Requirements:** R40, R41, R42, R43, R45 (link).
+**Exit test:** an officer approves one demo case, corrects a field in another, rejects the
+third; the decisions are listed; the chat answers "why is this High risk?" with citations.
+**Decisions needed first:** D-P7a.
+
+### Phase 8 — Accuracy and tests
+**Builds:** per-field accuracy script against the Phase 2 answers (R47); pipeline tests with
+recorded LLM responses (T20); confidence threshold check against the test set (B26a);
+README draft of how to run.
+**Requirements:** R47, R59.
+**Exit test:** accuracy report produced; full test suite green from a clean checkout.
+
+## 4. Decisions needed (not yet made)
+
+| ID | Phase | Question | Options |
+|---|---|---|---|
+| D-P1a | 1 | ~~Which Anthropic models~~ | Resolved: T53 (tiered), T54 (voyage-3.5, 1024) |
+| D-P1b | 1 | ~~Git and GitHub setup~~ | Resolved: T51 |
+| D-P1c | 1 | ~~Database access~~ | Resolved: T52 (SQLAlchemy 2 + Alembic) |
+| D-P1d | 1 | ~~Data model~~ | Resolved: T56 (13 tables, migration `0002`) |
+| D-P1e | 1 | Level 1 container diagram redraw | Approve the redrawn diagram (drop folder, gate, Celery + RabbitMQ) |
+| D-P2a | 2 | How sample documents are made | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
+| D-P3a | 3 | Where the drop-folder watcher runs | Inside the app process · its own small service in Docker Compose |
+| D-P3b | 3 | Watcher method | `watchdog` file events · simple polling loop every ~1 s |
+| D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |
+| D-P4b | 4 | Rendering of scanned pages for vision | Resolution (DPI) and max pages per call |
+| D-P5a | 5 | Retrieval | Vector search only · hybrid (vector + keyword) for policy and supplier names |
+| D-P6a | 6 | Confidence formula | Weights of each signal, proposed at the start of Phase 6 |
+| D-P6b | 6 | Duplicate-supplier matching | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
+| D-P7a | 7 | Who the officer is (for the decision log) | No login, officer name chosen on the page · fixed demo user · simple login |
+
+## 5. Time estimate
+
+| Phase | Estimate |
+|---|---|
+| 1 Foundations | 2.5 h |
+| 2 Sample data | 2.5 h |
+| 3 Intake, gate, live UI | 3 h |
+| 4 Reading, classification, extraction | 4.5 h |
+| 5 Knowledge base and checks | 2.5 h |
+| 6 Agent, confidence, routing | 3.5 h |
+| 7 Review and chat | 3 h |
+| 8 Accuracy and tests | 2 h |
+| **Total** | **~23.5 h** |
+
+Starting Fri 18:30, M1 would finish around **Sat afternoon / evening** with sleep, not Fri night
+as the master plan's time budget says. Ship needs ~3 h before Sun 12:00. The time budget in the
+master plan needs a decision (see the closing note to the user).

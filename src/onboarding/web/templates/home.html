@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>System status</h2>
+<table>
+  <tr><th>Database</th><td class="{{ 'ok' if health.database else 'bad' }}">{{ 'OK' if health.database else 'Down' }}</td></tr>
+  <tr><th>RabbitMQ</th><td class="{{ 'ok' if health.broker else 'bad' }}">{{ 'OK' if health.broker else 'Down' }}</td></tr>
+  <tr><th>Workers</th><td class="{{ 'ok' if health.workers else 'bad' }}">{{ health.workers }} online</td></tr>
+</table>
+{% endblock %}

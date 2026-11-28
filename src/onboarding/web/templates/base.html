@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Supplier Onboarding{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 960px; padding: 0 1rem; color: #1f2933; }
+    header { display: flex; align-items: baseline; gap: 1rem; border-bottom: 1px solid #d9e2ec; margin-bottom: 1.5rem; }
+    .ok { color: #2f855a; } .bad { color: #c53030; }
+    table { border-collapse: collapse; } td, th { padding: .4rem .8rem; border-bottom: 1px solid #edf2f7; text-align: left; }
+  </style>
+</head>
+<body>
+  <header><h1>Kestrel Components · Supplier Onboarding</h1></header>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,73 @@
+"""Layer rules (T55), checked by reading the import statements of each module.
+
+- domain/ is pure: no database, LLM, broker, web or tracing libraries, and no other
+  project layer.
+- application/ may use domain/ and infrastructure/, but not the entry points (web/, worker/).
+"""
+
+import ast
+import sys
+from pathlib import Path
+
+import pytest
+
+SRC = Path(__file__).parent.parent / "src" / "onboarding"
+
+DOMAIN_FORBIDDEN = {
+    "sqlalchemy",
+    "alembic",
+    "psycopg",
+    "pgvector",
+    "anthropic",
+    "voyageai",
+    "langsmith",
+    "langchain",
+    "langchain_core",
+    "langchain_anthropic",
+    "langgraph",
+    "celery",
+    "kombu",
+    "fastapi",
+    "starlette",
+    "httpx",
+    "requests",
+    "onboarding.infrastructure",
+    "onboarding.application",
+    "onboarding.web",
+    "onboarding.worker",
+}
+APPLICATION_FORBIDDEN = {"onboarding.web", "onboarding.worker", "fastapi", "starlette", "celery"}
+
+
+def _imports(path: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            names.add(node.module)
+    return names
+
+
+def _violations(layer: str, forbidden: set[str]) -> list[str]:
+    found = []
+    for path in sorted((SRC / layer).rglob("*.py")):
+        for name in _imports(path):
+            if any(name == f or name.startswith(f + ".") for f in forbidden):
+                found.append(f"{path.relative_to(SRC)} imports {name}")
+    return found
+
+
+@pytest.mark.parametrize(
+    ("layer", "forbidden"),
+    [("domain", DOMAIN_FORBIDDEN), ("application", APPLICATION_FORBIDDEN)],
+)
+def test_layer_imports(layer, forbidden):
+    assert _violations(layer, forbidden) == []
+
+
+def test_checker_catches_a_forbidden_import(tmp_path, monkeypatch):
+    (tmp_path / "domain").mkdir()
+    (tmp_path / "domain" / "bad.py").write_text("from sqlalchemy import select\n")
+    monkeypatch.setattr(sys.modules[__name__], "SRC", tmp_path)
+    assert _violations("domain", DOMAIN_FORBIDDEN) == ["domain/bad.py imports sqlalchemy"]

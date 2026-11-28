@@ -1,0 +1,43 @@
+"""Application settings, read from environment variables (and `.env` when present)."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Where each LLM call is used. Each role has its own model setting (T53).
+LLMRole = Literal["gate", "classify", "extract", "agent", "chat"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # Infrastructure
+    database_url: str = "postgresql+psycopg://onboarding:onboarding@localhost:5433/onboarding"
+    broker_url: str = "amqp://guest:guest@localhost:5672//"
+    data_dir: str = "data"
+
+    # LLM provider and models (T3, T53) — change provider or model here, never in code
+    llm_provider: Literal["anthropic"] = "anthropic"
+    anthropic_api_key: str | None = None
+    llm_model_gate: str = "claude-haiku-5-5"
+    llm_model_classify: str = "claude-haiku-5-5"
+    llm_model_extract: str = "claude-sonnet-5-5"
+    llm_model_agent: str = "claude-opus-5-5"
+    llm_model_chat: str = "claude-opus-5-5"
+
+    # Embeddings (T7, T54)
+    voyage_api_key: str | None = None
+    embedding_model: str = "voyage-3.5"
+    embedding_dimensions: int = 1024
+
+    # Tracing (T5). LangSmith reads its own LANGSMITH_* variables; this only switches it on.
+    langsmith_tracing: bool = False
+
+    def model_for(self, role: LLMRole) -> str:
+        return getattr(self, f"llm_model_{role}")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

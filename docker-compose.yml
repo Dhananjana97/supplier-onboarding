@@ -1,0 +1,63 @@
+name: supplier-onboarding
+
+x-app-env: &app-env
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql+psycopg://onboarding:onboarding@db:5432/onboarding
+    BROKER_URL: amqp://guest:guest@rabbitmq:5672//
+    DATA_DIR: /app/data
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: onboarding
+      POSTGRES_PASSWORD: onboarding
+      POSTGRES_DB: onboarding
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onboarding -d onboarding"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # management UI: http://localhost:15672 (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    <<: *app-env
+    command: sh -c "alembic upgrade head && uvicorn onboarding.web.app:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "${APP_PORT:-8010}:8000"   # UI: http://localhost:8010
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  worker:
+    build: .
+    <<: *app-env
+    command: celery -A onboarding.worker.celery_app worker --loglevel=info --concurrency=4
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+volumes:
+  pgdata:

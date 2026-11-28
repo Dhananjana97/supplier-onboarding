@@ -6,7 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Form, HTTPException
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from onboarding.application import chat, flagged, review
+from onboarding.application.use_cases import chat_about_case, decide_flagged_email, review_case
 from onboarding.infrastructure.config import get_settings
 from onboarding.presentation import bootstrap
 from onboarding.presentation.web import dependencies
@@ -20,7 +20,7 @@ router = APIRouter()
 @router.post("/emails/{email_id}/mark-onboarding")
 def mark_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
     try:
-        flagged.mark_onboarding(
+        decide_flagged_email.mark_onboarding(
             dependencies.unit_of_work(),
             email_id,
             officer=get_settings().officer_name,
@@ -29,7 +29,7 @@ def mark_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectRespon
             dispatcher=dependencies.dispatcher(),
             parse_email=bootstrap.eml_parser,
         )
-    except flagged.NotFlagged as e:
+    except decide_flagged_email.NotFlagged as e:
         raise HTTPException(409, str(e)) from e
     return RedirectResponse(f"/emails/{email_id}", status_code=303)
 
@@ -37,11 +37,11 @@ def mark_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectRespon
 @router.post("/emails/{email_id}/mark-not-onboarding")
 def mark_not_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
     try:
-        flagged.mark_not_onboarding(
+        decide_flagged_email.mark_not_onboarding(
             dependencies.unit_of_work(), email_id, officer=get_settings().officer_name,
             note=note.strip() or None,
         )  # fmt: skip
-    except flagged.NotFlagged as e:
+    except decide_flagged_email.NotFlagged as e:
         raise HTTPException(409, str(e)) from e
     return RedirectResponse(f"/emails/{email_id}", status_code=303)
 
@@ -59,11 +59,11 @@ def _back(request_id: uuid.UUID, error: str | None = None) -> RedirectResponse:
 @router.post("/requests/{request_id}/approve")
 def approve_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
     try:
-        review.approve(
+        review_case.approve(
             dependencies.unit_of_work(), request_id, officer=get_settings().officer_name,
             note=note.strip() or None, embedder=bootstrap.embedder(),
         )  # fmt: skip
-    except review.ReviewError as e:
+    except review_case.ReviewError as e:
         return _back(request_id, str(e))
     return _back(request_id)
 
@@ -71,11 +71,11 @@ def approve_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectResp
 @router.post("/requests/{request_id}/reject")
 def reject_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
     try:
-        review.reject(
+        review_case.reject(
             dependencies.unit_of_work(), request_id, officer=get_settings().officer_name,
             note=note.strip() or None,
         )  # fmt: skip
-    except review.ReviewError as e:
+    except review_case.ReviewError as e:
         return _back(request_id, str(e))
     return _back(request_id)
 
@@ -85,11 +85,11 @@ def correct_request_field(
     request_id: uuid.UUID, field_id: uuid.UUID, value: str = Form(""), note: str = Form("")
 ) -> RedirectResponse:
     try:
-        review.correct_field(
+        review_case.correct_field(
             dependencies.unit_of_work(), request_id, field_id,
             officer=get_settings().officer_name, value=value, note=note.strip() or None,
         )  # fmt: skip
-    except review.ReviewError as e:
+    except review_case.ReviewError as e:
         return _back(request_id, str(e))
     return _back(request_id)
 
@@ -100,7 +100,7 @@ def correct_request_field(
 @router.post("/requests/{request_id}/chat")
 def chat_ask(request_id: uuid.UUID, question: str = Form("")) -> JSONResponse:
     try:
-        message_id = chat.ask(dependencies.unit_of_work(), request_id, question)
-    except chat.ChatError as e:
+        message_id = chat_about_case.ask(dependencies.unit_of_work(), request_id, question)
+    except chat_about_case.ChatError as e:
         return JSONResponse({"error": str(e)}, status_code=400)
     return JSONResponse({"message_id": str(message_id)})

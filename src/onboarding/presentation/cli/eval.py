@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from onboarding.application.evaluation.accuracy import summarise, to_markdown
 from onboarding.application.evaluation.collect import collect_case
 from onboarding.application.evaluation.runner import REFERENCE_DATE, run_email
-from onboarding.application.kb import load_kb
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.kb_sources import get_confidence_rules, read_policy, read_suppliers
 from onboarding.infrastructure.llm.client import AnthropicLLM

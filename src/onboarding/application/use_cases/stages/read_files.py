@@ -3,8 +3,6 @@ Unsupported types and unreadable files get a status and an error, and count as d
 
 import base64
 import uuid
-from functools import cache
-from pathlib import Path
 
 from onboarding.application.steps import step
 from onboarding.domain.entities import Page
@@ -17,12 +15,6 @@ from onboarding.domain.rules.intake.file_type import MIME, SUPPORTED, FileType
 from onboarding.domain.rules.intake.storage_keys import page_image_key
 
 _TYPE_BY_MIME = {mime: t for t, mime in MIME.items()}
-PROMPTS = Path(__file__).with_name("prompts")
-
-
-@cache
-def prompt(name: str) -> str:
-    return (PROMPTS / f"{name}.txt").read_text()
 
 
 def read_attachment(

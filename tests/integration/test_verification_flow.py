@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from onboarding.application.kb import load_kb
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.domain.enums import (
     CitationKind,
     ConfidenceLevel,

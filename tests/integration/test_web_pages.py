@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from onboarding.application import gate, intake
+from onboarding.application.use_cases import gate_email as gate
+from onboarding.application.use_cases import intake_email as intake
 from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.database.models import Decision, OnboardingRequest
@@ -122,7 +123,7 @@ def test_stream_snapshot_renders_the_timeline(web):
 
 
 def test_case_page_shows_files_documents_fields_and_findings(web):
-    from onboarding.application.process_request import process_request
+    from onboarding.application.use_cases.process_request import process_request
     from onboarding.infrastructure.document_types import load_document_schemas
     from onboarding.infrastructure.llm.redacting import RedactingLLM
     from tests.integration.test_extraction_flow import AnswerKeyLLM

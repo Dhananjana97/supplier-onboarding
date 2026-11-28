@@ -8,7 +8,10 @@ import pytest
 import yaml
 from sqlalchemy import select
 
-from onboarding.application import flagged, gate, intake, requests
+from onboarding.application.use_cases import create_request as requests
+from onboarding.application.use_cases import decide_flagged_email as flagged
+from onboarding.application.use_cases import gate_email as gate
+from onboarding.application.use_cases import intake_email as intake
 from onboarding.domain.enums import (
     DecisionAction,
     EmailStatus,

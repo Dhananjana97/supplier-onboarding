@@ -5,8 +5,8 @@ row and a finding with its policy citation for every failure (D-P5l); live-view 
 import uuid
 from datetime import date
 
-from onboarding.application.kb import policy_section
 from onboarding.application.steps import step
+from onboarding.application.use_cases.load_knowledge_base import policy_section
 from onboarding.domain.entities import CheckResult, Finding
 from onboarding.domain.enums import CitationKind, DocumentStatus, FindingSource
 from onboarding.domain.interfaces.unit_of_work import UnitOfWork

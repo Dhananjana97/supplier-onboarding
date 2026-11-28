@@ -7,11 +7,11 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from onboarding.application.agent import AgentFailed, run_tool_loop
+from onboarding.application.agent.graph import AgentFailed, run_tool_loop
+from onboarding.application.agent.prompts import prompt
+from onboarding.application.agent.tools import ToolContext, all_tools
 from onboarding.application.queries.interfaces import KnowledgeSearch
-from onboarding.application.reading import prompt
-from onboarding.application.tools import ToolContext, all_tools
-from onboarding.application.verify_request import summary_for
+from onboarding.application.use_cases.stages.verify_request import summary_for
 from onboarding.domain.entities import ChatMessage, OnboardingRequest
 from onboarding.domain.enums import ChatRole, KbKind
 from onboarding.domain.interfaces.embedder import Embedder

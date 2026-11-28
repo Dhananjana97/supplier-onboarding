@@ -3,8 +3,8 @@
 import logging
 import uuid
 
-from onboarding.application import gate
-from onboarding.application.process_request import process_request as run_request
+from onboarding.application.use_cases import gate_email
+from onboarding.application.use_cases.process_request import process_request as run_request
 from onboarding.infrastructure.queue.celery_app import celery_app
 from onboarding.presentation import bootstrap
 
@@ -20,7 +20,7 @@ def ping(message: str = "ping") -> str:
 @celery_app.task(name="onboarding.process_email")
 def process_email(email_id: str) -> str | None:
     deps = bootstrap.pipeline()
-    status = gate.process_email(
+    status = gate_email.process_email(
         uuid.UUID(email_id),
         uow=deps.uow_factory(),
         storage=bootstrap.storage(),

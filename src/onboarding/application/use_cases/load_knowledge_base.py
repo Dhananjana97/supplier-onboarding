@@ -1,6 +1,5 @@
-"""Knowledge base: load (policy sections + supplier records → pgvector; supplier table seeded
-from the CSV once) and hybrid search — `search_policy`, `lookup_supplier` (P5), which the Phase 6
-agent wraps as tools.
+"""Knowledge base load: policy sections + supplier records → pgvector; supplier table seeded
+from the CSV once. The hybrid search over it is in `application/queries/knowledge.py`.
 
 Privacy (T71/T72): supplier chunks carry no bank details (D-P5c); every chunk is checked with
 `contains_iban` before embedding and the load stops on a hit (P7); search queries are redacted
@@ -14,17 +13,12 @@ import uuid
 from dataclasses import dataclass
 from datetime import date
 
-from onboarding.application.queries.dtos import SearchHit
-from onboarding.application.queries.interfaces import KnowledgeSearch
 from onboarding.domain.entities import KbChunk, KbSource, Supplier
 from onboarding.domain.enums import KbKind, SupplierCategory, SupplierStatus
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.unit_of_work import UnitOfWork
-from onboarding.domain.redaction import contains_iban, redact
+from onboarding.domain.redaction import contains_iban
 from onboarding.domain.rules.verification.policy import split_policy
-from onboarding.domain.rules.verification.retrieval import query_terms, rrf_merge
-
-CANDIDATES = 20  # per side, before the merge
 
 
 class KbLoadBlocked(ValueError):
@@ -127,34 +121,6 @@ def load_kb(
             embedder,
         )
     return summary
-
-
-def search(
-    knowledge: KnowledgeSearch, embedder: Embedder, kind: KbKind, query: str, k: int = 5
-) -> list[SearchHit]:
-    """Hybrid search (D-P5a): vector and full-text candidates merged by reciprocal rank."""
-    vector = embedder.embed_query(
-        redact(query, {})
-    )  # T72: the embedding provider never sees an IBAN
-    by_vector = knowledge.nearest(kind, vector, CANDIDATES)
-    by_text = knowledge.matching(kind, query_terms(query), CANDIDATES)
-    merged = rrf_merge([by_vector, by_text])[:k]
-    chunks = knowledge.chunks([i for i, _ in merged])
-    return [
-        SearchHit(chunks[i].ref, chunks[i].title, chunks[i].text, round(s, 5)) for i, s in merged
-    ]
-
-
-def search_policy(
-    knowledge: KnowledgeSearch, embedder: Embedder, query: str, k: int = 3
-) -> list[SearchHit]:
-    return search(knowledge, embedder, KbKind.POLICY_SECTION, query, k)
-
-
-def lookup_supplier(
-    knowledge: KnowledgeSearch, embedder: Embedder, query: str, k: int = 5
-) -> list[SearchHit]:
-    return search(knowledge, embedder, KbKind.SUPPLIER, query, k)
 
 
 def policy_section(uow: UnitOfWork, ref: str) -> KbChunk | None:

@@ -9,8 +9,8 @@ stands; the next `kb load` re-embeds the supplier (D-P7f)."""
 import uuid
 from datetime import UTC, date, datetime
 
-from onboarding.application.kb import KbLoadBlocked, supplier_text
 from onboarding.application.steps import record_step
+from onboarding.application.use_cases.load_knowledge_base import KbLoadBlocked, supplier_text
 from onboarding.domain.entities import (
     Decision,
     ExtractedField,

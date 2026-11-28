@@ -3,8 +3,8 @@ create the request and start it (T38)."""
 
 import uuid
 
-from onboarding.application.requests import create_request, start_request
 from onboarding.application.steps import step
+from onboarding.application.use_cases.create_request import create_request, start_request
 from onboarding.domain.enums import EmailStatus, GateMethod
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.llm import LLM

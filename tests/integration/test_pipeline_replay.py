@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from onboarding.application.evaluation.collect import collect_case
 from onboarding.application.evaluation.runner import run_email
-from onboarding.application.kb import load_kb
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.config import Settings
 from onboarding.infrastructure.database.models import Finding

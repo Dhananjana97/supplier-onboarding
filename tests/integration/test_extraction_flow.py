@@ -9,9 +9,10 @@ import pytest
 import yaml
 from sqlalchemy import select
 
-from onboarding.application import gate, intake
-from onboarding.application.process_request import process_request
-from onboarding.application.requests import claim_request
+from onboarding.application.use_cases import gate_email as gate
+from onboarding.application.use_cases import intake_email as intake
+from onboarding.application.use_cases.create_request import claim_request
+from onboarding.application.use_cases.process_request import process_request
 from onboarding.domain.enums import AttachmentStatus, DocType, DocumentStatus, RequestStatus
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.database.models import (

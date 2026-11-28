@@ -9,7 +9,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
-from onboarding.application import chat
+from onboarding.application.use_cases import chat_about_case
 from onboarding.presentation import bootstrap
 from onboarding.presentation.web import dependencies, views
 from onboarding.presentation.web.dependencies import templates
@@ -56,7 +56,7 @@ async def chat_stream(request_id: uuid.UUID, message_id: uuid.UUID) -> Streaming
     """`tool` events, `text` chunks, then `done` (rendered answer) or `error`."""
 
     def events():
-        for event in chat.answer(
+        for event in chat_about_case.answer(
             dependencies.unit_of_work(), request_id, message_id, llm=bootstrap.llm(),
             embedder=bootstrap.embedder(), search=dependencies.knowledge_search(),
         ):  # fmt: skip

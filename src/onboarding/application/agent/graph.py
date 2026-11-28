@@ -8,8 +8,8 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, StateGraph
 
-from onboarding.application.reading import prompt
-from onboarding.application.tools import Tool, ToolContext
+from onboarding.application.agent.prompts import prompt
+from onboarding.application.agent.tools import Tool, ToolContext
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.rules.verification.agent_findings import AgentAnswer
 

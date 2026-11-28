@@ -7,7 +7,7 @@ by the one-shot `kb-load` Compose service after migrations.
 import argparse
 import json
 
-from onboarding.application.kb import load_kb
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.presentation import bootstrap

@@ -5,8 +5,8 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-from onboarding.application import kb
-from onboarding.application.tools import Tool, ToolContext
+from onboarding.application.agent.tools import Tool, ToolContext
+from onboarding.application.queries import knowledge
 
 
 class LookupSupplierInput(BaseModel):
@@ -16,7 +16,7 @@ class LookupSupplierInput(BaseModel):
 
 def run(context: ToolContext, args: LookupSupplierInput) -> list[dict]:
     results = []
-    for hit in kb.lookup_supplier(context.knowledge, context.embedder, args.query, args.k):
+    for hit in knowledge.lookup_supplier(context.knowledge, context.embedder, args.query, args.k):
         s = context.uow.suppliers.get(uuid.UUID(hit.ref))
         if s is None:
             continue

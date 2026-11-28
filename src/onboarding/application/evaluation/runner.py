@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from onboarding.application import gate, intake
-from onboarding.application.process_request import process_request
 from onboarding.application.queries.interfaces import KnowledgeSearch
+from onboarding.application.use_cases import gate_email, intake_email
+from onboarding.application.use_cases.process_request import process_request
 from onboarding.domain.enums import DocType
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
@@ -73,14 +73,14 @@ def run_email(
     shutil.copy(eml, path)
     storage = storage_for(work_dir / "storage")
     dispatcher = InlineDispatcher()
-    result = intake.intake_file(
+    result = intake_email.intake_file(
         path, uow=deps.uow_factory(), storage=storage, dispatcher=dispatcher,
         parse_email=deps.parse_email, processed_dir=work_dir / "processed",
         failed_dir=work_dir / "failed",
     )  # fmt: skip
     if result.outcome != "saved":
         return CaseRun(result.email_id, None)
-    gate.process_email(
+    gate_email.process_email(
         result.email_id, uow=deps.uow_factory(), storage=storage, llm=deps.llm,
         dispatcher=dispatcher, keywords=deps.keywords, parse_email=deps.parse_email,
     )  # fmt: skip

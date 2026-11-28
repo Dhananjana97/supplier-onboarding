@@ -8,7 +8,7 @@ import logging
 import time
 from pathlib import Path
 
-from onboarding.application.intake import intake_file
+from onboarding.application.use_cases.intake_email import intake_file
 from onboarding.infrastructure.config import get_settings
 from onboarding.presentation import bootstrap
 

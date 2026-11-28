@@ -3,8 +3,9 @@ normalise (D-P4i) → confidence caps (D-P4f/h) → extracted_field rows (R18, R
 
 import uuid
 
-from onboarding.application.reading import page_blocks, prompt
+from onboarding.application.agent.prompts import prompt
 from onboarding.application.steps import step
+from onboarding.application.use_cases.stages.read_files import page_blocks
 from onboarding.domain.entities import Document, ExtractedField, Page
 from onboarding.domain.enums import DocumentStatus
 from onboarding.domain.interfaces.llm import LLM

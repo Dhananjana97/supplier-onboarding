@@ -5,8 +5,9 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-from onboarding.application.reading import page_blocks, prompt
+from onboarding.application.agent.prompts import prompt
 from onboarding.application.steps import step
+from onboarding.application.use_cases.stages.read_files import page_blocks
 from onboarding.domain.entities import Document, Page
 from onboarding.domain.enums import DocType, DocumentStatus
 from onboarding.domain.interfaces.llm import LLM

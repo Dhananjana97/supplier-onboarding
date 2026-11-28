@@ -3,11 +3,11 @@ confidence → routing. The request's status becomes its queue (R36: routing in 
 
 import uuid
 
-from onboarding.application.agent import AgentFailed, run_agent
-from onboarding.application.kb import policy_section
+from onboarding.application.agent.graph import AgentFailed, run_agent
+from onboarding.application.agent.tools import ToolContext, all_tools
 from onboarding.application.queries.interfaces import KnowledgeSearch
 from onboarding.application.steps import step
-from onboarding.application.tools import ToolContext, all_tools
+from onboarding.application.use_cases.load_knowledge_base import policy_section
 from onboarding.domain.entities import Finding, OnboardingRequest, Supplier
 from onboarding.domain.enums import (
     AttachmentStatus,

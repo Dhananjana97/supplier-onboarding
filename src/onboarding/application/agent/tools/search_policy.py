@@ -3,8 +3,8 @@ citation — the section ref (P2)."""
 
 from pydantic import BaseModel, Field
 
-from onboarding.application import kb
-from onboarding.application.tools import Tool, ToolContext
+from onboarding.application.agent.tools import Tool, ToolContext
+from onboarding.application.queries import knowledge
 
 
 class SearchPolicyInput(BaseModel):
@@ -15,7 +15,7 @@ class SearchPolicyInput(BaseModel):
 def run(context: ToolContext, args: SearchPolicyInput) -> list[dict]:
     return [
         {"ref": h.ref, "title": h.title, "text": h.text, "score": h.score}
-        for h in kb.search_policy(context.knowledge, context.embedder, args.query, args.k)
+        for h in knowledge.search_policy(context.knowledge, context.embedder, args.query, args.k)
     ]
 
 

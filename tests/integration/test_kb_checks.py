@@ -8,11 +8,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from onboarding.application.kb import (
+from onboarding.application.queries.knowledge import lookup_supplier, search_policy
+from onboarding.application.use_cases.load_knowledge_base import (
     KbLoadBlocked,
     load_kb,
-    lookup_supplier,
-    search_policy,
     supplier_text,
 )
 from onboarding.domain.enums import CheckOutcome, KbKind
@@ -181,8 +180,9 @@ def _process(db_session, tmp_path, case_id, llm_cls):
 
     from sqlalchemy.orm import Session
 
-    from onboarding.application import gate, intake
-    from onboarding.application.process_request import process_request
+    from onboarding.application.use_cases import gate_email as gate
+    from onboarding.application.use_cases import intake_email as intake
+    from onboarding.application.use_cases.process_request import process_request
     from onboarding.infrastructure.document_types import load_document_schemas
     from onboarding.infrastructure.gate_config import load_keywords
     from onboarding.infrastructure.llm.redacting import RedactingLLM

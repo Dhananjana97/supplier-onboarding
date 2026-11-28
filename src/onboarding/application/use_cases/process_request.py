@@ -11,14 +11,14 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date
 
-from onboarding.application.classify import classify_pages
-from onboarding.application.extract import MAX_PAGES, extract_document
 from onboarding.application.queries.interfaces import KnowledgeSearch
-from onboarding.application.reading import read_attachment
-from onboarding.application.requests import claim_request
-from onboarding.application.run_checks import run_checks
 from onboarding.application.steps import step
-from onboarding.application.verify_request import verify_request
+from onboarding.application.use_cases.create_request import claim_request
+from onboarding.application.use_cases.stages.classify_pages import classify_pages
+from onboarding.application.use_cases.stages.extract_documents import MAX_PAGES, extract_document
+from onboarding.application.use_cases.stages.read_files import read_attachment
+from onboarding.application.use_cases.stages.run_checks import run_checks
+from onboarding.application.use_cases.stages.verify_request import verify_request
 from onboarding.domain.entities import Finding, OnboardingRequest
 from onboarding.domain.enums import (
     AttachmentStatus,

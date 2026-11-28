@@ -4,8 +4,8 @@ officer (D-P3i)."""
 
 import uuid
 
-from onboarding.application.requests import create_request, start_request
 from onboarding.application.steps import record_step
+from onboarding.application.use_cases.create_request import create_request, start_request
 from onboarding.domain.entities import Decision, Email
 from onboarding.domain.enums import DecisionAction, EmailStatus, GateMethod
 from onboarding.domain.interfaces.dispatcher import Dispatcher

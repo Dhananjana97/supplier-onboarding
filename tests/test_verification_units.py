@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from onboarding.application.agent import MAX_TURNS, AgentFailed, run_agent
-from onboarding.application.tools import Tool, ToolContext, all_tools
+from onboarding.application.agent.graph import MAX_TURNS, AgentFailed, run_agent
+from onboarding.application.agent.tools import Tool, ToolContext, all_tools
 from onboarding.domain.enums import (
     CitationKind,
     ConfidenceLevel,
@@ -202,7 +202,7 @@ def test_registry_finds_both_tools_with_definitions():
 def test_lookup_supplier_output_has_no_bank_fields():
     import inspect
 
-    from onboarding.application.tools import lookup_supplier
+    from onboarding.application.agent.tools import lookup_supplier
 
     source = inspect.getsource(lookup_supplier.run)
     assert "iban" not in source.lower() and "account_holder" not in source

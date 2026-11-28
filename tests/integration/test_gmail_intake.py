@@ -7,7 +7,7 @@ import pytest
 import yaml
 from sqlalchemy import select
 
-from onboarding.application.intake import intake_file
+from onboarding.application.use_cases.intake_email import intake_file
 from onboarding.domain.enums import EmailStatus
 from onboarding.infrastructure.database.models import Email
 from onboarding.infrastructure.eml_reader import parse_eml

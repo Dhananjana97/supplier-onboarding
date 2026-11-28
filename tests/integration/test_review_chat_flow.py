@@ -10,8 +10,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy import func, select
 
-from onboarding.application import chat, review
-from onboarding.application.kb import load_kb
+from onboarding.application.use_cases import chat_about_case as chat
+from onboarding.application.use_cases import review_case as review
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.domain.enums import ChatRole, DecisionAction, KbKind, RequestStatus
 from onboarding.domain.interfaces.llm import ToolTurn
 from onboarding.infrastructure.database.models import (

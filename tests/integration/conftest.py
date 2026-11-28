@@ -15,6 +15,8 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from onboarding.infrastructure.config import get_settings
+from onboarding.infrastructure.database.queries.knowledge_search import SqlKnowledgeSearch
+from onboarding.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -64,3 +66,64 @@ def db_session(test_engine) -> Session:
         finally:
             session.close()
             outer.rollback()
+
+
+class SharedSessionUnitOfWork(SqlAlchemyUnitOfWork):
+    """A unit of work on the test's own session, so a test reads what a use case wrote without
+    a second session. Entering commits whatever the test left open (so a rollback inside never
+    reaches back past it); leaving rolls back what was not committed but keeps the session open.
+    The real one (a new session per `with`) is tested in test_repositories.py."""
+
+    def __init__(self, session: Session) -> None:
+        super().__init__(lambda: session)
+
+    def __enter__(self):
+        session = self._session_factory()
+        if session.in_transaction():  # start clean, like the fresh session of the real one
+            session.commit()
+        return super().__enter__()
+
+    def __exit__(self, *exc_info: object) -> None:
+        try:
+            self.session.rollback()
+        finally:
+            self._session = None
+
+
+@pytest.fixture
+def sessions(db_session):
+    """New sessions on the test's connection and transaction (rolled back after the test)."""
+    conn = db_session.connection()
+    return lambda: Session(bind=conn, join_transaction_mode="create_savepoint")
+
+
+@pytest.fixture
+def uow(db_session) -> SharedSessionUnitOfWork:
+    return SharedSessionUnitOfWork(db_session)
+
+
+@pytest.fixture
+def uow_factory(sessions):
+    """One real unit of work per call, each with its own session (as process_request uses)."""
+    return lambda: SqlAlchemyUnitOfWork(sessions)
+
+
+@pytest.fixture
+def search(sessions) -> SqlKnowledgeSearch:
+    return SqlKnowledgeSearch(sessions)
+
+
+def pipeline_kwargs(uow_factory, search, embedder) -> dict:
+    """What process_request needs besides the request, storage, LLM and schemas — the same
+    policy and confidence rules the app loads from config/."""
+    from onboarding.infrastructure.kb_sources import get_confidence_rules, get_policy_rules
+    from onboarding.infrastructure.readers import read_file
+
+    return {
+        "uow_factory": uow_factory,
+        "read_file": read_file,
+        "rules": get_policy_rules(),
+        "confidence_rules": get_confidence_rules(),
+        "embedder": embedder,
+        "search": search,
+    }

@@ -44,3 +44,8 @@ class SqlKnowledgeBaseRepository(SqlRepository):
 
     def add_chunk(self, chunk: KbChunk) -> None:
         self._add(chunk)
+
+    def update_chunk(self, chunk: KbChunk) -> None:
+        if chunk.embedding is None:
+            raise ValueError("update_chunk needs the embedding")
+        self._update(chunk)

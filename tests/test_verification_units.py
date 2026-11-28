@@ -276,7 +276,7 @@ def _call(i):
 
 def test_agent_loops_through_tools_then_answers():
     spy = ToolSpy([_call(1), ToolTurn("end_turn", [{"type": "text", "text": "done"}])])
-    run = run_agent("case", spy, _echo_tool(), ToolContext(None, None))
+    run = run_agent("case", spy, _echo_tool(), ToolContext(None, None, None))
     assert run.turns == 2 and run.answer.summary == "done"
     assert run.tool_log == [{"tool": "search_policy", "input": {"query": "dup"},
                              "results": [{"ref": "§5", "title": "Duplicate suppliers", "score": 0.03}]}]  # fmt: skip
@@ -286,7 +286,7 @@ def test_agent_loops_through_tools_then_answers():
 
 def test_tool_errors_go_back_to_the_model():
     spy = ToolSpy([_call(1), ToolTurn("end_turn", [])])
-    run = run_agent("case", spy, _echo_tool(fail=True), ToolContext(None, None))
+    run = run_agent("case", spy, _echo_tool(fail=True), ToolContext(None, None, None))
     assert "rate limited" in run.tool_log[0]["error"]
     assert spy.seen[1][-1]["content"][0]["is_error"] is True
 
@@ -294,7 +294,7 @@ def test_tool_errors_go_back_to_the_model():
 def test_turn_limit_is_an_agent_failure():
     spy = ToolSpy([_call(i) for i in range(MAX_TURNS + 1)])
     with pytest.raises(AgentFailed, match="6 model turns"):
-        run_agent("case", spy, _echo_tool(), ToolContext(None, None))
+        run_agent("case", spy, _echo_tool(), ToolContext(None, None, None))
 
 
 def test_llm_error_is_an_agent_failure():
@@ -303,4 +303,4 @@ def test_llm_error_is_an_agent_failure():
             raise RuntimeError("overloaded")
 
     with pytest.raises(AgentFailed, match="overloaded"):
-        run_agent("case", Broken(), _echo_tool(), ToolContext(None, None))
+        run_agent("case", Broken(), _echo_tool(), ToolContext(None, None, None))

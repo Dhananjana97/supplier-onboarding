@@ -15,7 +15,7 @@ class SearchPolicyInput(BaseModel):
 def run(context: ToolContext, args: SearchPolicyInput) -> list[dict]:
     return [
         {"ref": h.ref, "title": h.title, "text": h.text, "score": h.score}
-        for h in kb.search_policy(context.session, context.embedder, args.query, args.k)
+        for h in kb.search_policy(context.knowledge, context.embedder, args.query, args.k)
     ]
 
 

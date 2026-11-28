@@ -10,9 +10,10 @@ import yaml
 from onboarding.domain.exceptions import EmlError
 from onboarding.domain.rules.intake.file_type import FileType, detect_type
 from onboarding.domain.rules.intake.gate import GateAnswer, apply_rules, email_status_for
+from onboarding.domain.rules.intake.storage_keys import attachment_key, email_key
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
-from onboarding.infrastructure.storage import LocalStorage, attachment_key, email_key
+from onboarding.infrastructure.storage import LocalStorage
 from onboarding.presentation.intake.watcher import StableFiles
 
 ROOT = Path(__file__).resolve().parents[1]

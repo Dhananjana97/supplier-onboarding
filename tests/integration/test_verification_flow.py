@@ -21,7 +21,7 @@ from onboarding.infrastructure.database.models import Finding, OnboardingRequest
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from tests.fakes import FakeEmbedder
 from tests.integration.test_extraction_flow import AnswerKeyLLM
-from tests.integration.test_kb_checks import _process
+from tests.integration.test_kb_checks import _process, _uow
 
 pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture
 def kb(db_session):
     load_kb(
-        db_session, FakeEmbedder(),
+        _uow(db_session), FakeEmbedder(),
         read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
         read_suppliers(ROOT / "sample_data/suppliers.csv"),
     )  # fmt: skip

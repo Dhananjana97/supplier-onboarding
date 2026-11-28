@@ -10,9 +10,7 @@ from pathlib import Path
 
 from onboarding.application.intake import intake_file
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.database.connection import sync_sessionmaker
-from onboarding.infrastructure.queue.celery_dispatcher import CeleryDispatcher
-from onboarding.infrastructure.storage import LocalStorage
+from onboarding.presentation import bootstrap
 
 log = logging.getLogger("onboarding.watcher")
 
@@ -36,15 +34,15 @@ def run_once(stable: StableFiles) -> int:
     count = 0
     for path in stable.ready(settings.inbox_dir):
         try:
-            with sync_sessionmaker()() as session:
-                result = intake_file(
-                    path,
-                    session=session,
-                    storage=LocalStorage(settings.storage_dir),
-                    dispatcher=CeleryDispatcher(),
-                    processed_dir=settings.processed_dir,
-                    failed_dir=settings.failed_dir,
-                )
+            result = intake_file(
+                path,
+                uow=bootstrap.unit_of_work(),
+                storage=bootstrap.storage(),
+                dispatcher=bootstrap.dispatcher(),
+                parse_email=bootstrap.eml_parser,
+                processed_dir=settings.processed_dir,
+                failed_dir=settings.failed_dir,
+            )
             log.info("%s → %s (email %s)", path.name, result.outcome, result.email_id)
             count += 1
         except Exception:  # keep watching even if one file fails

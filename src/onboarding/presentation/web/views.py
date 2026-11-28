@@ -378,8 +378,11 @@ def _routing_reasons(session: Session, request_id: uuid.UUID) -> list[str]:
 
 def _approval(session: Session, request: OnboardingRequest) -> dict[str, Any]:
     from onboarding.application.review import approval_verdict
+    from onboarding.presentation.web import dependencies  # lazily: dependencies imports views
 
-    verdict = approval_verdict(session, request)
+    # Until the page queries move to read models (step 6), the rule runs on its own unit of work
+    with dependencies.unit_of_work() as uow:
+        verdict = approval_verdict(uow, uow.requests.get(request.id))
     return {
         "ok": verdict.ok,
         "reason": verdict.reason,

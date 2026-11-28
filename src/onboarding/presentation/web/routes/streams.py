@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
 from onboarding.application import chat
+from onboarding.presentation import bootstrap
 from onboarding.presentation.web import dependencies, views
 from onboarding.presentation.web.dependencies import templates
 
@@ -53,20 +54,15 @@ async def email_stream(request: Request, email_id: uuid.UUID) -> StreamingRespon
 @router.get("/requests/{request_id}/chat/{message_id}/stream")
 async def chat_stream(request_id: uuid.UUID, message_id: uuid.UUID) -> StreamingResponse:
     """`tool` events, `text` chunks, then `done` (rendered answer) or `error`."""
-    from onboarding.infrastructure.llm.client import get_llm
-    from onboarding.infrastructure.llm.embeddings import get_embedder
 
     def events():
-        with dependencies.session_factory()() as session:
-            for event in chat.answer(
-                session, request_id, message_id, llm=get_llm(), embedder=get_embedder()
-            ):
-                if event["type"] == "done":
-                    event = {
-                        **event,
-                        "html": views.render_answer(event["content"], event["citations"]),
-                    }
-                yield f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
+        for event in chat.answer(
+            dependencies.unit_of_work(), request_id, message_id, llm=bootstrap.llm(),
+            embedder=bootstrap.embedder(), search=dependencies.knowledge_search(),
+        ):  # fmt: skip
+            if event["type"] == "done":
+                event = {**event, "html": views.render_answer(event["content"], event["citations"])}
+            yield f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n"
 
     return StreamingResponse(
         iterate_in_threadpool(events()), media_type="text/event-stream", headers=SSE_HEADERS

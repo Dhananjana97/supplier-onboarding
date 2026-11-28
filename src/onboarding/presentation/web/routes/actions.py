@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from onboarding.application import chat, flagged, review
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.storage import LocalStorage
+from onboarding.presentation import bootstrap
 from onboarding.presentation.web import dependencies
 
 router = APIRouter()
@@ -19,32 +19,30 @@ router = APIRouter()
 
 @router.post("/emails/{email_id}/mark-onboarding")
 def mark_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
-    settings = get_settings()
-    with dependencies.session_factory()() as session:
-        try:
-            flagged.mark_onboarding(
-                session,
-                email_id,
-                officer=settings.officer_name,
-                note=note.strip() or None,
-                storage=LocalStorage(settings.storage_dir),
-                dispatcher=dependencies.dispatcher(),
-            )
-        except flagged.NotFlagged as e:
-            raise HTTPException(409, str(e)) from e
+    try:
+        flagged.mark_onboarding(
+            dependencies.unit_of_work(),
+            email_id,
+            officer=get_settings().officer_name,
+            note=note.strip() or None,
+            storage=bootstrap.storage(),
+            dispatcher=dependencies.dispatcher(),
+            parse_email=bootstrap.eml_parser,
+        )
+    except flagged.NotFlagged as e:
+        raise HTTPException(409, str(e)) from e
     return RedirectResponse(f"/emails/{email_id}", status_code=303)
 
 
 @router.post("/emails/{email_id}/mark-not-onboarding")
 def mark_not_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
-    settings = get_settings()
-    with dependencies.session_factory()() as session:
-        try:
-            flagged.mark_not_onboarding(
-                session, email_id, officer=settings.officer_name, note=note.strip() or None
-            )
-        except flagged.NotFlagged as e:
-            raise HTTPException(409, str(e)) from e
+    try:
+        flagged.mark_not_onboarding(
+            dependencies.unit_of_work(), email_id, officer=get_settings().officer_name,
+            note=note.strip() or None,
+        )  # fmt: skip
+    except flagged.NotFlagged as e:
+        raise HTTPException(409, str(e)) from e
     return RedirectResponse(f"/emails/{email_id}", status_code=303)
 
 
@@ -60,28 +58,25 @@ def _back(request_id: uuid.UUID, error: str | None = None) -> RedirectResponse:
 
 @router.post("/requests/{request_id}/approve")
 def approve_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
-    from onboarding.infrastructure.llm.embeddings import get_embedder
-
-    with dependencies.session_factory()() as session:
-        try:
-            review.approve(
-                session, request_id, officer=get_settings().officer_name,
-                note=note.strip() or None, embedder=get_embedder(),
-            )  # fmt: skip
-        except review.ReviewError as e:
-            return _back(request_id, str(e))
+    try:
+        review.approve(
+            dependencies.unit_of_work(), request_id, officer=get_settings().officer_name,
+            note=note.strip() or None, embedder=bootstrap.embedder(),
+        )  # fmt: skip
+    except review.ReviewError as e:
+        return _back(request_id, str(e))
     return _back(request_id)
 
 
 @router.post("/requests/{request_id}/reject")
 def reject_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectResponse:
-    with dependencies.session_factory()() as session:
-        try:
-            review.reject(
-                session, request_id, officer=get_settings().officer_name, note=note.strip() or None
-            )
-        except review.ReviewError as e:
-            return _back(request_id, str(e))
+    try:
+        review.reject(
+            dependencies.unit_of_work(), request_id, officer=get_settings().officer_name,
+            note=note.strip() or None,
+        )  # fmt: skip
+    except review.ReviewError as e:
+        return _back(request_id, str(e))
     return _back(request_id)
 
 
@@ -89,14 +84,13 @@ def reject_request(request_id: uuid.UUID, note: str = Form("")) -> RedirectRespo
 def correct_request_field(
     request_id: uuid.UUID, field_id: uuid.UUID, value: str = Form(""), note: str = Form("")
 ) -> RedirectResponse:
-    with dependencies.session_factory()() as session:
-        try:
-            review.correct_field(
-                session, request_id, field_id, officer=get_settings().officer_name, value=value,
-                note=note.strip() or None,
-            )  # fmt: skip
-        except review.ReviewError as e:
-            return _back(request_id, str(e))
+    try:
+        review.correct_field(
+            dependencies.unit_of_work(), request_id, field_id,
+            officer=get_settings().officer_name, value=value, note=note.strip() or None,
+        )  # fmt: skip
+    except review.ReviewError as e:
+        return _back(request_id, str(e))
     return _back(request_id)
 
 
@@ -105,9 +99,8 @@ def correct_request_field(
 
 @router.post("/requests/{request_id}/chat")
 def chat_ask(request_id: uuid.UUID, question: str = Form("")) -> JSONResponse:
-    with dependencies.session_factory()() as session:
-        try:
-            message_id = chat.ask(session, request_id, question)
-        except chat.ChatError as e:
-            return JSONResponse({"error": str(e)}, status_code=400)
+    try:
+        message_id = chat.ask(dependencies.unit_of_work(), request_id, question)
+    except chat.ChatError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
     return JSONResponse({"message_id": str(message_id)})

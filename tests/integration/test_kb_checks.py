@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from onboarding.application.kb import (
     KbLoadBlocked,
@@ -24,8 +25,10 @@ from onboarding.infrastructure.database.models import (
     PipelineStep,
     Supplier,
 )
+from onboarding.infrastructure.database.queries.knowledge_search import SqlKnowledgeSearch
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from tests.fakes import FakeEmbedder
+from tests.integration.conftest import SharedSessionUnitOfWork, pipeline_kwargs
 
 pytestmark = pytest.mark.integration
 
@@ -48,13 +51,22 @@ class SpyEmbedder(FakeEmbedder):
         return super().embed_query(text)
 
 
+def _uow(session):
+    return SharedSessionUnitOfWork(session)
+
+
+def _search(session):
+    conn = session.connection()
+    return SqlKnowledgeSearch(lambda: Session(bind=conn, join_transaction_mode="create_savepoint"))
+
+
 def _count(session, kind):
     return session.scalar(select(func.count()).select_from(KbChunk).where(KbChunk.kind == kind))
 
 
 def test_load_seeds_suppliers_and_embeds_both_kinds_once(db_session):
     emb = SpyEmbedder()
-    first = load_kb(db_session, emb, POLICY, SUPPLIERS)
+    first = load_kb(_uow(db_session), emb, POLICY, SUPPLIERS)
     assert first == {"supplier_table": "seeded 30", "policy": "loaded 9", "suppliers": "loaded 30"}
     assert (
         _count(db_session, KbKind.POLICY_SECTION) == 9 and _count(db_session, KbKind.SUPPLIER) == 30
@@ -63,7 +75,7 @@ def test_load_seeds_suppliers_and_embeds_both_kinds_once(db_session):
         contains_iban(t) for t in emb.texts
     )  # no bank details to the embedding provider (D-P5c)
     assert all("Vandermolen" not in t or "NL47" not in t for t in emb.texts)
-    second = load_kb(db_session, SpyEmbedder(), POLICY, SUPPLIERS)
+    second = load_kb(_uow(db_session), SpyEmbedder(), POLICY, SUPPLIERS)
     assert second == {
         "supplier_table": "kept (table not empty)",
         "policy": "unchanged",
@@ -72,9 +84,9 @@ def test_load_seeds_suppliers_and_embeds_both_kinds_once(db_session):
 
 
 def test_changed_policy_replaces_its_chunks(db_session):
-    load_kb(db_session, FakeEmbedder(), POLICY, SUPPLIERS)
+    load_kb(_uow(db_session), FakeEmbedder(), POLICY, SUPPLIERS)
     changed = POLICY.replace("EUR 2,500,000", "EUR 3,000,000")
-    assert load_kb(db_session, FakeEmbedder(), changed, SUPPLIERS)["policy"] == "loaded 9"
+    assert load_kb(_uow(db_session), FakeEmbedder(), changed, SUPPLIERS)["policy"] == "loaded 9"
     text = db_session.scalar(select(KbChunk.text).where(KbChunk.ref == "§4.2"))
     assert "EUR 3,000,000" in text and _count(db_session, KbKind.POLICY_SECTION) == 9
 
@@ -82,11 +94,11 @@ def test_changed_policy_replaces_its_chunks(db_session):
 def test_a_chunk_with_an_iban_stops_the_load(db_session):
     bad = POLICY.replace("## §6 Approval", "Pay to NL61 NHVB 0417 2905 31.\n\n## §6 Approval")
     with pytest.raises(KbLoadBlocked):
-        load_kb(db_session, FakeEmbedder(), bad, SUPPLIERS)
+        load_kb(_uow(db_session), FakeEmbedder(), bad, SUPPLIERS)
 
 
 def test_supplier_text_has_no_bank_details(db_session):
-    load_kb(db_session, FakeEmbedder(), POLICY, SUPPLIERS)
+    load_kb(_uow(db_session), FakeEmbedder(), POLICY, SUPPLIERS)
     s = db_session.scalar(select(Supplier).where(Supplier.name == "Vandermolen Logistics B.V."))
     text = supplier_text(s)
     assert "60318274" in text and "NL853920176B01" in text
@@ -95,14 +107,14 @@ def test_supplier_text_has_no_bank_details(db_session):
 
 def test_hybrid_search_with_full_text_and_redacted_query(db_session):
     emb = SpyEmbedder()
-    load_kb(db_session, emb, POLICY, SUPPLIERS)
-    hits = search_policy(db_session, emb, "minimum insurance cover", k=3)
+    load_kb(_uow(db_session), emb, POLICY, SUPPLIERS)
+    hits = search_policy(_search(db_session), emb, "minimum insurance cover", k=3)
     # the fake embedder's vectors carry no meaning, so only the full-text side ranks here;
     # the exact top hit is checked with live OpenAI embeddings below
     assert "§4.2" in [h.ref for h in hits] and all(h.score > 0 for h in hits)
-    supplier = lookup_supplier(db_session, emb, "Vandermolen 60318274", k=3)
+    supplier = lookup_supplier(_search(db_session), emb, "Vandermolen 60318274", k=3)
     assert supplier[0].title == "Vandermolen Logistics B.V."
-    lookup_supplier(db_session, emb, "who holds NL61 NHVB 0417 2905 31?")
+    lookup_supplier(_search(db_session), emb, "who holds NL61 NHVB 0417 2905 31?")
     assert (
         emb.texts[-1] == "who holds [IBAN_1]?"
     )  # the query sent to the embedding provider is redacted
@@ -123,13 +135,14 @@ def test_live_search_finds_the_right_section_and_supplier():
         with Session(engine) as session:
             if not _count(session, KbKind.POLICY_SECTION):
                 pytest.skip("KB not loaded on the stack (docker compose up kb-load)")
-            assert search_policy(session, emb, "What is the minimum cover?")[0].ref == "§4.2"
+            search = SqlKnowledgeSearch(lambda: Session(engine))
+            assert search_policy(search, emb, "What is the minimum cover?")[0].ref == "§4.2"
             assert (
-                search_policy(session, emb, "A supplier wants to change its bank details")[0].ref
+                search_policy(search, emb, "A supplier wants to change its bank details")[0].ref
                 == "§4.3"
             )
             assert (
-                lookup_supplier(session, emb, "Van der Molen")[0].title
+                lookup_supplier(search, emb, "Van der Molen")[0].title
                 == "Vandermolen Logistics B.V."
             )
     finally:
@@ -142,7 +155,7 @@ def test_live_search_finds_the_right_section_and_supplier():
 def test_checks_run_after_assembly_with_policy_citations(db_session, tmp_path):
     from tests.integration.test_extraction_flow import AnswerKeyLLM
 
-    load_kb(db_session, FakeEmbedder(), POLICY, SUPPLIERS)  # citation texts come from the KB
+    load_kb(_uow(db_session), FakeEmbedder(), POLICY, SUPPLIERS)  # citation texts come from the KB
     request_id = _process(db_session, tmp_path, "02-messy-cleaning-contractor", AnswerKeyLLM)
     results = {
         (r.check_name, r.outcome)
@@ -180,21 +193,29 @@ def _process(db_session, tmp_path, case_id, llm_cls):
     storage, dispatcher = LocalStorage(tmp_path / "files"), FakeDispatcher()
     path = tmp_path / f"{case_id}.eml"
     shutil.copy(ROOT / "sample_data/emails" / f"{case_id}.eml", path)
+    from onboarding.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
+    from onboarding.infrastructure.eml_reader import parse_eml
+
     email_id = intake.intake_file(
-        path, session=db_session, storage=storage, dispatcher=dispatcher,
+        path, uow=_uow(db_session), storage=storage, dispatcher=dispatcher, parse_email=parse_eml,
         processed_dir=tmp_path / "p", failed_dir=tmp_path / "f",
     ).email_id  # fmt: skip
     gate.process_email(
-        email_id, session=db_session, storage=storage, llm=FakeLLM(), dispatcher=dispatcher,
-        keywords=load_keywords(ROOT / "config/gate.yaml"),
+        email_id, uow=_uow(db_session), storage=storage, llm=FakeLLM(), dispatcher=dispatcher,
+        keywords=load_keywords(ROOT / "config/gate.yaml"), parse_email=parse_eml,
     )  # fmt: skip
     conn = db_session.connection()
+
+    def sessions():
+        return Session(bind=conn, join_transaction_mode="create_savepoint")
+
     process_request(
-        dispatcher.requests[0],
-        session_factory=lambda: Session(bind=conn, join_transaction_mode="create_savepoint"),
-        storage=storage, llm=RedactingLLM(llm_cls(case_id)),
+        dispatcher.requests[0], storage=storage, llm=RedactingLLM(llm_cls(case_id)),
         schemas=load_document_schemas(ROOT / "config/document_types"), max_workers=1,
-        today=date(2026, 11, 28), embedder=FakeEmbedder(),
+        today=date(2026, 11, 28),
+        **pipeline_kwargs(
+            lambda: SqlAlchemyUnitOfWork(sessions), SqlKnowledgeSearch(sessions), FakeEmbedder()
+        ),
     )  # fmt: skip
     db_session.expire_all()
     return dispatcher.requests[0]

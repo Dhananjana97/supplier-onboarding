@@ -8,15 +8,19 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
 
+from onboarding.application.queries.interfaces import KnowledgeSearch
 from onboarding.domain.interfaces.embedder import Embedder
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 
 
 @dataclass(frozen=True)
 class ToolContext:
-    session: Session
+    """What a tool may use: the caller's open unit of work, the embedder and the KB search."""
+
+    uow: UnitOfWork
     embedder: Embedder
+    knowledge: KnowledgeSearch
 
 
 @dataclass(frozen=True)

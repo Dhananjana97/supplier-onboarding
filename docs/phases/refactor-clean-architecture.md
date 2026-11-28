@@ -41,6 +41,10 @@ changes: the test suite, the replay recordings and the accuracy result come out 
 | D-R8 | IMAP adapter + `MailboxClient` | Adapter → **`infrastructure/mailbox/imap.py`**; `MailboxClient` → **`domain/interfaces/mailbox.py`** (step 2) |
 | D-R9 | Eval code in step 1 | **Move all of it in step 1**: CLI → `presentation/cli/eval.py`, `accuracy` / `runner` / `collect` → `application/evaluation/`; `collect.py` keeps its SQL until step 6 |
 | D-R10 | How entity changes are saved | **Explicit `add()` / `update()`** on each repository; the use case changes the dataclass, calls `update()`, then `uow.commit()`; mapping in `mappers.py` (step 4) |
+| D-R11 | Who opens the unit of work | **The use case**: entry points pass an unopened `UnitOfWork`; each top-level use case does `with uow:` and commits; `process_request` gets a factory (one UoW per file thread); helpers inside take the open one |
+| D-R12 | Use-case errors (`ReviewError`, `NotFlagged`, `ChatError`, `AgentFailed`, `KbLoadBlocked`) | **Stay in application**, beside their use case; `domain/exceptions.py` keeps only adapter-contract errors |
+| D-R13 | KB hybrid search | **Pulled into step 5**: `KnowledgeSearch` interface in `application/queries/`, SQL in `infrastructure/database/queries/`, injected into tools and chat |
+| D-R14 | When application files move into `use_cases/`, `agent/` | **End of step 5**, after the rewire, as one mechanical move |
 
 ## Proposed folder architecture
 

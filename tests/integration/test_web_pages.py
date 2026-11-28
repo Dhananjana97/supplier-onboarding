@@ -12,12 +12,14 @@ from onboarding.application import gate, intake
 from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.database.models import Decision, OnboardingRequest
+from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
 from onboarding.presentation.web import dependencies, views
 from onboarding.presentation.web import main as app_module
 from onboarding.presentation.web.routes import streams
 from tests.fakes import FakeEmbedder, FakeLLM
+from tests.integration.conftest import SharedSessionUnitOfWork, pipeline_kwargs
 from tests.integration.test_intake_flow import FakeDispatcher
 
 pytestmark = pytest.mark.integration
@@ -27,7 +29,7 @@ KEYWORDS = load_keywords(ROOT / "config" / "gate.yaml")
 
 
 @pytest.fixture
-def web(tmp_path, db_session, monkeypatch):
+def web(tmp_path, db_session, monkeypatch, uow_factory, search):
     conn = db_session.connection()
     monkeypatch.setattr(
         dependencies,
@@ -44,23 +46,27 @@ def web(tmp_path, db_session, monkeypatch):
         path = tmp_path / f"{case_id}.eml"
         shutil.copy(ROOT / "sample_data/emails" / f"{case_id}.eml", path)
         email_id = intake.intake_file(
-            path, session=db_session, storage=storage, dispatcher=dispatcher,
-            processed_dir=tmp_path / "processed", failed_dir=tmp_path / "failed",
+            path, uow=SharedSessionUnitOfWork(db_session), storage=storage,
+            dispatcher=dispatcher, parse_email=parse_eml, processed_dir=tmp_path / "processed", failed_dir=tmp_path / "failed",
         ).email_id  # fmt: skip
         llm = FakeLLM()
         if llm_answer:
             llm.queue("gate", LlmGateDecision(decision=llm_answer, reason="LLM says so"))
         gate.process_email(
             email_id,
-            session=db_session,
+            uow=SharedSessionUnitOfWork(db_session),
             storage=storage,
             llm=llm,
             dispatcher=dispatcher,
             keywords=KEYWORDS,
+            parse_email=parse_eml,
         )
         return email_id
 
-    return {"client": TestClient(app_module.app), "drop": drop, "session": db_session}
+    return {
+        "client": TestClient(app_module.app), "drop": drop, "session": db_session,
+        "pipeline": pipeline_kwargs(uow_factory, search, FakeEmbedder()),
+    }  # fmt: skip
 
 
 def test_inbox_lists_emails_with_status_and_request(web):
@@ -126,15 +132,13 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
     request_id = session.scalar(
         select(OnboardingRequest.id).where(OnboardingRequest.email_id == email_id)
     )
-    conn = session.connection()
     process_request(
         request_id,
-        session_factory=lambda: Session(bind=conn, join_transaction_mode="create_savepoint"),
         storage=LocalStorage(get_settings().storage_dir),
         llm=RedactingLLM(AnswerKeyLLM("05-bad-files")),
         schemas=load_document_schemas(ROOT / "config" / "document_types"),
         max_workers=1,
-        embedder=FakeEmbedder(),
+        **web["pipeline"],
     )
     page = web["client"].get(f"/requests/{request_id}")
     assert page.status_code == 200

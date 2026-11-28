@@ -23,8 +23,6 @@ from onboarding.application.evaluation.collect import collect_case
 from onboarding.application.evaluation.runner import REFERENCE_DATE, run_email
 from onboarding.application.kb import load_kb
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.document_types import load_document_schemas
-from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.kb_sources import get_confidence_rules, read_policy, read_suppliers
 from onboarding.infrastructure.llm.client import AnthropicLLM
 from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
@@ -35,6 +33,7 @@ from onboarding.infrastructure.llm.recording import (
     pinned_models,
 )
 from onboarding.infrastructure.llm.redacting import RedactingLLM
+from onboarding.presentation import bootstrap
 
 ROOT = Path.cwd()
 TABLES = ["chat_message", "decision", "pipeline_step", "finding", "check_result", "extracted_field", "document",
@@ -104,34 +103,35 @@ def main() -> None:
 
     settings = get_settings()
     pins = pinned_models(folder, settings, record=mode == "record") if folder else None
-    schemas = load_document_schemas(settings.document_types_dir)
-    keywords = load_keywords(settings.gate_config)
     answers = yaml.safe_load((ROOT / "sample_data" / "answers.yaml").read_text())["cases"]
     engine = create_engine(eval_database())
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
 
     _, kb_embedder = providers(mode, folder, "_kb", pins)
-    with Session(engine) as session:
-        load_kb(
-            session,
-            kb_embedder,
-            read_policy(settings.kb_policy_path),
-            read_suppliers(settings.kb_suppliers_csv),
-        )
+    sessions = lambda: Session(engine)
+    load_kb(
+        bootstrap.unit_of_work(sessions),
+        kb_embedder,
+        read_policy(settings.kb_policy_path),
+        read_suppliers(settings.kb_suppliers_csv),
+    )
 
     all_fields, cases = [], []
     with tempfile.TemporaryDirectory() as tmp:
         for case_id, answer in answers.items():
             raw_llm, embedder = providers(mode, folder, case_id, pins)
             counting = Counting(raw_llm)
+            deps = bootstrap.pipeline(sessions, llm_=RedactingLLM(counting), embedder_=embedder)
             run = run_email(
                 ROOT / "sample_data" / "emails" / f"{case_id}.eml", work_dir=Path(tmp) / case_id,
-                session_factory=lambda: Session(engine), llm=RedactingLLM(counting), embedder=embedder,
-                schemas=schemas, keywords=keywords, today=REFERENCE_DATE, max_workers=4 if mode == "live" else 1,
+                deps=deps, storage_for=bootstrap.storage, today=REFERENCE_DATE,
+                max_workers=4 if mode == "live" else 1,
             )  # fmt: skip
             with Session(engine) as session:
-                fields, case = collect_case(session, case_id, answer, run, schemas, counting.calls)
+                fields, case = collect_case(
+                    session, case_id, answer, run, deps.schemas, counting.calls
+                )
             all_fields += fields
             cases.append(case)
             print(f"{case_id}: {case.email_status} → {case.queue} (confidence {case.confidence}), "

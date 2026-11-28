@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from onboarding.application import kb
 from onboarding.application.tools import Tool, ToolContext
-from onboarding.infrastructure.database.models import Supplier
 
 
 class LookupSupplierInput(BaseModel):
@@ -17,8 +16,8 @@ class LookupSupplierInput(BaseModel):
 
 def run(context: ToolContext, args: LookupSupplierInput) -> list[dict]:
     results = []
-    for hit in kb.lookup_supplier(context.session, context.embedder, args.query, args.k):
-        s = context.session.get(Supplier, uuid.UUID(hit.ref))
+    for hit in kb.lookup_supplier(context.knowledge, context.embedder, args.query, args.k):
+        s = context.uow.suppliers.get(uuid.UUID(hit.ref))
         if s is None:
             continue
         results.append({

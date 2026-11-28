@@ -3,13 +3,13 @@ normalise (D-P4i) → confidence caps (D-P4f/h) → extracted_field rows (R18, R
 
 import uuid
 
-from sqlalchemy.orm import Session
-
 from onboarding.application.reading import page_blocks, prompt
 from onboarding.application.steps import step
+from onboarding.domain.entities import Document, ExtractedField, Page
 from onboarding.domain.enums import DocumentStatus
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.domain.rules.extraction.extraction import (
     CheckedField,
@@ -18,7 +18,6 @@ from onboarding.domain.rules.extraction.extraction import (
     extraction_model,
     field_confidence,
 )
-from onboarding.infrastructure.database.models import Document, ExtractedField, Page
 
 MAX_PAGES = 10  # D-P4c2
 
@@ -36,7 +35,7 @@ def _call(llm: LLM, schema: DocumentSchema, blocks: list[dict], intro: str, only
 
 
 def extract_document(
-    session: Session,
+    uow: UnitOfWork,
     document_id: uuid.UUID,
     email_id: uuid.UUID,
     pages: list[Page],
@@ -44,16 +43,15 @@ def extract_document(
     llm: LLM,
     storage: FileStorage,
 ) -> Document:
-    document = session.get(Document, document_id)
+    document = uow.documents.get_document(document_id)
+    filename = uow.requests.get_attachment(document.attachment_id).filename
     doc_pages = [p for p in pages if document.first_page <= p.page_number <= document.last_page]
     sent = doc_pages[:MAX_PAGES]
     page_texts = {p.page_number: p.markdown for p in sent if p.markdown}
     blocks = page_blocks(sent, storage)
-    intro = (
-        f"File: {document.attachment.filename}. Document type: {schema.title}. {schema.description}"
-    )
+    intro = f"File: {filename}. Document type: {schema.title}. {schema.description}"
 
-    with step(session, email_id=email_id, request_id=document.request_id, name="extract") as detail:
+    with step(uow, email_id=email_id, request_id=document.request_id, name="extract") as detail:
         detail["document"] = f"{schema.doc_type.value} p.{document.first_page}-{document.last_page}"
         answers: dict[str, FieldAnswer] = _call(llm, schema, blocks, intro)
         checked = {n: check_field(schema.field(n), a, page_texts) for n, a in answers.items()}
@@ -73,7 +71,7 @@ def extract_document(
         for spec in schema.fields:
             c: CheckedField = checked[spec.name]
             still_invalid = bool(c.problems) and c.answer.value is not None
-            session.add(
+            uow.documents.add_field(
                 ExtractedField(
                     document_id=document_id,
                     name=spec.name,
@@ -84,8 +82,9 @@ def extract_document(
                     page_number=c.page_number,
                 )
             )
-        document = session.get(Document, document_id)
+        document = uow.documents.get_document(document_id)
         document.status = DocumentStatus.EXTRACTED
+        uow.documents.update_document(document)
         detail["found"] = sum(1 for c in checked.values() if c.answer.value is not None)
         detail["null"] = [n for n, c in checked.items() if c.answer.value is None]
         detail["retried"] = list(failed)

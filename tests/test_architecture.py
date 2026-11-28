@@ -2,7 +2,8 @@
 
 - domain/ is pure: no database, LLM, broker, web or tracing libraries, and no other
   project layer.
-- application/ may use domain/ and infrastructure/, but not the entry points (presentation/).
+- application/ uses domain/ only: no infrastructure/, database, web, broker or LLM SDKs, and not
+  the entry points (presentation/).
 - infrastructure/ never imports presentation/.
 """
 
@@ -36,7 +37,18 @@ DOMAIN_FORBIDDEN = {
     "onboarding.application",
     "onboarding.presentation",
 }
-APPLICATION_FORBIDDEN = {"onboarding.presentation", "fastapi", "starlette", "celery"}
+APPLICATION_FORBIDDEN = {
+    "onboarding.presentation",
+    "onboarding.infrastructure",  # use cases get adapters through domain/interfaces (step 5)
+    "sqlalchemy",
+    "fastapi",
+    "starlette",
+    "celery",
+    "anthropic",
+    "openai",
+}
+# Not moved to read models yet (refactor step 6); this list must only shrink
+APPLICATION_NOT_YET_CLEAN = {"application/evaluation/collect.py"}
 # Adapters never reach into the entry points (refactor step 1)
 INFRASTRUCTURE_FORBIDDEN = {"onboarding.presentation"}
 # The sample-data generator is a dev tool: the system never depends on it (Phase 2)
@@ -53,9 +65,11 @@ def _imports(path: Path) -> set[str]:
     return names
 
 
-def _violations(layer: str, forbidden: set[str]) -> list[str]:
+def _violations(layer: str, forbidden: set[str], skip: set[str] = frozenset()) -> list[str]:
     found = []
     for path in sorted((SRC / layer).rglob("*.py")):
+        if str(path.relative_to(SRC)) in skip:
+            continue
         for name in _imports(path):
             if any(name == f or name.startswith(f + ".") for f in forbidden):
                 found.append(f"{path.relative_to(SRC)} imports {name}")
@@ -71,7 +85,8 @@ def _violations(layer: str, forbidden: set[str]) -> list[str]:
     ],
 )
 def test_layer_imports(layer, forbidden):
-    assert _violations(layer, forbidden) == []
+    skip = APPLICATION_NOT_YET_CLEAN if layer == "application" else frozenset()
+    assert _violations(layer, forbidden, skip) == []
 
 
 def test_system_never_imports_sample_data():

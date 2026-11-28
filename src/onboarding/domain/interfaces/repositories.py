@@ -125,6 +125,8 @@ class SupplierRepository(Protocol):
 
     def add(self, supplier: Supplier) -> None: ...
 
+    def update(self, supplier: Supplier) -> None: ...
+
 
 class KnowledgeBaseRepository(Protocol):
     """Policy sections and supplier records, with their embeddings. Search is a read-model query
@@ -147,6 +149,10 @@ class KnowledgeBaseRepository(Protocol):
     def chunk(self, kind: KbKind, ref: str) -> KbChunk | None: ...
 
     def add_chunk(self, chunk: KbChunk) -> None: ...
+
+    def update_chunk(self, chunk: KbChunk) -> None:
+        """Saves title, text and embedding; the embedding must be set."""
+        ...
 
 
 class StepRepository(Protocol):

@@ -27,7 +27,7 @@ from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.infrastructure.llm.redacting import RedactingLLM
 from tests.fakes import FakeEmbedder
 from tests.integration.test_extraction_flow import AnswerKeyLLM
-from tests.integration.test_kb_checks import _process
+from tests.integration.test_kb_checks import _process, _search, _uow
 
 pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,7 +37,7 @@ OFFICER = "Demo Officer"
 @pytest.fixture
 def kb(db_session):
     load_kb(
-        db_session, FakeEmbedder(),
+        _uow(db_session), FakeEmbedder(),
         read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
         read_suppliers(ROOT / "sample_data/suppliers.csv"),
     )  # fmt: skip
@@ -61,7 +61,9 @@ def _field(session, request_id, name):
 def test_approve_fast_track_adds_the_supplier_and_its_chunk(kb, tmp_path):
     request_id = _process(kb, tmp_path, "01-clean-it-services", AnswerKeyLLM)
     before = kb.scalar(select(func.count()).select_from(Supplier))
-    supplier = review.approve(kb, request_id, officer=OFFICER, note=None, embedder=FakeEmbedder())
+    supplier = review.approve(
+        _uow(kb), request_id, officer=OFFICER, note=None, embedder=FakeEmbedder()
+    )
     assert kb.scalar(select(func.count()).select_from(Supplier)) == before + 1
     assert (supplier.name, supplier.iban, supplier.registration_number) == (
         "Lumen Data Systems B.V.", "NL61NHVB0417290531", "74120385",
@@ -76,20 +78,20 @@ def test_approve_fast_track_adds_the_supplier_and_its_chunk(kb, tmp_path):
         (DecisionAction.APPROVE, OFFICER)
     ]
     with pytest.raises(review.ReviewError, match="final"):  # P2: no second decision
-        review.reject(kb, request_id, officer=OFFICER, note="changed my mind")
+        review.reject(_uow(kb), request_id, officer=OFFICER, note="changed my mind")
 
 
 def test_missing_bank_letter_blocks_approval_but_correct_and_reject_work(kb, tmp_path):
     request_id = _process(kb, tmp_path, "02-messy-cleaning-contractor", AnswerKeyLLM)
     with pytest.raises(review.ReviewError, match="mandatory document is missing"):
-        review.approve(kb, request_id, officer=OFFICER, note="ok", embedder=FakeEmbedder())
+        review.approve(_uow(kb), request_id, officer=OFFICER, note="ok", embedder=FakeEmbedder())
     field = _field(kb, request_id, "contact_phone")
     with pytest.raises(review.ReviewError, match="note is required"):
         review.correct_field(
-            kb, request_id, field.id, officer=OFFICER, value="+31 6 4127 9930", note=None
+            _uow(kb), request_id, field.id, officer=OFFICER, value="+31 6 4127 9930", note=None
         )
     review.correct_field(
-        kb,
+        _uow(kb),
         request_id,
         field.id,
         officer=OFFICER,
@@ -106,8 +108,10 @@ def test_missing_bank_letter_blocks_approval_but_correct_and_reject_work(kb, tmp
         kb.get(OnboardingRequest, request_id).status is RequestStatus.NEEDS_ATTENTION
     )  # B35: no re-run
     with pytest.raises(review.ReviewError, match="note is required"):
-        review.reject(kb, request_id, officer=OFFICER, note=" ")
-    review.reject(kb, request_id, officer=OFFICER, note="Ask for the bank letter and higher cover")
+        review.reject(_uow(kb), request_id, officer=OFFICER, note=" ")
+    review.reject(
+        _uow(kb), request_id, officer=OFFICER, note="Ask for the bank letter and higher cover"
+    )
     actions = [(d.action, d.note) for d in _decisions(kb, request_id)]
     assert (
         actions[0][0] is DecisionAction.CORRECT
@@ -121,7 +125,7 @@ def test_correcting_a_field_that_was_null(kb, tmp_path):
     field = _field(kb, request_id, "trading_name")
     assert field.value is None  # not on the scanned form
     review.correct_field(
-        kb, request_id, field.id, officer=OFFICER, value="Brightside", note="Seen on invoice"
+        _uow(kb), request_id, field.id, officer=OFFICER, value="Brightside", note="Seen on invoice"
     )
     kb.expire_all()
     assert _field(kb, request_id, "trading_name").corrected_value == "Brightside"
@@ -137,9 +141,9 @@ def test_approving_a_matched_supplier_updates_it_and_needs_a_note(kb, tmp_path):
     assert kb.get(OnboardingRequest, request_id).status is RequestStatus.HIGH_RISK
     count = kb.scalar(select(func.count()).select_from(Supplier))
     with pytest.raises(review.ReviewError, match="note is required"):
-        review.approve(kb, request_id, officer=OFFICER, note=None, embedder=FakeEmbedder())
+        review.approve(_uow(kb), request_id, officer=OFFICER, note=None, embedder=FakeEmbedder())
     supplier = review.approve(
-        kb,
+        _uow(kb),
         request_id,
         officer=OFFICER,
         note="Verified new IBAN by phone with known contact",
@@ -161,14 +165,16 @@ class BrokenEmbedder(FakeEmbedder):
 
 def test_embedding_failure_keeps_the_approval(kb, tmp_path):
     request_id = _process(kb, tmp_path, "06-merged-pdf", AnswerKeyLLM)
-    supplier = review.approve(kb, request_id, officer=OFFICER, note=None, embedder=BrokenEmbedder())
+    supplier = review.approve(
+        _uow(kb), request_id, officer=OFFICER, note=None, embedder=BrokenEmbedder()
+    )
     assert kb.get(OnboardingRequest, request_id).status is RequestStatus.APPROVED
     assert kb.get(Supplier, supplier.id) is not None
     assert (
         kb.scalar(select(KbChunk).where(KbChunk.ref == str(supplier.id))) is None
     )  # added by next kb load
     second = load_kb(
-        kb,
+        _uow(kb),
         FakeEmbedder(),
         read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
         [],
@@ -219,9 +225,16 @@ class ChatLLM(AnswerKeyLLM):
 def test_chat_streams_restores_ibans_and_checks_citations(kb, tmp_path):
     llm = ChatLLM("03-existing-supplier-new-iban")
     request_id = _process(kb, tmp_path, "03-existing-supplier-new-iban", lambda c: llm)
-    message_id = chat.ask(kb, request_id, "Why is this High risk?")
+    message_id = chat.ask(_uow(kb), request_id, "Why is this High risk?")
     events = list(
-        chat.answer(kb, request_id, message_id, llm=RedactingLLM(llm), embedder=FakeEmbedder())
+        chat.answer(
+            _uow(kb),
+            request_id,
+            message_id,
+            llm=RedactingLLM(llm),
+            embedder=FakeEmbedder(),
+            search=_search(kb),
+        )
     )
     kinds = [e["type"] for e in events]
     assert kinds[0] == "tool" and kinds[-1] == "done" and "text" in kinds
@@ -254,8 +267,9 @@ def test_chat_history_is_capped_and_roles_alternate(kb, tmp_path):
             )
         )
         kb.commit()
-    question = kb.get(ChatMessage, chat.ask(kb, request_id, "latest?"))
-    history = chat._history(kb, request_id, question)
+    message_id = chat.ask(_uow(kb), request_id, "latest?")
+    with _uow(kb) as uow:
+        history = chat._history(uow, request_id, uow.chat.get(message_id))
     assert history[0]["role"] == "user" and history[-1]["content"].endswith("latest?")
     assert all(a["role"] != b["role"] for a, b in itertools.pairwise(history))
     assert sum(1 for h in history for _ in h["content"].split("\n\n")) <= 10
@@ -264,4 +278,4 @@ def test_chat_history_is_capped_and_roles_alternate(kb, tmp_path):
 def test_empty_question_is_refused(kb, tmp_path):
     request_id = _process(kb, tmp_path, "01-clean-it-services", AnswerKeyLLM)
     with pytest.raises(chat.ChatError):
-        chat.ask(kb, request_id, "   ")
+        chat.ask(_uow(kb), request_id, "   ")

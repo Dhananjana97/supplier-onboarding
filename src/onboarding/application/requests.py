@@ -4,37 +4,32 @@ and the atomic claim. Processing itself is in process_request.py (Phase 4)."""
 import hashlib
 import uuid
 
-from sqlalchemy import update
-from sqlalchemy.orm import Session
-
 from onboarding.application.steps import record_step, step
-from onboarding.domain.enums import RequestStatus
+from onboarding.domain.entities import Attachment, Email, OnboardingRequest
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.intake.email import ParsedEmail
 from onboarding.domain.rules.intake.file_type import MIME, detect_type
-from onboarding.infrastructure.database.models import Attachment, Email, OnboardingRequest
-from onboarding.infrastructure.storage import attachment_key
+from onboarding.domain.rules.intake.storage_keys import attachment_key
 
 
 def create_request(
-    session: Session, email: Email, parsed: ParsedEmail, storage: FileStorage
+    uow: UnitOfWork, email: Email, parsed: ParsedEmail, storage: FileStorage
 ) -> OnboardingRequest:
-    """One request per onboarding email (B6), with a row per kept attachment (committed)."""
-    request = OnboardingRequest(id=uuid.uuid4(), email_id=email.id)
-    session.add(request)
-    session.flush()
-    record_step(session, email_id=email.id, request_id=request.id, step="request_created")
+    """One request per onboarding email (B6), with a row per kept attachment (committed).
+    Runs inside the caller's open unit of work."""
+    request = OnboardingRequest(email_id=email.id)
+    uow.requests.add(request)
+    record_step(uow, email_id=email.id, request_id=request.id, step="request_created")
 
-    with step(
-        session, email_id=email.id, request_id=request.id, name="attachments_stored"
-    ) as detail:
+    with step(uow, email_id=email.id, request_id=request.id, name="attachments_stored") as detail:
         files = []
         for att in parsed.attachments:
             attachment_id = uuid.uuid4()
             file_type = detect_type(att.data, att.filename)
             key = storage.save(attachment_key(request.id, attachment_id, att.filename), att.data)
-            session.add(
+            uow.requests.add_attachment(
                 Attachment(
                     id=attachment_id,
                     request_id=request.id,
@@ -58,13 +53,9 @@ def start_request(request_id: uuid.UUID, dispatcher: Dispatcher) -> None:
     dispatcher.process_request(request_id)
 
 
-def claim_request(session: Session, request_id: uuid.UUID) -> bool:
-    """pending → processing in one atomic update; False if another worker already has it."""
-    result = session.execute(
-        update(OnboardingRequest)
-        .where(OnboardingRequest.id == request_id)
-        .where(OnboardingRequest.status == RequestStatus.PENDING)
-        .values(status=RequestStatus.PROCESSING)
-    )
-    session.commit()
-    return result.rowcount == 1
+def claim_request(uow: UnitOfWork, request_id: uuid.UUID) -> bool:
+    """pending → processing in one atomic update; False if another worker already has it.
+    Runs inside the caller's open unit of work and commits it."""
+    claimed = uow.requests.claim(request_id)
+    uow.commit()
+    return claimed

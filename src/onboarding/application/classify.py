@@ -4,15 +4,15 @@ document rows (T35, D-P4e)."""
 import uuid
 
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
 
 from onboarding.application.reading import page_blocks, prompt
 from onboarding.application.steps import step
+from onboarding.domain.entities import Document, Page
 from onboarding.domain.enums import DocType, DocumentStatus
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.extraction.grouping import ClassifiedPage, group_pages
-from onboarding.infrastructure.database.models import Attachment, Document, Page
 
 
 class PageLabel(BaseModel):
@@ -27,17 +27,15 @@ class FileClassification(BaseModel):
 
 
 def classify_pages(
-    session: Session,
+    uow: UnitOfWork,
     attachment_id: uuid.UUID,
     email_id: uuid.UUID,
     pages: list[Page],
     llm: LLM,
     storage: FileStorage,
 ) -> list[Document]:
-    attachment = session.get(Attachment, attachment_id)
-    with step(
-        session, email_id=email_id, request_id=attachment.request_id, name="classify"
-    ) as detail:
+    attachment = uow.requests.get_attachment(attachment_id)
+    with step(uow, email_id=email_id, request_id=attachment.request_id, name="classify") as detail:
         detail["file"] = attachment.filename
         intro = {"type": "text", "text": f"File: {attachment.filename} ({len(pages)} page(s))"}
         result = llm.structured(
@@ -53,9 +51,10 @@ def classify_pages(
             page.doc_type = label.doc_type if label else DocType.UNKNOWN
             page.classification_confidence = label.confidence if label else 0.0
             page.classification_reason = label.reason if label else "No answer for this page"
+            uow.documents.update_page(page)
         detail["pages"] = {p.page_number: p.doc_type.value for p in pages}
 
-    with step(session, email_id=email_id, request_id=attachment.request_id, name="group") as detail:
+    with step(uow, email_id=email_id, request_id=attachment.request_id, name="group") as detail:
         spans = group_pages([
             ClassifiedPage(p.page_number, p.doc_type, p.classification_confidence) for p in pages
         ])  # fmt: skip
@@ -72,7 +71,7 @@ def classify_pages(
                 if span.doc_type is DocType.UNKNOWN
                 else DocumentStatus.PENDING,
             )
-            session.add(doc)
+            uow.documents.add_document(doc)
             documents.append(doc)
         detail["file"] = attachment.filename
         detail["documents"] = [f"{s.doc_type.value} p.{s.first_page}-{s.last_page}" for s in spans]

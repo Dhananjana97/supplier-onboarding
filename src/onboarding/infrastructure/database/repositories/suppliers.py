@@ -20,3 +20,6 @@ class SqlSupplierRepository(SqlRepository):
 
     def add(self, supplier: Supplier) -> None:
         self._add(supplier)
+
+    def update(self, supplier: Supplier) -> None:
+        self._update(supplier)

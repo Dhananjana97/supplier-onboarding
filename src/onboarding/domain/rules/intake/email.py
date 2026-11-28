@@ -1,5 +1,6 @@
 """A received email as plain values, independent of how it was read (T28)."""
 
+import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -22,3 +23,8 @@ class ParsedEmail:
     received_at: datetime | None
     attachments: list[ParsedAttachment] = field(default_factory=list)
     skipped_inline: list[str] = field(default_factory=list)  # inline images not kept (P2)
+
+
+def fallback_message_id(raw: bytes) -> str:
+    """Stands in for a missing Message-ID, so a repeated file is still recognised."""
+    return f"sha256:{hashlib.sha256(raw).hexdigest()}"

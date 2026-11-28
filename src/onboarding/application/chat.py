@@ -7,25 +7,17 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
 from onboarding.application.agent import AgentFailed, run_tool_loop
+from onboarding.application.queries.interfaces import KnowledgeSearch
 from onboarding.application.reading import prompt
 from onboarding.application.tools import ToolContext, all_tools
 from onboarding.application.verify_request import summary_for
+from onboarding.domain.entities import ChatMessage, OnboardingRequest
 from onboarding.domain.enums import ChatRole, KbKind
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.review.chat_citations import check_citations
-from onboarding.infrastructure.database.models import (
-    Attachment,
-    ChatMessage,
-    Decision,
-    KbChunk,
-    OnboardingRequest,
-    Supplier,
-)
 
 HISTORY = 10  # D-P7j: last 10 messages
 
@@ -34,39 +26,36 @@ class ChatError(ValueError):
     pass
 
 
-def ask(session: Session, request_id: uuid.UUID, question: str) -> uuid.UUID:
-    if session.get(OnboardingRequest, request_id) is None:
-        raise ChatError("Request not found")
-    if not question.strip():
-        raise ChatError("Type a question")
-    message = ChatMessage(request_id=request_id, role=ChatRole.OFFICER, content=question.strip())
-    session.add(message)
-    session.commit()
+def ask(uow: UnitOfWork, request_id: uuid.UUID, question: str) -> uuid.UUID:
+    with uow:
+        if uow.requests.get(request_id) is None:
+            raise ChatError("Request not found")
+        if not question.strip():
+            raise ChatError("Type a question")
+        message = ChatMessage(
+            request_id=request_id, role=ChatRole.OFFICER, content=question.strip()
+        )
+        uow.chat.add(message)
+        uow.commit()
     return message.id
 
 
-def _context(session: Session, request: OnboardingRequest) -> str:
-    lines = [summary_for(session, request.id), "", "## Queue and confidence"]
+def _context(uow: UnitOfWork, request: OnboardingRequest) -> str:
+    lines = [summary_for(uow, request.id), "", "## Queue and confidence"]
     lines.append(f"- queue: {request.status.value}; confidence {request.confidence_score} "
                  f"({request.confidence_level.value if request.confidence_level else '-'})")  # fmt: skip
     lines += [f"- {r}" for r in request.confidence_reasons or []]
     lines.append("\n## Officer decisions")
-    decisions = session.scalars(
-        select(Decision).where(Decision.request_id == request.id).order_by(Decision.created_at)
-    ).all()
+    decisions = uow.decisions.for_request(request.id)
     lines += [f"- {d.action.value} by {d.officer}: {d.note or ''}" for d in decisions] or [
         "- none yet"
     ]
     return "\n".join(lines)
 
 
-def _history(session: Session, request_id: uuid.UUID, up_to: ChatMessage) -> list[dict[str, Any]]:
-    rows = session.scalars(
-        select(ChatMessage)
-        .where(ChatMessage.request_id == request_id, ChatMessage.created_at <= up_to.created_at)
-        .order_by(ChatMessage.created_at.desc())
-        .limit(HISTORY)
-    ).all()[::-1]
+def _history(uow: UnitOfWork, request_id: uuid.UUID, up_to: ChatMessage) -> list[dict[str, Any]]:
+    rows = [m for m in uow.chat.for_request(request_id) if m.created_at <= up_to.created_at]
+    rows = rows[-HISTORY:]
     messages: list[dict[str, Any]] = []
     for m in rows:  # merge same-role neighbours so roles alternate
         role = "user" if m.role is ChatRole.OFFICER else "assistant"
@@ -96,23 +85,42 @@ def _trace(request_id: uuid.UUID):
 
 
 def answer(
-    session: Session, request_id: uuid.UUID, message_id: uuid.UUID, *, llm: LLM, embedder: Embedder
+    uow: UnitOfWork,
+    request_id: uuid.UUID,
+    message_id: uuid.UUID,
+    *,
+    llm: LLM,
+    embedder: Embedder,
+    search: KnowledgeSearch,
 ) -> Iterator[dict[str, Any]]:
     """Yields events: {"type": "tool", ...} per tool call, {"type": "text", "text"} chunks, then
     {"type": "done", "message_id", "content", "citations", "unverified"} or {"type": "error"}."""
-    request = session.get(OnboardingRequest, request_id)
-    question = session.get(ChatMessage, message_id)
+    with uow:
+        yield from _answer(uow, request_id, message_id, llm=llm, embedder=embedder, search=search)
+
+
+def _answer(
+    uow: UnitOfWork,
+    request_id: uuid.UUID,
+    message_id: uuid.UUID,
+    *,
+    llm: LLM,
+    embedder: Embedder,
+    search: KnowledgeSearch,
+) -> Iterator[dict[str, Any]]:
+    request = uow.requests.get(request_id)
+    question = uow.chat.get(message_id)
     if request is None or question is None or question.request_id != request_id:
         yield {"type": "error", "error": "Question not found"}
         return
-    system = f"{prompt('chat')}\n\n# The case\n{_context(session, request)}"
+    system = f"{prompt('chat')}\n\n# The case\n{_context(uow, request)}"
     tools = all_tools()
-    messages = _history(session, request_id, question)
+    messages = _history(uow, request_id, question)
 
     with _trace(request_id) as trace_url:
         try:
             state = run_tool_loop(
-                messages, system, llm, tools, ToolContext(session, embedder), role="chat"
+                messages, system, llm, tools, ToolContext(uow, embedder, search), role="chat"
             )
         except AgentFailed as e:
             yield {"type": "error", "error": f"The assistant could not answer: {e}"}
@@ -134,20 +142,15 @@ def answer(
             yield {"type": "error", "error": f"The answer stopped: {type(e).__name__}: {e}"}
             return
 
-    policy = {
-        c.ref: c.title
-        for c in session.scalars(select(KbChunk).where(KbChunk.kind == KbKind.POLICY_SECTION))
-    }
-    suppliers = {str(s.id): s.name for s in session.scalars(select(Supplier))}
-    files = set(
-        session.scalars(select(Attachment.filename).where(Attachment.request_id == request_id))
-    )
+    policy = {c.ref: c.title for c in uow.knowledge.chunks(KbKind.POLICY_SECTION)}
+    suppliers = {str(s.id): s.name for s in uow.suppliers.all()}
+    files = {a.filename for a in uow.requests.attachments(request_id)}
     checked = check_citations("".join(parts), policy, suppliers, files)
     reply = ChatMessage(
         request_id=request_id, role=ChatRole.ASSISTANT, content=checked.content,
         citations=checked.citations, unverified=checked.unverified, langsmith_trace_url=trace_url,
     )  # fmt: skip
-    session.add(reply)
-    session.commit()
+    uow.chat.add(reply)
+    uow.commit()
     yield {"type": "done", "message_id": str(reply.id), "content": checked.content,
            "citations": checked.citations, "unverified": checked.unverified}  # fmt: skip

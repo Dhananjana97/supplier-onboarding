@@ -23,9 +23,11 @@ from onboarding.infrastructure.database.models import (
     OnboardingRequest,
     PipelineStep,
 )
+from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
 from tests.fakes import FakeLLM
+from tests.integration.conftest import SharedSessionUnitOfWork
 
 pytestmark = pytest.mark.integration
 
@@ -54,6 +56,7 @@ def env(tmp_path, db_session):
         f.mkdir()
     return {
         "session": db_session,
+        "uow": SharedSessionUnitOfWork(db_session),
         "storage": LocalStorage(folders["files"]),
         "dispatcher": FakeDispatcher(),
         "llm": FakeLLM(),
@@ -70,9 +73,10 @@ def _drop(env, case_id: str) -> Path:
 def _intake(env, path):
     return intake.intake_file(
         path,
-        session=env["session"],
+        uow=env["uow"],
         storage=env["storage"],
         dispatcher=env["dispatcher"],
+        parse_email=parse_eml,
         processed_dir=env["processed"],
         failed_dir=env["failed"],
     )
@@ -81,11 +85,12 @@ def _intake(env, path):
 def _gate(env, email_id):
     return gate.process_email(
         email_id,
-        session=env["session"],
+        uow=env["uow"],
         storage=env["storage"],
         llm=env["llm"],
         dispatcher=env["dispatcher"],
         keywords=KEYWORDS,
+        parse_email=parse_eml,
     )
 
 
@@ -210,8 +215,9 @@ def test_request_is_claimed_once(env):
     email_id = _intake(env, _drop(env, "06-merged-pdf")).email_id
     _gate(env, email_id)
     request_id = env["dispatcher"].requests[0]
-    assert requests.claim_request(env["session"], request_id) is True
-    assert requests.claim_request(env["session"], request_id) is False  # second message no-op
+    with env["uow"] as uow:
+        assert requests.claim_request(uow, request_id) is True
+        assert requests.claim_request(uow, request_id) is False  # second message no-op
     assert env["session"].get(OnboardingRequest, request_id).status is RequestStatus.PROCESSING
 
 
@@ -228,8 +234,8 @@ def _flagged_email(env) -> uuid.UUID:
 def test_officer_marks_flagged_email_onboarding(env):
     email_id = _flagged_email(env)
     request_id = flagged.mark_onboarding(
-        env["session"], email_id, officer="Demo Officer", note="Known supplier",
-        storage=env["storage"], dispatcher=env["dispatcher"],
+        env["uow"], email_id, officer="Demo Officer", note="Known supplier",
+        storage=env["storage"], dispatcher=env["dispatcher"], parse_email=parse_eml,
     )  # fmt: skip
     email = env["session"].get(Email, email_id)
     assert email.status is EmailStatus.ONBOARDING and email.gate_method is GateMethod.OFFICER
@@ -242,7 +248,7 @@ def test_officer_marks_flagged_email_onboarding(env):
 
 def test_officer_marks_flagged_email_not_onboarding(env):
     email_id = _flagged_email(env)
-    flagged.mark_not_onboarding(env["session"], email_id, officer="Demo Officer", note="Spam")
+    flagged.mark_not_onboarding(env["uow"], email_id, officer="Demo Officer", note="Spam")
     email = env["session"].get(Email, email_id)
     assert email.status is EmailStatus.NOT_ONBOARDING and email.status_reason.endswith("Spam")
     assert env["dispatcher"].requests == []
@@ -253,4 +259,4 @@ def test_officer_marks_flagged_email_not_onboarding(env):
 def test_only_flagged_emails_can_be_decided(env):
     email_id = _intake(env, _drop(env, "01-clean-it-services")).email_id
     with pytest.raises(flagged.NotFlagged):
-        flagged.mark_not_onboarding(env["session"], email_id, officer="Demo Officer", note=None)
+        flagged.mark_not_onboarding(env["uow"], email_id, officer="Demo Officer", note=None)

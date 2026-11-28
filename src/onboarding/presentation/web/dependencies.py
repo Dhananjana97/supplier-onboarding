@@ -1,7 +1,8 @@
-"""What the web routes need from outside: templates, database sessions, the dispatcher (D-R4).
+"""What the web routes need from outside (D-R4): templates, database sessions, units of work,
+the dispatcher and the providers — all built by `presentation/bootstrap.py`.
 
-Routes call these through the module (`dependencies.session_factory()`), so tests replace them in
-one place.
+Routes call these through the module (`dependencies.unit_of_work()`), so tests replace them in
+one place: replacing `session_factory` moves every unit of work and query onto the test database.
 """
 
 from pathlib import Path
@@ -9,7 +10,9 @@ from pathlib import Path
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session, sessionmaker
 
-from onboarding.infrastructure.database.connection import sync_sessionmaker
+from onboarding.application.queries.interfaces import KnowledgeSearch
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
+from onboarding.presentation import bootstrap
 from onboarding.presentation.web import views
 
 WEB_DIR = Path(__file__).parent
@@ -20,12 +23,16 @@ templates.env.filters["label"] = views.label
 
 
 def session_factory() -> sessionmaker[Session]:
-    return sync_sessionmaker()
+    return bootstrap.session_factory()
+
+
+def unit_of_work() -> UnitOfWork:
+    return bootstrap.unit_of_work(session_factory())
+
+
+def knowledge_search() -> KnowledgeSearch:
+    return bootstrap.knowledge_search(session_factory())
 
 
 def dispatcher():
-    from onboarding.infrastructure.queue.celery_dispatcher import (  # lazily: needs the broker
-        CeleryDispatcher,
-    )
-
-    return CeleryDispatcher()
+    return bootstrap.dispatcher()

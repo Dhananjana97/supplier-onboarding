@@ -6,15 +6,15 @@ import uuid
 from functools import cache
 from pathlib import Path
 
-from sqlalchemy.orm import Session
-
 from onboarding.application.steps import step
+from onboarding.domain.entities import Page
 from onboarding.domain.enums import AttachmentStatus
 from onboarding.domain.exceptions import ReadError
+from onboarding.domain.interfaces.readers import DocumentReader
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.intake.file_type import MIME, SUPPORTED, FileType
-from onboarding.infrastructure.database.models import Attachment, Page
-from onboarding.infrastructure.readers import read_file
+from onboarding.domain.rules.intake.storage_keys import page_image_key
 
 _TYPE_BY_MIME = {mime: t for t, mime in MIME.items()}
 PROMPTS = Path(__file__).with_name("prompts")
@@ -25,27 +25,27 @@ def prompt(name: str) -> str:
     return (PROMPTS / f"{name}.txt").read_text()
 
 
-def page_image_key(request_id: uuid.UUID, attachment_id: uuid.UUID, page_number: int) -> str:
-    return f"{request_id}/pages/{attachment_id}-p{page_number}.png"
-
-
 def read_attachment(
-    session: Session, attachment_id: uuid.UUID, email_id: uuid.UUID, storage: FileStorage
+    uow: UnitOfWork,
+    attachment_id: uuid.UUID,
+    email_id: uuid.UUID,
+    storage: FileStorage,
+    read_file: DocumentReader,
 ) -> list[Page]:
-    attachment = session.get(Attachment, attachment_id)
+    attachment = uow.requests.get_attachment(attachment_id)
     file_type = _TYPE_BY_MIME.get(attachment.content_type, FileType.UNKNOWN)
     attachment.status = AttachmentStatus.EXTRACTING
-    session.commit()
+    uow.requests.update_attachment(attachment)
+    uow.commit()
 
-    with step(
-        session, email_id=email_id, request_id=attachment.request_id, name="read_file"
-    ) as detail:
+    with step(uow, email_id=email_id, request_id=attachment.request_id, name="read_file") as detail:
         detail["file"] = attachment.filename
         detail["type"] = file_type.value
-        attachment = session.get(Attachment, attachment_id)
+        attachment = uow.requests.get_attachment(attachment_id)
         if file_type not in SUPPORTED:
             attachment.status = AttachmentStatus.UNSUPPORTED
             attachment.error = f"{file_type.value} files are not read"
+            uow.requests.update_attachment(attachment)
             detail["result"] = "unsupported"
             return []
         try:
@@ -53,6 +53,7 @@ def read_attachment(
         except ReadError as e:
             attachment.status = AttachmentStatus.FAILED
             attachment.error = str(e)
+            uow.requests.update_attachment(attachment)
             detail["result"] = f"could not be read: {e}"
             return []
 
@@ -70,7 +71,7 @@ def read_attachment(
                 markdown=content.markdown,
                 image_path=image_path,
             )
-            session.add(page)
+            uow.documents.add_page(page)
             pages.append(page)
         detail["pages"] = len(pages)
         detail["image_pages"] = sum(1 for p in pages if p.image_path)

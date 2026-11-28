@@ -1,20 +1,6 @@
 """File storage behind a small interface (T49: local Docker volume; P3 paths)."""
 
-import re
 from pathlib import Path
-
-
-def safe_name(filename: str) -> str:
-    name = Path(filename).name or "file"
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:150]
-
-
-def email_key(email_id: object) -> str:
-    return f"emails/{email_id}.eml"
-
-
-def attachment_key(request_id: object, attachment_id: object, filename: str) -> str:
-    return f"{request_id}/{attachment_id}-{safe_name(filename)}"
 
 
 class LocalStorage:

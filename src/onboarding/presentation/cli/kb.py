@@ -9,9 +9,8 @@ import json
 
 from onboarding.application.kb import load_kb
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
-from onboarding.infrastructure.llm.embeddings import get_embedder
+from onboarding.presentation import bootstrap
 
 
 def main() -> None:
@@ -21,13 +20,12 @@ def main() -> None:
     parser.add_argument("command", choices=["load"])
     parser.parse_args()
     settings = get_settings()
-    with sync_sessionmaker()() as session:
-        summary = load_kb(
-            session,
-            get_embedder(),
-            read_policy(settings.kb_policy_path),
-            read_suppliers(settings.kb_suppliers_csv),
-        )
+    summary = load_kb(
+        bootstrap.unit_of_work(),
+        bootstrap.embedder(),
+        read_policy(settings.kb_policy_path),
+        read_suppliers(settings.kb_suppliers_csv),
+    )
     print(json.dumps(summary))
 
 

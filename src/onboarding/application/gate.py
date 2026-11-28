@@ -3,14 +3,14 @@ create the request and start it (T38)."""
 
 import uuid
 
-from sqlalchemy.orm import Session
-
 from onboarding.application.requests import create_request, start_request
 from onboarding.application.steps import step
 from onboarding.domain.enums import EmailStatus, GateMethod
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.readers import EmlParser
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.domain.rules.intake.email import ParsedEmail
 from onboarding.domain.rules.intake.gate import (
     GateAnswer,
@@ -18,8 +18,6 @@ from onboarding.domain.rules.intake.gate import (
     apply_rules,
     email_status_for,
 )
-from onboarding.infrastructure.database.models import Email
-from onboarding.infrastructure.eml_reader import parse_eml
 
 BODY_LIMIT = 4000
 
@@ -59,35 +57,42 @@ def decide(
 def process_email(
     email_id: uuid.UUID,
     *,
-    session: Session,
+    uow: UnitOfWork,
     storage: FileStorage,
     llm: LLM,
     dispatcher: Dispatcher,
     keywords: list[str],
+    parse_email: EmlParser,
 ) -> EmailStatus | None:
     """Returns the new email status, or None if the email was already gated (redelivery)."""
-    email = session.get(Email, email_id)
-    if email is None or email.status is not EmailStatus.RECEIVED:
-        return None
-    parsed = parse_eml(storage.read(email.raw_path))
+    with uow:
+        email = uow.emails.get(email_id)
+        if email is None or email.status is not EmailStatus.RECEIVED:
+            return None
+        parsed = parse_email(storage.read(email.raw_path))
 
-    try:
-        with step(session, email_id=email_id, name="gate") as detail:
-            answer, method, reason = decide(parsed, llm, keywords)
-            detail.update(method=method.value, decision=answer.value, reason=reason)
-            email = session.get(Email, email_id)
-            email.status = email_status_for(answer)
-            email.status_reason = reason
-            email.gate_method = method
-    except Exception as e:
-        email = session.get(Email, email_id)
-        email.status = EmailStatus.FAILED
-        email.status_reason = f"Gate failed: {type(e).__name__}: {e}"
-        session.commit()
-        raise
+        try:
+            with step(uow, email_id=email_id, name="gate") as detail:
+                answer, method, reason = decide(parsed, llm, keywords)
+                detail.update(method=method.value, decision=answer.value, reason=reason)
+                email = uow.emails.get(email_id)
+                email.status = email_status_for(answer)
+                email.status_reason = reason
+                email.gate_method = method
+                uow.emails.update(email)
+        except Exception as e:
+            email = uow.emails.get(email_id)
+            email.status = EmailStatus.FAILED
+            email.status_reason = f"Gate failed: {type(e).__name__}: {e}"
+            uow.emails.update(email)
+            uow.commit()
+            raise
 
-    if email.status is EmailStatus.ONBOARDING:
-        request = create_request(session, email, parsed, storage)
-        session.commit()
+        if email.status is EmailStatus.ONBOARDING:
+            request = create_request(uow, email, parsed, storage)
+            uow.commit()
+        else:
+            request = None
+    if request is not None:
         start_request(request.id, dispatcher)
     return email.status

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import yaml
 
-from onboarding.domain.checks.base import PolicyRules
-from onboarding.domain.confidence import ConfidenceRules
+from onboarding.domain.rules.verification.checks.base import PolicyRules
+from onboarding.domain.rules.verification.confidence import ConfidenceRules
 from onboarding.infrastructure.config import get_settings
 
 

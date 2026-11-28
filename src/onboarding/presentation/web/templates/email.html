@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, attachment_link %}
+{% block title %}{{ email.subject }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/inbox">Inbox</a></p>
+<div class="page-head"><h1>{{ email.subject }}</h1></div>
+<p class="muted">From {{ email.sender }} to {{ email.to or '—' }}, {{ email.received_at.strftime('%d %b %Y %H:%M') }}</p>
+<div class="panel" id="email-status">{% include "_email_status.html" %}</div>
+<section class="pipeline">
+  <h2>Pipeline</h2>
+  <div class="panel" id="timeline" aria-live="polite">{% include "_timeline.html" %}</div>
+</section>
+<div class="case">
+  <section>
+    <div class="panel">
+      <h3>Email</h3>
+      <div class="email-body">{% for line in email.body.split('\n') %}{{ line }}<br>{% endfor %}</div>
+    </div>
+  </section>
+  <aside class="rail">
+    <div class="panel">
+      <h3>{{ icon('file-text') }} Attachments</h3>
+      {% if email.attachments %}
+      <table><tbody>{% for a in email.attachments %}<tr><td>{{ attachment_link(email.id, a.id, a.filename, a.type, a.status) }}</td><td class="num muted small">{{ (a.size / 1024) | round(1) }} KB</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p class="muted">None stored.</p>{% endif %}
+    </div>
+    {% if email.decisions %}
+    <div class="panel">
+      <h3>Decisions</h3>
+      <table><tbody>{% for d in email.decisions %}<tr><td>{{ d.action | label }}</td><td>{{ d.officer }}</td><td class="muted">{{ d.note or '' }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+<script>
+  const source = new EventSource("/emails/{{ email.id }}/stream");
+  source.addEventListener("timeline", (e) => {
+    const box = document.getElementById("timeline");
+    const open = [...box.querySelectorAll("details[open]")].map((d) => d.closest(".step")?.querySelector(".label")?.textContent);
+    box.innerHTML = JSON.parse(e.data).html;
+    box.querySelectorAll(".step").forEach((s) => {
+      if (open.includes(s.querySelector(".label")?.textContent)) s.querySelector("details")?.setAttribute("open", "");
+    });
+  });
+  source.addEventListener("email", (e) => {
+    const box = document.getElementById("email-status");
+    if (!box.querySelector("textarea:focus")) box.innerHTML = JSON.parse(e.data).html;
+  });
+</script>
+{% endblock %}

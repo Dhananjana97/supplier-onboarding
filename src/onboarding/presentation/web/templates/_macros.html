@@ -1,0 +1,12 @@
+{# Shared bits (P3): icons from the sprite (D-P8g) and status badges coloured from tokens (P2). #}
+{% macro icon(name, label=none) -%}
+<svg class="icon" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}><use href="/static/icons.svg#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro badge(value, text=none) -%}
+<span class="badge tone-{{ value | tone }}">{{ text or (value | label) }}</span>
+{%- endmacro %}
+
+{% macro attachment_link(email_id, file_id, filename, content_type, status) -%}
+<a href="/emails/{{ email_id }}/attachments/{{ file_id }}"{% if opens_inline(content_type, status) %} target="_blank" rel="noopener"{% endif %}>{{ filename }}</a>
+{%- endmacro %}

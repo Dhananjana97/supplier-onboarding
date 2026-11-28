@@ -10,10 +10,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from onboarding.domain.exceptions import LLMError
+from onboarding.domain.interfaces.llm import LLM, LLMRole, Message, ToolTurn
 from onboarding.domain.redaction import contains_iban, redact, restore
-from onboarding.domain.stream_restore import StreamRestorer
-from onboarding.infrastructure.config import LLMRole
-from onboarding.infrastructure.llm.client import LLM, LLMError, Message, ToolTurn
+from onboarding.domain.rules.review.stream_restore import StreamRestorer
 
 
 class RedactionBlocked(LLMError):

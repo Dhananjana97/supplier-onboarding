@@ -5,8 +5,8 @@ from pathlib import Path
 
 import yaml
 
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocType
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.infrastructure.config import get_settings
 
 

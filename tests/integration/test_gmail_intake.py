@@ -7,13 +7,15 @@ import pytest
 import yaml
 from sqlalchemy import select
 
-from onboarding.application.intake import intake_file
+from onboarding.application.use_cases.intake_email import intake_file
 from onboarding.domain.enums import EmailStatus
-from onboarding.infrastructure.models import Email
+from onboarding.infrastructure.database.models import Email
+from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.storage import LocalStorage
-from onboarding.worker.gmail_poller import poll_once
-from onboarding.worker.watcher import StableFiles
-from tests.fake_mailbox import FakeMailbox
+from onboarding.presentation.intake.gmail_poller import poll_once
+from onboarding.presentation.intake.watcher import StableFiles
+from tests.fakes.mailbox import FakeMailbox
+from tests.integration.conftest import SharedSessionUnitOfWork
 
 pytestmark = pytest.mark.integration
 
@@ -39,9 +41,10 @@ def _take_in(folders, session, dispatcher):
     return [
         intake_file(
             path,
-            session=session,
+            uow=SharedSessionUnitOfWork(session),
             storage=LocalStorage(folders["files"]),
             dispatcher=dispatcher,
+            parse_email=parse_eml,
             processed_dir=folders["processed"],
             failed_dir=folders["failed"],
         )

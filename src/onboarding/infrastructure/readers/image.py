@@ -4,8 +4,9 @@ from io import BytesIO
 
 from PIL import Image
 
-from onboarding.domain.pages import PageContent
-from onboarding.infrastructure.readers.common import ReadError, to_png
+from onboarding.domain.exceptions import ReadError
+from onboarding.domain.rules.extraction.pages import PageContent
+from onboarding.infrastructure.readers.common import to_png
 
 
 def read_image(data: bytes) -> list[PageContent]:

@@ -8,8 +8,7 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Where each LLM call is used. Each role has its own model setting (T53).
-LLMRole = Literal["gate", "classify", "extract", "agent", "chat"]
+from onboarding.domain.interfaces.llm import LLMRole
 
 
 class Settings(BaseSettings):

@@ -14,7 +14,12 @@ from sqlalchemy.orm import Session
 from onboarding.domain.enums import CitationKind, RiskCategory
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.models import Email, Finding, OnboardingRequest, PipelineStep
+from onboarding.infrastructure.database.models import (
+    Email,
+    Finding,
+    OnboardingRequest,
+    PipelineStep,
+)
 from tests.integration.test_intake_e2e import _drop
 
 settings = Settings()

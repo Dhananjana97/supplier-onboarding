@@ -6,8 +6,8 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 
-from onboarding.infrastructure import models  # noqa: F401 - registers the tables
-from onboarding.infrastructure.db import Base
+from onboarding.infrastructure.database import models  # noqa: F401 - registers the tables
+from onboarding.infrastructure.database.connection import Base
 from tests.integration.conftest import alembic_config
 
 pytestmark = pytest.mark.integration

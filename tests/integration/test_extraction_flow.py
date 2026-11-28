@@ -8,17 +8,14 @@ from pathlib import Path
 import pytest
 import yaml
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
-from onboarding.application import gate, intake
-from onboarding.application.process_request import process_request
-from onboarding.application.requests import claim_request
+from onboarding.application.use_cases import gate_email as gate
+from onboarding.application.use_cases import intake_email as intake
+from onboarding.application.use_cases.create_request import claim_request
+from onboarding.application.use_cases.process_request import process_request
 from onboarding.domain.enums import AttachmentStatus, DocType, DocumentStatus, RequestStatus
 from onboarding.domain.redaction import contains_iban
-from onboarding.infrastructure.document_types import load_document_schemas
-from onboarding.infrastructure.gate_config import load_keywords
-from onboarding.infrastructure.llm.redacting import RedactingLLM
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Document,
     ExtractedField,
@@ -27,8 +24,13 @@ from onboarding.infrastructure.models import (
     Page,
     PipelineStep,
 )
+from onboarding.infrastructure.document_types import load_document_schemas
+from onboarding.infrastructure.eml_reader import parse_eml
+from onboarding.infrastructure.gate_config import load_keywords
+from onboarding.infrastructure.llm.redacting import RedactingLLM
 from onboarding.infrastructure.storage import LocalStorage
 from tests.fakes import FakeEmbedder, FakeLLM
+from tests.integration.conftest import pipeline_kwargs
 from tests.integration.test_intake_flow import FakeDispatcher
 
 pytestmark = pytest.mark.integration
@@ -63,7 +65,7 @@ class AnswerKeyLLM:
         return out
 
     def tools(self, role, messages, tools, *, system="", max_tokens=0):
-        from onboarding.infrastructure.llm.client import ToolTurn
+        from onboarding.domain.interfaces.llm import ToolTurn
 
         assert not any(contains_iban(t) for t in [system, *self._all_text(messages)])
         self.calls.append("agent:tools")
@@ -107,30 +109,26 @@ class AnswerKeyLLM:
 
 
 @pytest.fixture
-def run(tmp_path, db_session):
-    conn = db_session.connection()
+def run(tmp_path, db_session, uow, uow_factory, search):
     storage = LocalStorage(tmp_path / "files")
-
-    def factory():
-        return Session(bind=conn, join_transaction_mode="create_savepoint")
 
     def go(case_id: str, llm: AnswerKeyLLM | None = None):
         path = tmp_path / f"{case_id}.eml"
         shutil.copy(ROOT / "sample_data/emails" / f"{case_id}.eml", path)
         dispatcher = FakeDispatcher()
         email_id = intake.intake_file(
-            path, session=db_session, storage=storage, dispatcher=dispatcher,
+            path, uow=uow, storage=storage, dispatcher=dispatcher, parse_email=parse_eml,
             processed_dir=tmp_path / "p", failed_dir=tmp_path / "f",
         ).email_id  # fmt: skip
         gate.process_email(
-            email_id, session=db_session, storage=storage, llm=FakeLLM(),
-            dispatcher=dispatcher, keywords=KEYWORDS,
+            email_id, uow=uow, storage=storage, llm=FakeLLM(),
+            dispatcher=dispatcher, keywords=KEYWORDS, parse_email=parse_eml,
         )  # fmt: skip
         request_id = dispatcher.requests[0]
         llm = llm or AnswerKeyLLM(case_id)
         assert process_request(
-            request_id, session_factory=factory, storage=storage, llm=RedactingLLM(llm),
-            schemas=SCHEMAS, max_workers=1, embedder=FakeEmbedder(),
+            request_id, storage=storage, llm=RedactingLLM(llm), schemas=SCHEMAS, max_workers=1,
+            **pipeline_kwargs(uow_factory, search, FakeEmbedder()),
         )  # fmt: skip
         db_session.expire_all()
         return request_id, llm
@@ -282,7 +280,8 @@ def test_unknown_pages_become_skipped_documents(run):
     assert any("No registration form found" in m for m in messages)
 
 
-def test_a_claimed_request_is_not_processed_twice(run, tmp_path):
-    go, session = run
+def test_a_claimed_request_is_not_processed_twice(run, uow):
+    go, _ = run
     request_id, _ = go("06-merged-pdf")
-    assert claim_request(session, request_id) is False
+    with uow:
+        assert claim_request(uow, request_id) is False

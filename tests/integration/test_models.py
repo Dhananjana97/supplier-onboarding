@@ -24,7 +24,7 @@ from onboarding.domain.enums import (
     SupplierCategory,
     SupplierStatus,
 )
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     ChatMessage,
     CheckResult,

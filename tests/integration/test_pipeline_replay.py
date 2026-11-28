@@ -10,17 +10,19 @@ import yaml
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from onboarding.application.kb import load_kb
+from onboarding.application.evaluation.collect import collect_case
+from onboarding.application.evaluation.runner import run_email
+from onboarding.application.use_cases.load_knowledge_base import load_kb
 from onboarding.domain.redaction import contains_iban
-from onboarding.eval.collect import collect_case
-from onboarding.eval.runner import run_email
 from onboarding.infrastructure.config import Settings
+from onboarding.infrastructure.database.models import Finding
 from onboarding.infrastructure.document_types import load_document_schemas
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.infrastructure.llm.recording import RecordingEmbedder, RecordingLLM, pinned_models
 from onboarding.infrastructure.llm.redacting import RedactingLLM
-from onboarding.infrastructure.models import Finding
+from onboarding.presentation import bootstrap
+from tests.integration.conftest import SharedSessionUnitOfWork
 
 pytestmark = pytest.mark.integration
 
@@ -56,15 +58,19 @@ def test_case_end_to_end_on_recordings(case_id, db_session, tmp_path, request):
         return Session(bind=conn, join_transaction_mode="create_savepoint")
 
     _, kb_embedder = _providers(record, RECORDINGS / "_kb")
-    load_kb(db_session, kb_embedder, read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
+    load_kb(SharedSessionUnitOfWork(db_session), kb_embedder, read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
             read_suppliers(ROOT / "sample_data/suppliers.csv"))  # fmt: skip
     llm, embedder = _providers(record, RECORDINGS / case_id)
+    deps = bootstrap.pipeline(factory, llm_=RedactingLLM(llm), embedder_=embedder)
+    assert deps.schemas == SCHEMAS and deps.keywords == KEYWORDS  # the files the app loads
     run = run_email(
-        ROOT / "sample_data/emails" / f"{case_id}.eml", work_dir=tmp_path, session_factory=factory,
-        llm=RedactingLLM(llm), embedder=embedder, schemas=SCHEMAS, keywords=KEYWORDS,
+        ROOT / "sample_data/emails" / f"{case_id}.eml", work_dir=tmp_path, deps=deps,
+        storage_for=bootstrap.storage,
     )  # fmt: skip
     db_session.expire_all()
-    fields, case = collect_case(db_session, case_id, ANSWERS[case_id], run, SCHEMAS, llm.calls)
+    fields, case = collect_case(
+        bootstrap.unit_of_work(factory), case_id, ANSWERS[case_id], run, SCHEMAS, llm.calls
+    )
 
     assert case.email_status == ANSWERS[case_id]["email_status"]
     assert case.queue == ANSWERS[case_id]["queue"], (case.confidence, case.critical_wrong)

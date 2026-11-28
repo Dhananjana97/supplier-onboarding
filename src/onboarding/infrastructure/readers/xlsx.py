@@ -4,8 +4,9 @@ from io import BytesIO
 
 from openpyxl import load_workbook
 
-from onboarding.domain.pages import PageContent
-from onboarding.infrastructure.readers.common import ReadError, markdown_table
+from onboarding.domain.exceptions import ReadError
+from onboarding.domain.rules.extraction.pages import PageContent
+from onboarding.infrastructure.readers.common import markdown_table
 
 
 def read_xlsx(data: bytes) -> list[PageContent]:

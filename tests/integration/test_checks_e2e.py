@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from onboarding.domain.enums import KbKind
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     CheckResult,
     Email,
     Finding,

@@ -65,3 +65,7 @@ addopts = "-m 'not integration and not gmail'"
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+
+[tool.ruff.lint.isort]
+# The repo-root alembic/ migrations folder shares its name with the library; keep it third-party.
+known-third-party = ["alembic"]

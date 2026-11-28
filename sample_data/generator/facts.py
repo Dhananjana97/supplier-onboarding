@@ -7,8 +7,8 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocType, EmailStatus, RequestStatus
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.infrastructure.document_types import load_document_schemas
 
 ROOT = Path(__file__).resolve().parents[2]

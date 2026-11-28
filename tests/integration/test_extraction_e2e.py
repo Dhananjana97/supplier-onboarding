@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from onboarding.domain.enums import AttachmentStatus, DocType
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Document,
     Email,

@@ -1,7 +1,9 @@
 # Refactor — clean architecture with repositories
 
-**Status:** DRAFT — folder architecture awaiting approval. Decisions D-R1–D-R6 settled Sat 28 Nov
-(below). Branch `refactor/clean-architecture` (created Sat 28 Nov, 18:00). No code moved yet.
+**Status:** DONE Sat 28 Nov — steps 1–9 complete on the branch; merge to `main` waits for the user.
+Folder architecture approved by the user Sat 28 Nov; work on branch
+`refactor/clean-architecture` (created Sat 28 Nov, 18:00). Decisions D-R1–D-R6 settled Sat 28 Nov
+(below). Baseline before any move: 324 unit + 81 integration tests green.
 Requested by the user on 28 Nov: follow the *idea* of a clean-architecture layout (domain →
 application → infrastructure → presentation, repositories behind interfaces), not an exact
 template; full refactor **with repositories**, **before the tool demo**; every entry point under
@@ -36,6 +38,19 @@ changes: the test suite, the replay recordings and the accuracy result come out 
 | D-R4 | Wiring | **Plain composition root** — `presentation/bootstrap.py` builds the adapters; FastAPI `Depends()` in `presentation/web/dependencies.py`; no DI library |
 | D-R5 | Command names | **New paths only** — `python -m onboarding.presentation.cli.kb load`, `python -m onboarding.presentation.cli.eval accuracy`; README, Compose, CI updated; no shims |
 | D-R6 | Unit tests | **Fake in-memory repositories** + unit tests for the key use cases (intake, review, the routing path) |
+| D-R7 | Gmail poller (added after the plan) | **`presentation/intake/gmail_poller.py`**, next to the folder watcher: both are ways an email enters |
+| D-R8 | IMAP adapter + `MailboxClient` | Adapter → **`infrastructure/mailbox/imap.py`**; `MailboxClient` → **`domain/interfaces/mailbox.py`** (step 2) |
+| D-R9 | Eval code in step 1 | **Move all of it in step 1**: CLI → `presentation/cli/eval.py`, `accuracy` / `runner` / `collect` → `application/evaluation/`; `collect.py` keeps its SQL until step 6 |
+| D-R10 | How entity changes are saved | **Explicit `add()` / `update()`** on each repository; the use case changes the dataclass, calls `update()`, then `uow.commit()`; mapping in `mappers.py` (step 4) |
+| D-R11 | Who opens the unit of work | **The use case**: entry points pass an unopened `UnitOfWork`; each top-level use case does `with uow:` and commits; `process_request` gets a factory (one UoW per file thread); helpers inside take the open one |
+| D-R12 | Use-case errors (`ReviewError`, `NotFlagged`, `ChatError`, `AgentFailed`, `KbLoadBlocked`) | **Stay in application**, beside their use case; `domain/exceptions.py` keeps only adapter-contract errors |
+| D-R13 | KB hybrid search | **Pulled into step 5**: `KnowledgeSearch` interface in `application/queries/`, SQL in `infrastructure/database/queries/`, injected into tools and chat |
+| D-R14 | When application files move into `use_cases/`, `agent/` | **End of step 5**, after the rewire, as one mechanical move |
+| D-R15 | Shape of the page read models | **TypedDicts** in `application/queries/dtos.py`: typed contracts, still dicts at runtime, so templates are unchanged |
+| D-R16 | How the eval collector reads | **Through the repositories** (`collect_case` takes a `UnitOfWork`), not a separate read-model query |
+| D-R17 | Unit-test files that mix layers | **Split by layer**: each test goes to the folder of the layer it tests |
+| D-R18 | Sample-data generator tests | **`tests/unit/tooling/`**, beside the four layers |
+| D-R19 | How strict "only bootstrap builds adapters" is | **Strict**: presentation modules other than `bootstrap.py` take only the settings and the Celery app from infrastructure, and no database / provider library; health probes → `infrastructure/health.py`, eval setup → `infrastructure/evaluation_setup.py`, IMAP connection and KB source files via bootstrap |
 
 ## Proposed folder architecture
 
@@ -216,25 +231,25 @@ Each step ends green (`uv run pytest`) before the next starts.
 
 | # | Task | Status |
 |---|---|---|
-| 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ⏳ |
-| 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ⏳ |
-| 3 | Domain entities + repository and unit-of-work interfaces | ⏳ |
-| 4 | `infrastructure/database/`: connection, models, mappers, SqlAlchemy repositories, unit of work | ⏳ |
-| 5 | Rewire use cases one by one (intake → gate → create request → stages → verify → review → flagged → chat → load KB), tests after each | ⏳ |
-| 6 | Read-model queries for the pages and the eval collector; `view_helpers.py` | ⏳ |
-| 7 | `tests/unit/<layer>/`, `tests/fakes/` with in-memory repositories; unit tests for intake, review, routing path; architecture test for all four layers | ⏳ |
-| 8 | Rename `migrations/` → `alembic/`; docs: architecture.md "Code layers", T rows for D-R1–D-R6, README project layout and commands | ⏳ |
-| 9 | Full suite, replay tests, accuracy replay unchanged, live demo; merge to `main` on your approval | ⏳ |
+| 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. `web/views.py` sits at `presentation/web/views.py` until step 6; `dependencies.py` holds templates, session factory and dispatcher (no `Depends()` yet, step 5); architecture test now also stops `infrastructure/` importing `presentation/`. Dockerfile and CI needed no change |
+| 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. Also `MailboxClient` → `domain/interfaces/mailbox.py`, IMAP adapter → `infrastructure/mailbox/imap.py` (D-R8), `LLMRole` → `domain/interfaces/llm.py`. `exceptions.py` holds the errors adapters raise and use cases catch (`LLMError`, `LLMRefusal`, `ReadError`, `EmlError`, `MailboxError`); use-case errors (`ReviewError`, `NotFlagged`, `ChatError`) wait for step 5. `DocumentReader` / `EmlParser` are defined but not yet injected (step 5) |
+| 3 | Domain entities + repository and unit-of-work interfaces | ✅ 28 Nov — 14 entities in 9 files; 9 repository interfaces + `UnitOfWork`; `DuplicateEmail` added to `exceptions.py` (replaces catching `IntegrityError` in intake). KB search left out of the repository: it is a read-model query (D-R3, step 6). Test checks each entity against its table. 342 unit + 81 integration green |
+| 4 | `infrastructure/database/`: connection, models, mappers, SqlAlchemy repositories, unit of work | ✅ 28 Nov — `db.py` → `database/connection.py`, `models.py` → `database/models.py`; one generic field-by-field mapper (JSON values deep-copied both ways, so in-place changes need `update()`); 9 `Sql…Repository` classes + `SqlAlchemyUnitOfWork` (rolls back whatever is not committed on exit); duplicate Message-ID detected in a savepoint → `DuplicateEmail`. 14 new repository tests on real Postgres. 342 unit + 95 integration green, replay 108/108. Use cases not switched yet (step 5) |
+| 5 | Rewire use cases one by one (intake → gate → create request → stages → verify → review → flagged → chat → load KB), tests after each | ✅ 28 Nov — 5a: every use case on the UoW (D-R11), adapters injected through domain interfaces, `presentation/bootstrap.py` composition root, KB search SQL in `infrastructure/database/queries/` (D-R13); 5b: files moved into `use_cases/`, `use_cases/stages/`, `agent/` (D-R14). 342 unit + 95 integration green, replay 108/108 (prompts byte-identical). Placed by me, open to change: storage keys and the fallback Message-ID in `domain/rules/intake/`; the prompt loader in `agent/prompts/__init__.py`; the search functions in `application/queries/knowledge.py`; `PipelineDeps` (what the pipeline is given) in `evaluation/runner.py`; `application/dtos.py` not created (nothing needs it yet). Still open: `application/` imports `langsmith` for the run traces; `views.py` and `evaluation/collect.py` still query the ORM (step 6) |
+| 6 | Read-model queries for the pages and the eval collector; `view_helpers.py` | ✅ 28 Nov — `InboxQueries`, `DashboardQueries`, `EmailLiveQueries`, `CaseQueries` (interfaces + TypedDicts in `application/queries/`, SQL in `infrastructure/database/queries/`); `views.py` → `view_helpers.py` (labels, tones, timeline, chat HTML, page assembly); approval verdict via the new `review_case.approval_status` use case; eval collector on the repositories (D-R16). Architecture test has no exceptions left. Every page rendered byte-identical before/after on the live stack except one: the email page now lists attachments in arrival order (was database row order). `SystemQueries` not created: the system page reads no tables. 342 unit + 100 integration green, replay 108/108 |
+| 7 | `tests/unit/<layer>/`, `tests/fakes/` with in-memory repositories; unit tests for intake, review, routing path; architecture test for all four layers | ✅ 28 Nov — 19 unit-test files → 43 files under `tests/unit/{domain,application,infrastructure,presentation,tooling}/` (mixed files split per test, D-R17; whole files copied as they were); same 342 tests (names checked against HEAD), only the `# ── section ──` headers of the old mixed files dropped (each section is now a file). `tests/fakes/` package: FakeLLM, FakeEmbedder, FakeDispatcher, MemoryStorage, FakeMailbox, in-memory repositories + `InMemoryUnitOfWork` (D-R6), with tests that it behaves like the SQL one. New use-case unit tests: intake (3), review (7), routing path (3). Architecture test: four layers + composition-root rule (D-R19). 360 unit + 100 integration green |
+| 8 | Rename `migrations/` → `alembic/`; docs: architecture.md "Code layers", T rows for D-R1–D-R6, README project layout and commands | ✅ 28 Nov — `alembic/` (alembic.ini, Dockerfile updated; the `alembic` library still imports from site-packages); T112–T118 in technical-decisions.md cover D-R1–D-R19, T55 marked superseded; architecture.md "Code layers" rewritten; README layout + command table. Not run per step (user, 28 Nov): the full check is step 9. **Open for the user:** `application/` still imports `langsmith` for the run traces (move behind a `Tracer` interface, or keep) |
+| 9 | Full suite, replay tests, accuracy replay unchanged, live demo; merge to `main` on your approval | ✅ 28 Nov (merge waits for approval) — rebuilt stack healthy; lint clean; 360 unit + 100 integration green (7 replay tests); `eval accuracy --replay` 108/108, totals and every case identical to the committed report except timings; live on the stack (`test_verification_e2e`, Claude + OpenAI): 01 Fast-track (100), 02 Needs attention (15), 03 High risk (0), 05 Needs attention (20), 06 Needs attention (55; 75 on replay — live model variance, same queue) |
 
 ## Acceptance criteria
 
-- [ ] `application/` imports no SQLAlchemy, Celery or provider SDK; `domain/` imports nothing outside itself; only `presentation/bootstrap.py` builds concrete adapters — enforced by the architecture test
-- [ ] Every entry point lives under `presentation/`; Compose, Dockerfile, CI and README use the new commands
-- [ ] Fake in-memory repositories exist and the key use cases (intake, review, routing path) have unit tests with them
-- [ ] `uv run pytest` green; `uv run pytest -m integration` green (incl. the 7 replay tests, recordings unchanged)
-- [ ] `python -m onboarding.presentation.cli.eval accuracy --replay tests/recordings` gives the same 108/108
-- [ ] The 3 demo cases run live and route as before
-- [ ] Decisions logged (T rows); architecture.md "Code layers" updated
+- [x] `application/` imports no SQLAlchemy, Celery or provider SDK; `domain/` imports nothing outside itself; only `presentation/bootstrap.py` builds concrete adapters — enforced by the architecture test
+- [x] Every entry point lives under `presentation/`; Compose, Dockerfile, CI and README use the new commands
+- [x] Fake in-memory repositories exist and the key use cases (intake, review, routing path) have unit tests with them
+- [x] `uv run pytest` green; `uv run pytest -m integration` green (incl. the 7 replay tests, recordings unchanged)
+- [x] `python -m onboarding.presentation.cli.eval accuracy --replay tests/recordings` gives the same 108/108
+- [x] The 3 demo cases run live and route as before
+- [x] Decisions logged (T rows); architecture.md "Code layers" updated
 - [ ] Demo shown and approved; merged to `main` and pushed
 
 ## Estimate and risk

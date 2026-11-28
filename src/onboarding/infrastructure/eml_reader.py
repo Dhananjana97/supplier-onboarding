@@ -1,20 +1,12 @@
 """Reads a raw .eml file into a ParsedEmail (stdlib `email`). Inline images are skipped (P2)."""
 
-import hashlib
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
 
-from onboarding.domain.email import ParsedAttachment, ParsedEmail
-
-
-class EmlError(ValueError):
-    """The file is not a readable email (D-P3g)."""
-
-
-def fallback_message_id(raw: bytes) -> str:
-    return f"sha256:{hashlib.sha256(raw).hexdigest()}"
+from onboarding.domain.exceptions import EmlError
+from onboarding.domain.rules.intake.email import ParsedAttachment, ParsedEmail, fallback_message_id
 
 
 def _is_inline_image(part: EmailMessage) -> bool:

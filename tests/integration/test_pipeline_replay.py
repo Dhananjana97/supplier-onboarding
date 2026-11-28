@@ -10,10 +10,10 @@ import yaml
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from onboarding.application.evaluation.collect import collect_case
+from onboarding.application.evaluation.runner import run_email
 from onboarding.application.kb import load_kb
 from onboarding.domain.redaction import contains_iban
-from onboarding.eval.collect import collect_case
-from onboarding.eval.runner import run_email
 from onboarding.infrastructure.config import Settings
 from onboarding.infrastructure.document_types import load_document_schemas
 from onboarding.infrastructure.gate_config import load_keywords

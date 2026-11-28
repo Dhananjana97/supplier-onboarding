@@ -8,7 +8,7 @@ from onboarding.domain.enums import DecisionAction, RequestStatus
 from onboarding.domain.review import can_act, can_approve, note_required
 from onboarding.domain.stream_restore import MAX_HOLD, StreamRestorer
 from onboarding.infrastructure.llm.redacting import RedactingLLM, RedactionBlocked
-from onboarding.web.views import render_answer
+from onboarding.presentation.web.views import render_answer
 
 FT, NA, HR = RequestStatus.FAST_TRACK, RequestStatus.NEEDS_ATTENTION, RequestStatus.HIGH_RISK
 

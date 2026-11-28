@@ -2,7 +2,8 @@
 
 - domain/ is pure: no database, LLM, broker, web or tracing libraries, and no other
   project layer.
-- application/ may use domain/ and infrastructure/, but not the entry points (web/, worker/).
+- application/ may use domain/ and infrastructure/, but not the entry points (presentation/).
+- infrastructure/ never imports presentation/.
 """
 
 import ast
@@ -33,10 +34,11 @@ DOMAIN_FORBIDDEN = {
     "requests",
     "onboarding.infrastructure",
     "onboarding.application",
-    "onboarding.web",
-    "onboarding.worker",
+    "onboarding.presentation",
 }
-APPLICATION_FORBIDDEN = {"onboarding.web", "onboarding.worker", "fastapi", "starlette", "celery"}
+APPLICATION_FORBIDDEN = {"onboarding.presentation", "fastapi", "starlette", "celery"}
+# Adapters never reach into the entry points (refactor step 1)
+INFRASTRUCTURE_FORBIDDEN = {"onboarding.presentation"}
 # The sample-data generator is a dev tool: the system never depends on it (Phase 2)
 SYSTEM_FORBIDDEN = {"sample_data"}
 
@@ -62,7 +64,11 @@ def _violations(layer: str, forbidden: set[str]) -> list[str]:
 
 @pytest.mark.parametrize(
     ("layer", "forbidden"),
-    [("domain", DOMAIN_FORBIDDEN), ("application", APPLICATION_FORBIDDEN)],
+    [
+        ("domain", DOMAIN_FORBIDDEN),
+        ("application", APPLICATION_FORBIDDEN),
+        ("infrastructure", INFRASTRUCTURE_FORBIDDEN),
+    ],
 )
 def test_layer_imports(layer, forbidden):
     assert _violations(layer, forbidden) == []

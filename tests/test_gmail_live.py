@@ -7,7 +7,7 @@ Run: uv run pytest -m gmail
 import pytest
 
 from onboarding.infrastructure.config import Settings
-from onboarding.worker.gmail_poller import connect_from
+from onboarding.presentation.intake.gmail_poller import connect_from
 
 pytestmark = pytest.mark.gmail
 

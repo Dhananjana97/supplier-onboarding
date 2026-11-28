@@ -5,10 +5,10 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from onboarding.application.evaluation.accuracy import CaseResult, FieldResult, compare
+from onboarding.application.evaluation.runner import CaseRun
 from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocType, DocumentStatus
-from onboarding.eval.accuracy import CaseResult, FieldResult, compare
-from onboarding.eval.runner import CaseRun
 from onboarding.infrastructure.models import (
     Attachment,
     Document,

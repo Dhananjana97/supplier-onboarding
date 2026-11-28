@@ -128,7 +128,7 @@ def to_markdown(summary: dict[str, Any], meta: dict[str, Any]) -> str:
     lines = [
         "# Extraction accuracy report",
         "",
-        f"Generated {meta['date']} by `python -m onboarding.eval accuracy` ({meta['mode']}). Models: "
+        f"Generated {meta['date']} by `python -m onboarding.presentation.cli.eval accuracy` ({meta['mode']}). Models: "
         + ", ".join(f"{role} `{model}`" for role, model in meta["models"].items())
         + f"; embeddings `{meta['embedding_model']}`. Answer key: `sample_data/answers.yaml`.",
         "",

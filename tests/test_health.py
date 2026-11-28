@@ -1,16 +1,15 @@
 from fastapi.testclient import TestClient
 
-from onboarding.web import app as app_module
-from onboarding.web.health import Health
+from onboarding.presentation.web import main as app_module
+from onboarding.presentation.web.routes import health as health_module
+from onboarding.presentation.web.routes.health import Health
 
 
 def _client(monkeypatch, health: Health) -> TestClient:
     async def fake_check():
         return health
 
-    monkeypatch.setattr(app_module, "check_health", fake_check)
-    import onboarding.web.health as health_module
-
+    monkeypatch.setattr(health_module, "check_health", fake_check)
     monkeypatch.setattr(health_module, "queue_depths", lambda *a, **k: None)
     monkeypatch.setattr(health_module, "worker_details", lambda *a, **k: None)
     return TestClient(app_module.app)
@@ -35,13 +34,13 @@ def test_status_page_shows_status(monkeypatch):
 
 
 def test_ping_task_runs_locally():
-    from onboarding.worker.tasks import ping
+    from onboarding.presentation.worker.tasks import ping
 
     assert ping.apply(args=["hello"]).get() == "pong: hello"
 
 
 def test_case_page_labels_citations_by_kind():
-    from onboarding.web.app import templates
+    from onboarding.presentation.web.dependencies import templates
 
     finding = {"id": "f1", "risk": "duplicate_supplier", "severity": "high", "message": "m", "source": "check",
                "ref": "a6b1", "citation_kind": "supplier", "citation_text": "Vandermolen Logistics B.V."}  # fmt: skip

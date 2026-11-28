@@ -10,9 +10,9 @@ from onboarding.infrastructure.db import sync_sessionmaker
 from onboarding.infrastructure.document_types import get_document_schemas
 from onboarding.infrastructure.gate_config import get_keywords
 from onboarding.infrastructure.llm.client import get_llm
+from onboarding.infrastructure.queue.celery_app import celery_app
+from onboarding.infrastructure.queue.celery_dispatcher import CeleryDispatcher
 from onboarding.infrastructure.storage import LocalStorage
-from onboarding.worker.celery_app import celery_app
-from onboarding.worker.dispatch import CeleryDispatcher
 
 log = logging.getLogger(__name__)
 

@@ -2,7 +2,7 @@
 
 import uuid
 
-from onboarding.worker.celery_app import celery_app
+from onboarding.infrastructure.queue.celery_app import celery_app
 
 
 class CeleryDispatcher:

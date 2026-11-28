@@ -6,8 +6,7 @@ import json
 import pytest
 from pydantic import BaseModel
 
-from onboarding.domain.document_schema import FieldType
-from onboarding.eval.accuracy import (
+from onboarding.application.evaluation.accuracy import (
     CORRECT,
     INVENTED,
     MISSED,
@@ -20,6 +19,7 @@ from onboarding.eval.accuracy import (
     threshold_check,
     to_markdown,
 )
+from onboarding.domain.document_schema import FieldType
 from onboarding.infrastructure.llm.client import ToolTurn
 from onboarding.infrastructure.llm.recording import (
     RecordingEmbedder,

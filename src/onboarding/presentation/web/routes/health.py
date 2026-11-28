@@ -1,11 +1,18 @@
-"""Health checks for the running parts: database, RabbitMQ and Celery workers."""
+"""Health of the running parts (database, RabbitMQ, Celery workers): `/health` and the system
+page `/status` (D-P8j)."""
 
 from dataclasses import dataclass
 
+from fastapi import APIRouter, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.db import database_ok
-from onboarding.worker.celery_app import celery_app
+from onboarding.infrastructure.queue.celery_app import celery_app
+from onboarding.presentation.web.dependencies import templates
+
+router = APIRouter()
 
 
 @dataclass
@@ -88,3 +95,25 @@ def worker_details(timeout: float = 1.5) -> list[dict] | None:
         }
         for name, s in sorted(stats.items())
     ]
+
+
+# ── routes ──────────────────────────────────────────────────────────────────────
+
+
+@router.get("/health")
+async def health() -> JSONResponse:
+    h = await check_health()
+    body = {"ok": h.ok, "database": h.database, "broker": h.broker, "workers": h.workers}
+    return JSONResponse(body, status_code=200 if h.ok else 503)
+
+
+@router.get("/status", response_class=HTMLResponse)
+async def status(request: Request) -> HTMLResponse:
+    """System page (D-P8j): health, RabbitMQ queue depth, active Celery workers."""
+    settings = get_settings()
+    queues = await run_in_threadpool(queue_depths, settings.rabbitmq_api_url, settings.broker_url)
+    workers = await run_in_threadpool(worker_details)
+    return templates.TemplateResponse(
+        request, "status.html",
+        {"health": await check_health(), "queues": queues, "workers": workers, "nav": "status"},
+    )  # fmt: skip

@@ -8,7 +8,7 @@ import pytest
 
 from onboarding.infrastructure.config import Settings
 from onboarding.infrastructure.imap_mailbox import ImapMailbox, MailboxError
-from onboarding.worker.gmail_poller import (
+from onboarding.presentation.intake.gmail_poller import (
     MAX_BACKOFF_SECONDS,
     Backoff,
     message_filename,
@@ -16,7 +16,7 @@ from onboarding.worker.gmail_poller import (
     run,
     write_atomically,
 )
-from onboarding.worker.watcher import StableFiles
+from onboarding.presentation.intake.watcher import StableFiles
 from tests.fake_mailbox import FakeMailbox
 
 ROOT = Path(__file__).resolve().parents[1]

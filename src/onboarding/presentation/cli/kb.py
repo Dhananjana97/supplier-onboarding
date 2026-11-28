@@ -1,4 +1,4 @@
-"""python -m onboarding.kb load — loads the policy and supplier list into the knowledge base.
+"""python -m onboarding.presentation.cli.kb load — loads the policy and supplier list into the knowledge base.
 
 Idempotent: a kind of chunk is re-embedded only when its content changed (D-P5d). Run by hand or
 by the one-shot `kb-load` Compose service after migrations.
@@ -15,7 +15,9 @@ from onboarding.infrastructure.llm.embeddings import get_embedder
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="python -m onboarding.kb", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="python -m onboarding.presentation.cli.kb", description=__doc__
+    )
     parser.add_argument("command", choices=["load"])
     parser.parse_args()
     settings = get_settings()

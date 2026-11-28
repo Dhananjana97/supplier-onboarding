@@ -11,8 +11,8 @@ from onboarding.application.intake import intake_file
 from onboarding.domain.enums import EmailStatus
 from onboarding.infrastructure.models import Email
 from onboarding.infrastructure.storage import LocalStorage
-from onboarding.worker.gmail_poller import poll_once
-from onboarding.worker.watcher import StableFiles
+from onboarding.presentation.intake.gmail_poller import poll_once
+from onboarding.presentation.intake.watcher import StableFiles
 from tests.fake_mailbox import FakeMailbox
 
 pytestmark = pytest.mark.integration

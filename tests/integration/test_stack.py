@@ -11,8 +11,8 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from onboarding.infrastructure.config import get_settings
-from onboarding.worker.celery_app import celery_app
-from onboarding.worker.tasks import ping
+from onboarding.infrastructure.queue.celery_app import celery_app
+from onboarding.presentation.worker.tasks import ping
 
 pytestmark = pytest.mark.integration
 

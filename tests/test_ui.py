@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from onboarding.web import views
-from onboarding.web.app import templates
+from onboarding.presentation.web import views
+from onboarding.presentation.web.dependencies import templates
 
-WEB = Path(__file__).resolve().parents[1] / "src/onboarding/web"
+WEB = Path(__file__).resolve().parents[1] / "src/onboarding/presentation/web"
 TEMPLATES = WEB / "templates"
 CSS = (WEB / "static" / "app.css").read_text()
 
@@ -142,7 +142,7 @@ def test_inbox_keeps_the_filter_in_its_polling_url():
 
 
 def test_system_page_handles_broker_down_and_shows_queues():
-    from onboarding.web.health import Health
+    from onboarding.presentation.web.routes.health import Health
 
     down = _render(
         "status.html", health=Health(True, False, 0), queues=None, workers=None, nav="status"

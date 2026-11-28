@@ -9,7 +9,7 @@ marks it read. The drop-folder watcher takes it from there, so intake is the sam
 - Failures (P3): a connection or login error is logged in one line (never the password) and the
   poller reconnects with back-off up to 5 minutes; one bad message is logged and left unread.
 
-Run: python -m onboarding.worker.gmail_poller  (the `gmail` Compose service, profile "gmail")
+Run: python -m onboarding.presentation.intake.gmail_poller  (the `gmail` Compose service, profile "gmail")
 """
 
 import logging

@@ -10,10 +10,13 @@ from sqlalchemy.orm import Session
 
 from onboarding.application import gate, intake
 from onboarding.domain.gate import GateAnswer, LlmGateDecision
+from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.models import Decision, OnboardingRequest
 from onboarding.infrastructure.storage import LocalStorage
-from onboarding.web import app as app_module
+from onboarding.presentation.web import dependencies, views
+from onboarding.presentation.web import main as app_module
+from onboarding.presentation.web.routes import streams
 from tests.fakes import FakeEmbedder, FakeLLM
 from tests.integration.test_intake_flow import FakeDispatcher
 
@@ -27,13 +30,13 @@ KEYWORDS = load_keywords(ROOT / "config" / "gate.yaml")
 def web(tmp_path, db_session, monkeypatch):
     conn = db_session.connection()
     monkeypatch.setattr(
-        app_module,
-        "sync_sessionmaker",
+        dependencies,
+        "session_factory",
         lambda: lambda: Session(bind=conn, join_transaction_mode="create_savepoint"),
     )
     dispatcher = FakeDispatcher()
-    monkeypatch.setattr(app_module, "_dispatcher", lambda: dispatcher)
-    settings = app_module.get_settings()
+    monkeypatch.setattr(dependencies, "dispatcher", lambda: dispatcher)
+    settings = get_settings()
     monkeypatch.setattr(settings, "data_dir", str(tmp_path))
     storage = LocalStorage(settings.storage_dir)  # the same folder the web actions read
 
@@ -103,11 +106,11 @@ def test_unknown_email_is_404(web):
 
 def test_stream_snapshot_renders_the_timeline(web):
     email_id = web["drop"]("01-clean-it-services")
-    email, steps = app_module._snapshot(email_id)
+    email, steps = streams.snapshot(email_id)
     assert email["status"] == "onboarding"
     assert [s["step"] for s in steps][:2] == ["received", "gate"]
-    html = app_module.templates.get_template("_timeline.html").render(
-        stages=app_module.views.timeline(steps)
+    html = dependencies.templates.get_template("_timeline.html").render(
+        stages=views.timeline(steps)
     )
     assert "Intake" in html and "Is it an onboarding request?" in html and "rules" in html
 
@@ -127,7 +130,7 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
     process_request(
         request_id,
         session_factory=lambda: Session(bind=conn, join_transaction_mode="create_savepoint"),
-        storage=LocalStorage(app_module.get_settings().storage_dir),
+        storage=LocalStorage(get_settings().storage_dir),
         llm=RedactingLLM(AnswerKeyLLM("05-bad-files")),
         schemas=load_document_schemas(ROOT / "config" / "document_types"),
         max_workers=1,

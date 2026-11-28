@@ -1,7 +1,8 @@
 # Refactor — clean architecture with repositories
 
-**Status:** DRAFT — folder architecture awaiting approval. Decisions D-R1–D-R6 settled Sat 28 Nov
-(below). Branch `refactor/clean-architecture` (created Sat 28 Nov, 18:00). No code moved yet.
+**Status:** APPROVED Sat 28 Nov — folder architecture approved by the user; work started on branch
+`refactor/clean-architecture` (created Sat 28 Nov, 18:00). Decisions D-R1–D-R6 settled Sat 28 Nov
+(below). Baseline before any move: 324 unit + 81 integration tests green.
 Requested by the user on 28 Nov: follow the *idea* of a clean-architecture layout (domain →
 application → infrastructure → presentation, repositories behind interfaces), not an exact
 template; full refactor **with repositories**, **before the tool demo**; every entry point under
@@ -36,6 +37,9 @@ changes: the test suite, the replay recordings and the accuracy result come out 
 | D-R4 | Wiring | **Plain composition root** — `presentation/bootstrap.py` builds the adapters; FastAPI `Depends()` in `presentation/web/dependencies.py`; no DI library |
 | D-R5 | Command names | **New paths only** — `python -m onboarding.presentation.cli.kb load`, `python -m onboarding.presentation.cli.eval accuracy`; README, Compose, CI updated; no shims |
 | D-R6 | Unit tests | **Fake in-memory repositories** + unit tests for the key use cases (intake, review, the routing path) |
+| D-R7 | Gmail poller (added after the plan) | **`presentation/intake/gmail_poller.py`**, next to the folder watcher: both are ways an email enters |
+| D-R8 | IMAP adapter + `MailboxClient` | Adapter → **`infrastructure/mailbox/imap.py`**; `MailboxClient` → **`domain/interfaces/mailbox.py`** (step 2) |
+| D-R9 | Eval code in step 1 | **Move all of it in step 1**: CLI → `presentation/cli/eval.py`, `accuracy` / `runner` / `collect` → `application/evaluation/`; `collect.py` keeps its SQL until step 6 |
 
 ## Proposed folder architecture
 
@@ -216,7 +220,7 @@ Each step ends green (`uv run pytest`) before the next starts.
 
 | # | Task | Status |
 |---|---|---|
-| 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ⏳ |
+| 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. `web/views.py` sits at `presentation/web/views.py` until step 6; `dependencies.py` holds templates, session factory and dispatcher (no `Depends()` yet, step 5); architecture test now also stops `infrastructure/` importing `presentation/`. Dockerfile and CI needed no change |
 | 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ⏳ |
 | 3 | Domain entities + repository and unit-of-work interfaces | ⏳ |
 | 4 | `infrastructure/database/`: connection, models, mappers, SqlAlchemy repositories, unit of work | ⏳ |

@@ -5,7 +5,7 @@ from celery import Celery
 from onboarding.infrastructure.config import get_settings
 
 celery_app = Celery(
-    "onboarding", broker=get_settings().broker_url, include=["onboarding.worker.tasks"]
+    "onboarding", broker=get_settings().broker_url, include=["onboarding.presentation.worker.tasks"]
 )
 
 celery_app.conf.update(

@@ -1,4 +1,4 @@
-"""python -m onboarding.eval accuracy [--record DIR | --replay DIR] [--out PREFIX]
+"""python -m onboarding.presentation.cli.eval accuracy [--record DIR | --replay DIR] [--out PREFIX]
 
 Runs every sample email through the real pipeline in-process into its own database
 (`<db>_eval`, emptied first), compares the extracted fields with sample_data/answers.yaml and
@@ -18,10 +18,10 @@ from alembic.config import Config
 from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.orm import Session
 
+from onboarding.application.evaluation.accuracy import summarise, to_markdown
+from onboarding.application.evaluation.collect import collect_case
+from onboarding.application.evaluation.runner import REFERENCE_DATE, run_email
 from onboarding.application.kb import load_kb
-from onboarding.eval.accuracy import summarise, to_markdown
-from onboarding.eval.collect import collect_case
-from onboarding.eval.runner import REFERENCE_DATE, run_email
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.document_types import load_document_schemas
 from onboarding.infrastructure.gate_config import load_keywords
@@ -90,7 +90,9 @@ class Counting:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="python -m onboarding.eval", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="python -m onboarding.presentation.cli.eval", description=__doc__
+    )
     parser.add_argument("command", choices=["accuracy"])
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--record", type=Path, metavar="DIR")

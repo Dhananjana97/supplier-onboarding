@@ -130,8 +130,8 @@ confidence; it also checks the High-confidence threshold. Latest live run:
 [docs/accuracy-report.md](docs/accuracy-report.md).
 
 ```bash
-uv run python -m onboarding.eval accuracy                              # live (API keys)
-uv run python -m onboarding.eval accuracy --replay tests/recordings    # no keys, recorded responses
+uv run python -m onboarding.presentation.cli.eval accuracy                              # live (API keys)
+uv run python -m onboarding.presentation.cli.eval accuracy --replay tests/recordings    # no keys, recorded responses
 ```
 
 ## Project layout
@@ -157,5 +157,5 @@ docs/              requirements, decisions, architecture and plans
 
 ## Credits
 
-Icons from [Lucide](https://lucide.dev) (ISC licence), bundled in `src/onboarding/web/static/icons.svg`.
-HTMX 1.9.12 (BSD 2-Clause) vendored in `src/onboarding/web/static/htmx.min.js`.
+Icons from [Lucide](https://lucide.dev) (ISC licence), bundled in `src/onboarding/presentation/web/static/icons.svg`.
+HTMX 1.9.12 (BSD 2-Clause) vendored in `src/onboarding/presentation/web/static/htmx.min.js`.

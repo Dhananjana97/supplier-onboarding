@@ -48,6 +48,7 @@ class AnthropicLLM:
             if settings.langsmith_tracing:
                 from langsmith.wrappers import wrap_anthropic
 
+                settings.export_tracing_env()  # T59: LangSmith reads only os.environ
                 client = wrap_anthropic(client)
         self._client = client
 

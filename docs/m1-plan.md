@@ -43,8 +43,8 @@ round-trips; one traced LLM call visible in LangSmith.
 **Decisions needed first:** D-P1a–D-P1e (section 4).
 **Status (Sat 28 Nov):** built and tested — compose stack, health page at http://localhost:8010,
 ping through RabbitMQ, all 13 domain tables (T56, migration `0002`), LLM and embedding wrappers
-(live Claude and Voyage calls pass), shared test fakes, README. **Waiting on:** LangSmith trace
-(`LANGSMITH_TRACING=true`), first commit and push (GitHub repo), Level 1 approval (D-P1e),
+(live Claude and Voyage calls pass), shared test fakes, README. **Waiting on:**
+Level 1 approval (D-P1e),
 T58 approval.
 
 ### Phase 2 — Sample data

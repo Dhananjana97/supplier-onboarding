@@ -1,5 +1,6 @@
 """Application settings, read from environment variables (and `.env` when present)."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -31,13 +32,32 @@ class Settings(BaseSettings):
     embedding_model: str = "voyage-3.5"
     embedding_dimensions: int = 1024
 
-    # Tracing (T5). LangSmith reads its own LANGSMITH_* variables; this only switches it on.
+    # Tracing (T5). The LangSmith library reads only real environment variables, so these are
+    # copied there by export_tracing_env() (T59) — that makes values from `.env` work outside
+    # Docker too.
     langsmith_tracing: bool = False
+    langsmith_api_key: str | None = None
+    langsmith_project: str | None = None
+    langsmith_endpoint: str | None = None
 
     def model_for(self, role: LLMRole) -> str:
         return getattr(self, f"llm_model_{role}")
 
+    def export_tracing_env(self) -> None:
+        """Copy the LangSmith settings into os.environ (T59).
+
+        Settings already apply the precedence (environment variable over `.env`), so writing the
+        resolved values back is safe. Unset values are left alone.
+        """
+        os.environ["LANGSMITH_TRACING"] = "true" if self.langsmith_tracing else "false"
+        for name in ("langsmith_api_key", "langsmith_project", "langsmith_endpoint"):
+            value = getattr(self, name)
+            if value:
+                os.environ[name.upper()] = value
+
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    settings.export_tracing_env()
+    return settings

@@ -1,6 +1,6 @@
 # M1 · Phase 1 — Foundations
 
-**Status:** In progress. Tasks 1–8 and 10 built and tested (Sat 28 Nov). Open: task 9 (LangSmith trace), task 11 (commit and push), D-P1e, T58 approval.
+**Status:** In progress. Tasks 1–8 and 10 built and tested (Sat 28 Nov). Tasks 9 and 11 done. Open: D-P1e, T58 approval.
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md).
 
 ## Goal
@@ -36,9 +36,9 @@ tables, LLM and embedding access, tracing, and a test setup with unit and integr
 | 6a | Code layers (T55): `domain/` (pure rules), `application/` (use cases), `infrastructure/` (config, db, llm), `web/` and `worker/` thin; architecture test enforcing the import rules | `src/onboarding/{domain,application,infrastructure}/` | unit: `tests/test_architecture.py` (3) | ✅ Done |
 | 7 | **Data model** — status enums and value types in `domain/`; — SQLAlchemy ORM models for every table below in `infrastructure/`, migration `0002` | `src/onboarding/domain/enums.py`, `src/onboarding/infrastructure/models.py`, `migrations/versions/0002_domain_tables.py` | unit: enum values match the status table in architecture.md · integration: migration up/down; save + read each model; unique Message-ID enforced; vector column accepts 1024 dims | ✅ Done — `tests/integration/test_models.py` (8), `test_migrations.py` (2: down/up, no drift from the models) |
 | 8 | Test fixtures: transactional DB session per test (rolled back), fake LLM and fake embedder shared by all tests | `tests/conftest.py`, `tests/fakes.py`, `tests/integration/conftest.py` | unit: `tests/test_fakes.py` (4) · used by task 7 tests. Integration DB is a separate `onboarding_test` database (T58, awaiting approval) | ✅ Done |
-| 9 | Live check with keys: one Claude call, one embedding, trace visible in LangSmith | `.env` (local only) | integration: `tests/integration/test_providers.py` | 🟡 Claude + Voyage calls pass; LangSmith trace pending (`LANGSMITH_TRACING=false` in `.env`) |
+| 9 | Live check with keys: one Claude call, one embedding, trace visible in LangSmith | `.env` (local only) | integration: `tests/integration/test_providers.py` | ✅ Done — Claude + Voyage calls pass; a traced Claude call appears in LangSmith project `supplier-onboarding` (Sat 28 Nov) |
 | 10 | README "How to run" section (start, URLs, tests) | `README.md` | — | ✅ Done |
-| 11 | First commit and push to `Dhananjana97/supplier-onboarding-agent` | — | full suite green before commit | ⏳ Needs the GitHub repo |
+| 11 | First commit and push to `Dhananjana97/supplier-onboarding` | — | full suite green before commit | ✅ Done (891a6cf, merged with GitHub initial commit in aecfaa0) |
 
 Also open for this phase: **D-P1e** — approve the redrawn Level 1 diagram in
 [architecture.md](../architecture.md).

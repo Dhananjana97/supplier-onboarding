@@ -13,61 +13,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import create_engine, make_url, text
-from sqlalchemy.orm import Session
 
 from onboarding.application.evaluation.accuracy import summarise, to_markdown
 from onboarding.application.evaluation.collect import collect_case
 from onboarding.application.evaluation.runner import REFERENCE_DATE, run_email
 from onboarding.application.use_cases.load_knowledge_base import load_kb
-from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.kb_sources import get_confidence_rules, read_policy, read_suppliers
-from onboarding.infrastructure.llm.client import AnthropicLLM
-from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
-from onboarding.infrastructure.llm.recording import (
-    ROLES,
-    RecordingEmbedder,
-    RecordingLLM,
-    pinned_models,
-)
-from onboarding.infrastructure.llm.redacting import RedactingLLM
 from onboarding.presentation import bootstrap
 
 ROOT = Path.cwd()
-TABLES = ["chat_message", "decision", "pipeline_step", "finding", "check_result", "extracted_field", "document",
-          "page", "attachment", "onboarding_request", "email", "kb_chunk", "kb_source", "supplier"]  # fmt: skip
-
-
-def eval_database() -> str:
-    url = make_url(get_settings().database_url)
-    name = f"{url.database}_eval"
-    admin = create_engine(get_settings().database_url, isolation_level="AUTOCOMMIT")
-    with admin.connect() as conn:
-        if not conn.execute(
-            text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": name}
-        ).scalar():
-            conn.execute(text(f'CREATE DATABASE "{name}"'))
-    admin.dispose()
-    target = url.set(database=name).render_as_string(hide_password=False)
-    cfg = Config(str(ROOT / "alembic.ini"))
-    cfg.set_main_option("sqlalchemy.url", target)
-    command.upgrade(cfg, "head")
-    return target
-
-
-def providers(mode: str, folder: Path | None, case: str, pins: dict | None):
-    settings = get_settings()
-    live_llm = AnthropicLLM(settings) if mode != "replay" else None
-    live_emb = OpenAIEmbedder(settings) if mode != "replay" else None
-    if mode == "live":
-        return live_llm, live_emb
-    rec = RecordingLLM(folder / case, live_llm, model_of=lambda role: pins["llm"][role])
-    emb = RecordingEmbedder(
-        folder / case, live_emb, pins["embedding_model"], pins["embedding_dimensions"]
-    )
-    return rec, emb
 
 
 class Counting:
@@ -101,28 +54,22 @@ def main() -> None:
     mode = "record" if args.record else "replay" if args.replay else "live"
     folder = args.record or args.replay
 
-    settings = get_settings()
-    pins = pinned_models(folder, settings, record=mode == "record") if folder else None
+    ev = bootstrap.evaluation()
+    pins = ev.pins(folder, record=mode == "record")
     answers = yaml.safe_load((ROOT / "sample_data" / "answers.yaml").read_text())["cases"]
-    engine = create_engine(eval_database())
-    with engine.begin() as conn:
-        conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
-
-    _, kb_embedder = providers(mode, folder, "_kb", pins)
-    sessions = lambda: Session(engine)
-    load_kb(
-        bootstrap.unit_of_work(sessions),
-        kb_embedder,
-        read_policy(settings.kb_policy_path),
-        read_suppliers(settings.kb_suppliers_csv),
-    )
-
     all_fields, cases = [], []
-    with tempfile.TemporaryDirectory() as tmp:
+    with (
+        ev.fresh_eval_database(ROOT / "alembic.ini") as sessions,
+        tempfile.TemporaryDirectory() as tmp,
+    ):
+        _, kb_embedder = ev.providers(mode, folder, "_kb", pins)
+        load_kb(bootstrap.unit_of_work(sessions), kb_embedder, *bootstrap.kb_sources())
         for case_id, answer in answers.items():
-            raw_llm, embedder = providers(mode, folder, case_id, pins)
+            raw_llm, embedder = ev.providers(mode, folder, case_id, pins)
             counting = Counting(raw_llm)
-            deps = bootstrap.pipeline(sessions, llm_=RedactingLLM(counting), embedder_=embedder)
+            deps = bootstrap.pipeline(
+                sessions, llm_=bootstrap.redacting(counting), embedder_=embedder
+            )
             run = run_email(
                 ROOT / "sample_data" / "emails" / f"{case_id}.eml", work_dir=Path(tmp) / case_id,
                 deps=deps, storage_for=bootstrap.storage, today=REFERENCE_DATE,
@@ -135,14 +82,13 @@ def main() -> None:
             cases.append(case)
             print(f"{case_id}: {case.email_status} → {case.queue} (confidence {case.confidence}), "
                   f"{sum(f.outcome == 'correct' for f in fields)}/{len(fields)} fields correct")  # fmt: skip
-    engine.dispose()
 
-    summary = summarise(all_fields, cases, get_confidence_rules().high_threshold)
-    models = pins["llm"] if pins else {r: settings.model_for(r) for r in ROLES}
+    summary = summarise(all_fields, cases, bootstrap.confidence_rules().high_threshold)
+    models, embedding_model = ev.models_used(pins)
     meta = {
         "date": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "mode": mode,
         "models": {r: models[r] for r in ("gate", "classify", "extract", "agent")},
-        "embedding_model": pins["embedding_model"] if pins else settings.embedding_model,
+        "embedding_model": embedding_model,
         "reference_date": REFERENCE_DATE.isoformat(),
     }  # fmt: skip
     args.out.parent.mkdir(parents=True, exist_ok=True)

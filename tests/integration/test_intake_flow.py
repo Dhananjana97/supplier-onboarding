@@ -29,7 +29,7 @@ from onboarding.infrastructure.database.models import (
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
-from tests.fakes import FakeLLM
+from tests.fakes import FakeDispatcher, FakeLLM
 from tests.integration.conftest import SharedSessionUnitOfWork
 
 pytestmark = pytest.mark.integration
@@ -38,18 +38,6 @@ ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "sample_data"
 ANSWERS = yaml.safe_load((SAMPLES / "answers.yaml").read_text())["cases"]
 KEYWORDS = load_keywords(ROOT / "config" / "gate.yaml")
-
-
-class FakeDispatcher:
-    def __init__(self):
-        self.emails: list[uuid.UUID] = []
-        self.requests: list[uuid.UUID] = []
-
-    def process_email(self, email_id):
-        self.emails.append(email_id)
-
-    def process_request(self, request_id):
-        self.requests.append(request_id)
 
 
 @pytest.fixture

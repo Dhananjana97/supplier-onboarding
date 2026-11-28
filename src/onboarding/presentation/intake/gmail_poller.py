@@ -23,7 +23,7 @@ from pathlib import Path
 from onboarding.domain.exceptions import MailboxError
 from onboarding.domain.interfaces.mailbox import MailboxClient
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.mailbox.imap import ImapMailbox
+from onboarding.presentation import bootstrap
 
 log = logging.getLogger("onboarding.gmail")
 
@@ -126,17 +126,7 @@ def run(
 
 
 def connect_from(settings: Settings) -> Callable[[], MailboxClient]:
-    def connect() -> MailboxClient:
-        return ImapMailbox.connect(
-            host=settings.imap_host,
-            port=settings.imap_port,
-            user=settings.imap_user or "",
-            password=settings.imap_password.get_secret_value() if settings.imap_password else "",
-            folder=settings.imap_folder,
-            timeout=settings.imap_timeout_seconds,
-        )
-
-    return connect
+    return bootstrap.mailbox_connector(settings)
 
 
 def main() -> None:

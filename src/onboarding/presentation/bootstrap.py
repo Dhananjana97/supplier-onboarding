@@ -6,6 +6,7 @@ the use cases need; use cases never build an adapter themselves. No DI library â
 
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 from sqlalchemy.orm import Session
 
@@ -20,10 +21,11 @@ from onboarding.application.queries.interfaces import (
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.mailbox import MailboxClient
 from onboarding.domain.interfaces.readers import DocumentReader, EmlParser
 from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.interfaces.unit_of_work import UnitOfWork
-from onboarding.infrastructure.config import get_settings
+from onboarding.infrastructure.config import Settings, get_settings
 from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.infrastructure.database.queries.case import SqlCaseQueries
 from onboarding.infrastructure.database.queries.dashboard import SqlDashboardQueries
@@ -92,12 +94,62 @@ def embedder() -> Embedder:
     return get_embedder()
 
 
+def mailbox_connector(settings: Settings) -> Callable[[], MailboxClient]:
+    """Opens the IMAP mailbox from the settings (Gmail intake); each call is a new connection."""
+    from onboarding.infrastructure.mailbox.imap import ImapMailbox
+
+    def connect() -> MailboxClient:
+        return ImapMailbox.connect(
+            host=settings.imap_host,
+            port=settings.imap_port,
+            user=settings.imap_user or "",
+            password=settings.imap_password.get_secret_value() if settings.imap_password else "",
+            folder=settings.imap_folder,
+            timeout=settings.imap_timeout_seconds,
+        )
+
+    return connect
+
+
+def health_probes() -> ModuleType:
+    """Database, broker and worker checks for /health and the system page."""
+    from onboarding.infrastructure import health  # lazily: imports the Celery app
+
+    return health
+
+
+def kb_sources() -> tuple[str, list[dict[str, str]]]:
+    """The policy (Markdown) and supplier list (CSV rows) the knowledge base is loaded from."""
+    from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
+
+    settings = get_settings()
+    return read_policy(settings.kb_policy_path), read_suppliers(settings.kb_suppliers_csv)
+
+
+def evaluation() -> ModuleType:
+    """Eval database and recorded / live providers for the accuracy run (Phase 9)."""
+    from onboarding.infrastructure import evaluation_setup  # lazily: provider SDKs, alembic
+
+    return evaluation_setup
+
+
+def redacting(llm: LLM) -> LLM:
+    """Wraps an LLM so no IBAN leaves in text (T71, T72)."""
+    from onboarding.infrastructure.llm.redacting import RedactingLLM
+
+    return RedactingLLM(llm)
+
+
 def dispatcher() -> Dispatcher:
     from onboarding.infrastructure.queue.celery_dispatcher import (  # lazily: needs the broker
         CeleryDispatcher,
     )
 
     return CeleryDispatcher()
+
+
+def confidence_rules():
+    return get_confidence_rules()
 
 
 def pipeline(

@@ -8,8 +8,6 @@ import argparse
 import json
 
 from onboarding.application.use_cases.load_knowledge_base import load_kb
-from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.presentation import bootstrap
 
 
@@ -19,13 +17,8 @@ def main() -> None:
     )
     parser.add_argument("command", choices=["load"])
     parser.parse_args()
-    settings = get_settings()
-    summary = load_kb(
-        bootstrap.unit_of_work(),
-        bootstrap.embedder(),
-        read_policy(settings.kb_policy_path),
-        read_suppliers(settings.kb_suppliers_csv),
-    )
+    policy, suppliers = bootstrap.kb_sources()
+    summary = load_kb(bootstrap.unit_of_work(), bootstrap.embedder(), policy, suppliers)
     print(json.dumps(summary))
 
 

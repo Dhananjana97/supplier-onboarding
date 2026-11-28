@@ -8,7 +8,6 @@ one place: replacing `session_factory` moves every unit of work and query onto t
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session, sessionmaker
 
 from onboarding.application.queries.interfaces import (
     CaseQueries,
@@ -28,7 +27,7 @@ templates.env.filters["tone"] = view_helpers.tone
 templates.env.filters["label"] = view_helpers.label
 
 
-def session_factory() -> sessionmaker[Session]:
+def session_factory() -> bootstrap.SessionFactory:
     return bootstrap.session_factory()
 
 

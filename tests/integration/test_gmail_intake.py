@@ -14,7 +14,7 @@ from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.storage import LocalStorage
 from onboarding.presentation.intake.gmail_poller import poll_once
 from onboarding.presentation.intake.watcher import StableFiles
-from tests.fake_mailbox import FakeMailbox
+from tests.fakes.mailbox import FakeMailbox
 from tests.integration.conftest import SharedSessionUnitOfWork
 
 pytestmark = pytest.mark.integration

@@ -1,6 +1,6 @@
 # Supplier Onboarding Agent — Architecture
 
-**Status:** DRAFT — Level 0 awaiting approval. Deeper levels follow once Level 0 is agreed.
+**Status:** Level 0 v2 (drop-folder intake, T27, T28) and Level 1 v2 approved Sat 28 Nov (D-P1e).
 Related: [master-plan.md](master-plan.md) · [technical-decisions.md](technical-decisions.md)
 
 ---
@@ -16,7 +16,8 @@ flowchart LR
     officer["👤 Procurement officer<br/>(reviews, chats, approves)"]
     manager["👤 Procurement manager<br/>(owns the policy)"]
 
-    mail["✉️ Email service<br/>(inbound mailbox → webhook)"]
+    dev["👤 Developer / demo<br/>(copies .eml files)"]
+    inbox[/"📂 Drop folder data/inbox/<br/>(.eml files — stands in for<br/>the mailbox, T27, T28)"/]
 
     system(["🏭 Supplier Onboarding Agent<br/>(Kestrel Components)"])
 
@@ -24,8 +25,9 @@ flowchart LR
     embed["🔢 Embedding provider<br/>(Voyage AI)"]
     trace["📈 Tracing<br/>(LangSmith)"]
 
-    supplier -- "email + attachments" --> mail
-    mail -- "inbound email (webhook)" --> system
+    supplier -.->|"email + attachments<br/>(saved as an .eml file)"| inbox
+    dev -- "drops .eml file" --> inbox
+    inbox -- "new .eml file, read on arrival" --> system
 
     officer -- "review decisions, corrections, chat questions" --> system
     system -- "cases, queues, live pipeline, evidence, chat answers" --> officer
@@ -49,7 +51,8 @@ flowchart LR
 | **Supplier contact** | Person (outside the company) | Onboarding pack by email (PDF, scan, XLSX, CSV, PNG, JPG) | Nothing directly in the MVP — the officer replies by their own email (B21) |
 | **Procurement officer** | Person (main user) | Approve / correct / reject decisions, chat questions | Cases, queues, live pipeline view, extracted data with evidence, cited findings, confidence, chat answers |
 | **Procurement manager** | Person | The Supplier Onboarding Policy and the existing supplier list | Audit trail of every case and decision |
-| **Email service** | External system | Delivers each inbound email to the system's webhook | — |
+| **Drop folder** (`data/inbox/`) | Folder outside the system, mounted into it | Each supplier email as an `.eml` file (with its attachments); stands in for a mailbox in the MVP (T27, T28) | The file is moved to `processed/` or `failed/` after reading |
+| **Developer / demo** | Person (MVP only) | Copies the sample `.eml` files into the drop folder | — |
 | **LLM provider** | External service (Anthropic, swappable) | Classification, extraction, vision reading, verification reasoning, chat answers | Document text or images, prompts, tool results |
 | **Embedding provider** | External service (Voyage AI) | Vectors for policy sections, supplier records and queries | Text to embed |
 | **Tracing** | External service (LangSmith) | Trace views for the developer and the demo | Every LLM call and agent run |
@@ -58,13 +61,15 @@ flowchart LR
 
 - **Inside the box** (detailed at Level 1): web UI, intake, pipeline, agent and tools, database
   and vector store. All run locally with Docker Compose (T21).
-- **Outside the box:** the people, the email service and the three cloud services.
+- **Outside the box:** the people, the drop folder and the three cloud services.
 - **Data leaving the company:** document content goes to the LLM and embedding providers, and
   traces go to LangSmith. Fine for fictional demo data; in production this would need a data
   processing agreement and possibly masking (M3).
-- **Email service** is shown as one box because the intake method is still open (TQ1): a real
-  inbound address or a local `.eml` sender script feeding the same webhook. The system only sees
-  the webhook either way.
+- **Email intake is a drop folder** (T27, T28, resolves TQ1): there is no mailbox integration in
+  the MVP. The supplier's email reaches the system as an `.eml` file in `data/inbox/`; in the demo
+  the developer copies the sample files there (dotted line: the supplier never touches the
+  folder). Reading and processing are separate code, so a real mailbox (e.g. IMAP) can replace
+  the folder later without changing the rest.
 - **Policy and supplier list** come from the procurement manager. In the MVP they are generated
   sample files loaded at start-up (T22).
 
@@ -73,7 +78,7 @@ flowchart LR
 ## Level 1 — Containers (running parts)
 
 **Status:** DRAFT v2 — redrawn for the drop-folder intake (T27, T28), Celery + RabbitMQ in the
-MVP (T30, T31, T43, T44, T46) and the gate. Awaiting approval (D-P1e).
+MVP (T30, T31, T43, T44, T46) and the gate. Approved Sat 28 Nov (D-P1e).
 
 A *container* here means a separately running part (a process or a Docker service), not a code
 module. Level 1 shows what runs, what each part is responsible for, and how they talk.

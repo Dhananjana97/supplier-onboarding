@@ -1,6 +1,7 @@
 # M1 · Phase 1 — Foundations
 
-**Status:** In progress. Tasks 1–8 and 10 built and tested (Sat 28 Nov). Tasks 9 and 11 done. Open: D-P1e, T58 approval.
+**Status:** ✅ Complete — signed off Sat 28 Nov 2026. All 11 tasks done, exit test passes, every
+acceptance box ticked.
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md).
 
 ## Goal
@@ -8,13 +9,27 @@ Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../tech
 Everything later phases build on: the running stack, configuration, the database with all
 tables, LLM and embedding access, tracing, and a test setup with unit and integration tests.
 
-## Exit test
+## Acceptance criteria
 
-1. `docker compose up -d --build` → http://localhost:8010 shows database, RabbitMQ and worker OK.
-2. A ping task goes through RabbitMQ to the worker.
-3. All domain tables exist after `alembic upgrade head`; each model can be saved and read back.
-4. One live Claude call and one Voyage embedding succeed; the Claude call appears in LangSmith.
-5. `uv run pytest` and `uv run pytest -m integration` are green.
+Phase 1 is complete when every box is ticked.
+
+**Exit test** — all pass (Sat 28 Nov): 33 unit and 15 integration tests green, trace visible in
+LangSmith project `supplier-onboarding`.
+- [x] `docker compose up -d --build` → http://localhost:8010 shows database, RabbitMQ and worker OK
+- [x] A ping task goes through RabbitMQ to the worker
+- [x] All domain tables exist after `alembic upgrade head`; each model can be saved and read back
+- [x] One live Claude call and one Voyage embedding succeed; the Claude call appears in LangSmith
+- [x] `uv run pytest` and `uv run pytest -m integration` are green
+
+**Sign-off**
+- [x] D-P1e — redrawn Level 1 diagram approved; Level 0 updated from webhook to drop folder
+  ([architecture.md](../architecture.md))
+- [x] T58 — separate `onboarding_test` database for integration tests approved
+- [x] Assumed model choices (table at the end of this page) confirmed — kept as built
+- [x] Decisions made in this phase logged (T51–T56, T58, T59)
+- [x] README "How to run" written
+- [x] Demo shown and approved (Sat 28 Nov)
+- [x] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## How tests run (applies to every phase)
 
@@ -35,7 +50,7 @@ tables, LLM and embedding access, tracing, and a test setup with unit and integr
 | 6 | LLM wrapper (role → model, text + structured output, refusal / cut-off errors, LangSmith wrap) and Voyage embedder (batching, dimension check) | `src/onboarding/llm/client.py`, `llm/embeddings.py` | unit: `tests/test_llm.py` (9) · integration: live call + embedding (skip without key) | ✅ Done |
 | 6a | Code layers (T55): `domain/` (pure rules), `application/` (use cases), `infrastructure/` (config, db, llm), `web/` and `worker/` thin; architecture test enforcing the import rules | `src/onboarding/{domain,application,infrastructure}/` | unit: `tests/test_architecture.py` (3) | ✅ Done |
 | 7 | **Data model** — status enums and value types in `domain/`; — SQLAlchemy ORM models for every table below in `infrastructure/`, migration `0002` | `src/onboarding/domain/enums.py`, `src/onboarding/infrastructure/models.py`, `migrations/versions/0002_domain_tables.py` | unit: enum values match the status table in architecture.md · integration: migration up/down; save + read each model; unique Message-ID enforced; vector column accepts 1024 dims | ✅ Done — `tests/integration/test_models.py` (8), `test_migrations.py` (2: down/up, no drift from the models) |
-| 8 | Test fixtures: transactional DB session per test (rolled back), fake LLM and fake embedder shared by all tests | `tests/conftest.py`, `tests/fakes.py`, `tests/integration/conftest.py` | unit: `tests/test_fakes.py` (4) · used by task 7 tests. Integration DB is a separate `onboarding_test` database (T58, awaiting approval) | ✅ Done |
+| 8 | Test fixtures: transactional DB session per test (rolled back), fake LLM and fake embedder shared by all tests | `tests/conftest.py`, `tests/fakes.py`, `tests/integration/conftest.py` | unit: `tests/test_fakes.py` (4) · used by task 7 tests. Integration DB is a separate `onboarding_test` database (T58) | ✅ Done |
 | 9 | Live check with keys: one Claude call, one embedding, trace visible in LangSmith | `.env` (local only) | integration: `tests/integration/test_providers.py` | ✅ Done — Claude + Voyage calls pass; a traced Claude call appears in LangSmith project `supplier-onboarding` (Sat 28 Nov) |
 | 10 | README "How to run" section (start, URLs, tests) | `README.md` | — | ✅ Done |
 | 11 | First commit and push to `Dhananjana97/supplier-onboarding` | — | full suite green before commit | ✅ Done (891a6cf, merged with GitHub initial commit in aecfaa0) |
@@ -70,7 +85,7 @@ Points to check:
 - **Officer name** in `decision.officer` / `corrected_by` is plain text until D-P7a is decided.
 - **Supplier vectors** live in `kb_chunk` (kind = supplier), not on the `supplier` table.
 
-### Assumed while building task 7 — to confirm
+### Filled in while building task 7 — confirmed Sat 28 Nov (kept as built, logged in T56)
 
 These were not in the approved table and were filled in during the build. Each can change
 with a small migration (string columns, no native enums).

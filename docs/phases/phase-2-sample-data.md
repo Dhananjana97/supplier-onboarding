@@ -14,17 +14,26 @@ if real suppliers had sent it: the Supplier Onboarding Policy, the existing supp
 assignment's; the data only has to exercise what the task file asks for (email intake, messy
 files, extraction, RAG validation, confidence routing, human review).
 
-## Exit test
+## Acceptance criteria
 
-1. `uv run python -m sample_data.generator` has been run once and its output is committed.
-2. Every sample file opens with a standard library (PDF, XLSX, CSV, PNG, JPG) — except the
-   intentionally corrupt PDF, which must fail to open.
-3. Every `.eml` parses with Python's `email` package and has exactly the expected attachments.
-4. Every field value in `answers.yaml` appears in its document (text check for PDF / XLSX / CSV;
-   checked on the generated text before rendering for scans and photos).
-5. `answers.yaml` covers every document in every case.
-6. `src/onboarding` never imports `sample_data` (architecture test).
-7. `uv run pytest` and `uv run pytest -m integration` are green.
+Phase 2 is complete when every box is ticked.
+
+**Exit test**
+- [ ] `uv run python -m sample_data.generator` has been run once and its output is committed
+- [ ] Every sample file opens with a standard library (PDF, XLSX, CSV, PNG, JPG) — except the
+  intentionally corrupt PDF, which must fail to open
+- [ ] Every `.eml` parses with Python's `email` package and has exactly the expected attachments
+- [ ] Every field value in `answers.yaml` appears in its document (text check for PDF / XLSX / CSV;
+  checked on the generated text before rendering for scans and photos)
+- [ ] `answers.yaml` covers every document in every case
+- [ ] `src/onboarding` never imports `sample_data` (architecture test)
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+**Sign-off**
+- [ ] Generated files reviewed by eye (task 7)
+- [ ] Decision-log rows added and knock-on doc changes made (task 9)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## Decisions settled for this phase
 

@@ -25,13 +25,19 @@ request has a LangSmith trace; the automated tests pass.
 2. **Build** — test first where the logic is ours (parsers, checks, routing, confidence).
 3. **Test** — the phase's exit test passes; automated tests green.
 4. **Demo** — show it running; you approve.
-5. **Done** — commit; next phase.
+5. **Done** — every box in the phase's **acceptance criteria** checklist is ticked; commit and
+   push; next phase.
+
+Each phase has an acceptance criteria checklist: the exit test items plus sign-off items
+(decisions logged, demo approved, committed). Phases 1 and 2 keep theirs in the phase doc; for
+Phases 3–8 the draft checklist is below and is copied into the phase doc (and refined) when the
+phase is planned.
 
 If time runs out, the last finished phase is the submission (master plan principle 2).
 
 ## 3. Phases
 
-### Phase 1 — Foundations
+### Phase 1 — Foundations ✅
 Detailed plan: [phases/phase-1-foundations.md](phases/phase-1-foundations.md).
 **Builds:** project skeleton (uv, Python 3.13); Docker Compose with **app (FastAPI)**,
 **Celery worker**, **RabbitMQ**, **Postgres + pgvector**; config from environment (LLM provider
@@ -41,11 +47,11 @@ config); LangSmith tracing; a health page; a "ping" Celery task.
 **Exit test:** `docker compose up` → health page shows DB, RabbitMQ and worker OK; ping task
 round-trips; one traced LLM call visible in LangSmith.
 **Decisions needed first:** D-P1a–D-P1e (section 4).
-**Status (Sat 28 Nov):** built and tested — compose stack, health page at http://localhost:8010,
-ping through RabbitMQ, all 13 domain tables (T56, migration `0002`), LLM and embedding wrappers
-(live Claude and Voyage calls pass), shared test fakes, README. **Waiting on:**
-Level 1 approval (D-P1e),
-T58 approval.
+**Acceptance criteria:** checklist in the [phase doc](phases/phase-1-foundations.md#acceptance-criteria).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Compose stack,
+health page at http://localhost:8010, ping through RabbitMQ, all 13 domain tables (T56, migration
+`0002`), LLM and embedding wrappers (live Claude and Voyage calls, LangSmith trace), shared test
+fakes, README; pushed to GitHub. All acceptance boxes ticked.
 
 ### Phase 2 — Sample data
 **Builds:** fictional Supplier Onboarding Policy (sections incl. §4.2 cover minimums, §4.4
@@ -57,6 +63,7 @@ expected answers for each document (used in Phase 8).
 **Requirements:** R58, R47 (test-set answers).
 **Exit test:** every sample file opens; every `.eml` parses; answers file covers every document.
 **Decisions needed first:** D-P2a.
+**Acceptance criteria:** checklist in the [phase doc](phases/phase-2-sample-data.md#acceptance-criteria).
 
 ### Phase 3 — Intake, gate and live UI skeleton
 **Builds:** drop-folder watcher (T28); `.eml` reader (sender, to, subject, date, body,
@@ -67,9 +74,23 @@ real type by magic bytes, hash + size); `start_request` → `process_request` (T
 officer "mark onboarding / not onboarding" for flagged emails; **pipeline-steps table** and the
 SSE live view (T48); inbox page.
 **Requirements:** R1, R2, R3, R4 (intake part), R38, R39, R46, R50.
-**Exit test:** dropping each Phase 2 `.eml` gives the right email status; onboarding emails
-create a request with the right attachment rows; the inbox and live view update without refresh
-(the pipeline after intake is a stub at this point).
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] Dropping each Phase 2 `.eml` in `data/inbox/` gives the right email status (onboarding / not onboarding + reason)
+- [ ] The file moves to `processed/` (or `failed/` if unreadable)
+- [ ] Each onboarding email creates one request with the right attachment rows (real type, size, hash; inline images skipped)
+- [ ] A flagged email waits; the officer's mark onboarding / not onboarding is logged and starts or stops it
+- [ ] `process_request` is reached through `start_request` (stub after intake at this point)
+- [ ] The inbox and live view update without a page refresh
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
+
 **Decisions needed first:** D-P3a, D-P3b.
 
 ### Phase 4 — Reading, classification and extraction
@@ -82,8 +103,23 @@ normalisation (dates, currency, country codes, IBAN); files processed concurrent
 slots, duplicate type (B33), missing registration form (B34), unknown documents, split
 documents not merged (T36).
 **Requirements:** R4, R7, R8, R9, R15, R15a, R16, R17, R18, R19, R20, R21.
-**Exit test:** each Phase 2 document is read, classified and extracted; results visible on a
-basic case page; the merged PDF yields several documents.
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] Each Phase 2 file is read to Markdown pages or images (text PDF, scanned PDF, XLSX, CSV, PNG, JPG)
+- [ ] Every page is classified with type, confidence and reason; the merged PDF (case 6) yields 2 documents
+- [ ] Every field has value + confidence + source quote, or null when not found; values normalised
+- [ ] The corrupt PDF and the .docx (case 5) are marked failed / unsupported and the request still completes
+- [ ] Request assembly: slots filled; missing-document and duplicate-type findings created
+- [ ] Results visible on a basic case page
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
+
 **Decisions needed first:** D-P4a, D-P4b.
 
 ### Phase 5 — Knowledge base and checks
@@ -93,8 +129,21 @@ IBAN checksum, insurance valid today and 30 days ahead, minimum cover for the ca
 name / registration number / account holder match across documents; skipped checks listed when
 the category is unknown (B34).
 **Requirements:** R22, R23, R24, R25, R26.
-**Exit test:** checks give the expected pass / fail on every sample request (unit tests);
-a policy search returns the right section for a sample question.
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] Policy sections and supplier records are embedded and stored in pgvector
+- [ ] A policy search returns the right section for a sample question (e.g. minimum cover → §4.2)
+- [ ] Each check (mandatory documents, IBAN checksum, insurance validity, minimum cover, name match) gives the expected pass / fail on every sample case (unit tests)
+- [ ] Each failed check also creates a finding; checks that need the category are listed as skipped when it is unknown
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
+
 **Decisions needed first:** D-P5a.
 
 ### Phase 6 — Verification agent, confidence and routing
@@ -104,8 +153,23 @@ supplier and bank-change detection; confidence score in code (T23; High ≥ 90, 
 reasons; routing rules in code (R36: bank change, restricted country, possible duplicate →
 High risk); the three queues.
 **Requirements:** R27, R28, R29, R30, R31, R31a, R32, R34, R35, R36, R37, R37a, R37b.
-**Exit test:** the 3 demo scenarios land in Fast-track, Needs attention and High risk with
-cited findings; the routing rules have unit tests showing the model cannot override them.
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] Cases 1–3 land in Fast-track, Needs attention and High risk; cases 5 and 6 land as the Phase 2 table expects
+- [ ] Every agent finding has a citation (policy section, supplier record or document) and a risk category
+- [ ] Case 3: possible duplicate supplier and bank-detail change are both found
+- [ ] Confidence score and its reasons are saved on each request; High ≥ 90
+- [ ] Unit tests show the model cannot override the routing rules
+- [ ] Each request has a LangSmith trace of the agent run
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
+
 **Decisions needed first:** D-P6a, D-P6b.
 
 ### Phase 7 — Human review and chat
@@ -115,8 +179,22 @@ by risk category, confidence + reasons, suggested queue, LangSmith link); approv
 to the supplier list (and its vector); case chat in the app, streamed, using the same tools with
 citations (T50).
 **Requirements:** R40, R41, R42, R43, R45 (link).
-**Exit test:** an officer approves one demo case, corrects a field in another, rejects the
-third; the decisions are listed; the chat answers "why is this High risk?" with citations.
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] The case page shows fields with source quotes, check results, findings by risk category, confidence + reasons, queue and LangSmith link
+- [ ] An officer approves one demo case, corrects a field in another and rejects the third
+- [ ] Each decision is logged with who, when and why; the original value is kept next to a correction
+- [ ] Approval adds the supplier to the supplier list and the knowledge base
+- [ ] The chat answers "why is this High risk?" with citations, streamed
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
+
 **Decisions needed first:** D-P7a.
 
 ### Phase 8 — Accuracy and tests
@@ -124,7 +202,21 @@ third; the decisions are listed; the chat answers "why is this High risk?" with 
 recorded LLM responses (T20); confidence threshold check against the test set (B26a);
 README draft of how to run.
 **Requirements:** R47, R59.
-**Exit test:** accuracy report produced; full test suite green from a clean checkout.
+
+**Acceptance criteria** (copied into the phase doc when the phase is planned):
+
+*Exit test*
+- [ ] Per-field accuracy report produced against `answers.yaml`
+- [ ] Pipeline tests run on recorded LLM responses (no API key needed)
+- [ ] The High-confidence threshold (90) is checked against the test set and the result recorded
+- [ ] Full test suite green from a clean checkout following the README
+- [ ] M1 exit test (section 1) passes
+- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+
+*Sign-off*
+- [ ] Decisions made in this phase logged (T / B rows)
+- [ ] Demo shown and approved
+- [ ] Committed and pushed; phase marked ✅ here
 
 ## 4. Decisions needed (not yet made)
 
@@ -134,7 +226,7 @@ README draft of how to run.
 | D-P1b | 1 | ~~Git and GitHub setup~~ | Resolved: T51 |
 | D-P1c | 1 | ~~Database access~~ | Resolved: T52 (SQLAlchemy 2 + Alembic) |
 | D-P1d | 1 | ~~Data model~~ | Resolved: T56 (13 tables, migration `0002`) |
-| D-P1e | 1 | Level 1 container diagram redraw | Approve the redrawn diagram (drop folder, gate, Celery + RabbitMQ) |
+| D-P1e | 1 | ~~Level 1 container diagram redraw~~ | Resolved: Level 0 v2 and Level 1 v2 approved (architecture.md) |
 | D-P2a | 2 | How sample documents are made | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
 | D-P3a | 3 | Where the drop-folder watcher runs | Inside the app process · its own small service in Docker Compose |
 | D-P3b | 3 | Watcher method | `watchdog` file events · simple polling loop every ~1 s |

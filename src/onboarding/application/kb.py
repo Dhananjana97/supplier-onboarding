@@ -87,12 +87,23 @@ def _replace(session: Session, kind: KbKind, chunks: list[Chunk], embedder: Embe
     return f"loaded {len(chunks)}"
 
 
+SEED_NAMESPACE = uuid.UUID("6f1c2a4e-0b7d-4e7a-9c1e-5b3d2f8a9e10")
+
+
+def seed_supplier_id(row: dict[str, str]) -> uuid.UUID:
+    """Seeded suppliers get a stable id (from the registration number, else the name), so prompts
+    that mention supplier ids are the same in every database — needed to replay recorded LLM
+    responses (T20, D-P9e)."""
+    return uuid.uuid5(SEED_NAMESPACE, row.get("registration_number") or row["name"])
+
+
 def seed_suppliers(session: Session, rows: list[dict[str, str]]) -> str:
     """First load only: the CSV seeds an empty table; afterwards the DB is the source of truth."""
     if session.scalar(select(func.count()).select_from(Supplier)):
         return "kept (table not empty)"
     for r in rows:
         session.add(Supplier(
+            id=seed_supplier_id(r),
             name=r["name"],
             registration_number=r.get("registration_number") or None,
             vat_number=r.get("vat_number") or None,

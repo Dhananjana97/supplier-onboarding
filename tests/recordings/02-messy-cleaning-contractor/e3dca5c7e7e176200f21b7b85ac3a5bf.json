@@ -1,0 +1,40 @@
+{
+ "content": [
+  {
+   "id": "toolu_01H8okB6wyRA6EviJqANrPoR",
+   "input": {
+    "query": "Brightside Facility Services"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01U8YLQYbDEh3GWa5m7jEBvG",
+   "input": {
+    "query": "81736420"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01HCdKg3eNJzkCUuGUGJtZgM",
+   "input": {
+    "query": "NL862514097B01"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01MBH89EiV9fSrngrpRarfFQ",
+   "input": {
+    "query": "on-site contractors requirements cleaning"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

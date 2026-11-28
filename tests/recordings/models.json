@@ -1,0 +1,11 @@
+{
+ "embedding_dimensions": 1536,
+ "embedding_model": "text-embedding-3-small",
+ "llm": {
+  "agent": "claude-opus-5-5",
+  "chat": "claude-opus-5-5",
+  "classify": "claude-haiku-5-5",
+  "extract": "claude-sonnet-5-5",
+  "gate": "claude-haiku-5-5"
+ }
+}

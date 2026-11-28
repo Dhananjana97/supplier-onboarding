@@ -1,0 +1,40 @@
+{
+ "content": [
+  {
+   "id": "toolu_01ENGncsUZ9ecR8TVEDJJ1Eq",
+   "input": {
+    "query": "Scheldt Steel"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01MDnZbfhgzpHyfpn7uNxLnE",
+   "input": {
+    "query": "0712.458.903"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01CxgopbvU2tcfkCXjJMrBdi",
+   "input": {
+    "query": "BE0712458903"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01SVEkeAZ7duHsNViuEe9yD5",
+   "input": {
+    "query": "bank letter format CSV export confirmation issued by bank"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

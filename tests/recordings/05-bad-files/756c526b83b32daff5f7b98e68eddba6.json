@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.98,
+    "doc_type": "insurance_certificate",
+    "page_number": 1,
+    "reason": "The page is titled Certificate of Insurance and confirms liability cover from an insurer with policy number and validity dates."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

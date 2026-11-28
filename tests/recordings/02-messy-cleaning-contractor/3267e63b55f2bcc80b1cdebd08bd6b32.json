@@ -1,0 +1,80 @@
+{
+ "image_call": true,
+ "kind": "structured",
+ "response": {
+  "company_name": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Brightside Facility Services B.V.",
+   "value": "Brightside Facility Services B.V."
+  },
+  "contact_email": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "ruben@brightside-fs.example",
+   "value": "ruben@brightside-fs.example"
+  },
+  "contact_name": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Ruben Jansen",
+   "value": "Ruben Jansen"
+  },
+  "contact_phone": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "06 4127 9930",
+   "value": "06 4127 9930"
+  },
+  "country": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "NL",
+   "value": "NL"
+  },
+  "iban": {
+   "confidence": 0.93,
+   "page_number": 1,
+   "source_quote": "NL56NHVB0623184470",
+   "value": "NL56NHVB0623184470"
+  },
+  "registered_address": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "Industrieweg 7, 2652 AB Berkel en Rodenrijs",
+   "value": "Industrieweg 7, 2652 AB Berkel en Rodenrijs"
+  },
+  "registration_number": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "81736420",
+   "value": "81736420"
+  },
+  "signed_date": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "21/11/2026",
+   "value": "21/11/2026"
+  },
+  "supplier_category": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "On-site contractor (cleaning)",
+   "value": "On-site contractor (cleaning)"
+  },
+  "trading_name": {
+   "confidence": 0.0,
+   "page_number": null,
+   "source_quote": null,
+   "value": null
+  },
+  "vat_number": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "NL862514097B01",
+   "value": "NL862514097B01"
+  }
+ },
+ "role": "extract",
+ "schema": "RegistrationFormFields"
+}

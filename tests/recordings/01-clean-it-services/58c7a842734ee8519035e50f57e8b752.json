@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.97,
+    "doc_type": "insurance_certificate",
+    "page_number": 1,
+    "reason": "The page is a certificate of insurance from Harbourline Insurance N.V. confirming general liability cover with an insured amount and validity dates."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

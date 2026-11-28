@@ -1,0 +1,90 @@
+"""Every sample case end to end on recorded responses — no API key (T20, D-P9h): intake → gate →
+reading → extraction → checks → agent → confidence → routing, asserted against answers.yaml.
+Re-record with `uv run pytest -m integration tests/integration/test_pipeline_replay.py --record`."""
+
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from onboarding.application.kb import load_kb
+from onboarding.domain.redaction import contains_iban
+from onboarding.eval.collect import collect_case
+from onboarding.eval.runner import run_email
+from onboarding.infrastructure.config import Settings
+from onboarding.infrastructure.document_types import load_document_schemas
+from onboarding.infrastructure.gate_config import load_keywords
+from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
+from onboarding.infrastructure.llm.recording import RecordingEmbedder, RecordingLLM, pinned_models
+from onboarding.infrastructure.llm.redacting import RedactingLLM
+from onboarding.infrastructure.models import Finding
+
+pytestmark = pytest.mark.integration
+
+ROOT = Path(__file__).resolve().parents[2]
+RECORDINGS = ROOT / "tests" / "recordings"
+ANSWERS = yaml.safe_load((ROOT / "sample_data/answers.yaml").read_text())["cases"]
+SCHEMAS = load_document_schemas(ROOT / "config/document_types")
+KEYWORDS = load_keywords(ROOT / "config/gate.yaml")
+
+
+def _providers(record: bool, folder: Path):
+    settings = Settings()
+    if record:
+        from onboarding.infrastructure.llm.client import AnthropicLLM
+        from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
+
+        llm, emb = AnthropicLLM(settings), OpenAIEmbedder(settings)
+    else:
+        llm = emb = None
+    pins = pinned_models(RECORDINGS, settings, record=record)  # replay ignores .env models
+    return (
+        RecordingLLM(folder, llm, model_of=lambda role: pins["llm"][role]),
+        RecordingEmbedder(folder, emb, pins["embedding_model"], pins["embedding_dimensions"]),
+    )
+
+
+@pytest.mark.parametrize("case_id", list(ANSWERS))
+def test_case_end_to_end_on_recordings(case_id, db_session, tmp_path, request):
+    record = request.config.getoption("--record")
+    conn = db_session.connection()
+
+    def factory():
+        return Session(bind=conn, join_transaction_mode="create_savepoint")
+
+    _, kb_embedder = _providers(record, RECORDINGS / "_kb")
+    load_kb(db_session, kb_embedder, read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
+            read_suppliers(ROOT / "sample_data/suppliers.csv"))  # fmt: skip
+    llm, embedder = _providers(record, RECORDINGS / case_id)
+    run = run_email(
+        ROOT / "sample_data/emails" / f"{case_id}.eml", work_dir=tmp_path, session_factory=factory,
+        llm=RedactingLLM(llm), embedder=embedder, schemas=SCHEMAS, keywords=KEYWORDS,
+    )  # fmt: skip
+    db_session.expire_all()
+    fields, case = collect_case(db_session, case_id, ANSWERS[case_id], run, SCHEMAS, llm.calls)
+
+    assert case.email_status == ANSWERS[case_id]["email_status"]
+    assert case.queue == ANSWERS[case_id]["queue"], (case.confidence, case.critical_wrong)
+    if fields:
+        correct = sum(f.outcome == "correct" for f in fields)
+        assert correct / len(fields) >= 0.9, [f for f in fields if f.outcome != "correct"]
+        assert not [f for f in fields if f.outcome == "invented"]
+    if case.queue in ("needs_attention", "high_risk"):
+        assert db_session.scalars(
+            select(Finding).where(Finding.request_id == run.request_id)
+        ).first()
+
+
+def test_no_recording_holds_an_iban():
+    """Placeholders only (T72) — except the answer to a call that sent an image (R49b gap)."""
+    files = list(RECORDINGS.rglob("*.json"))
+    assert files, "no recordings — run the eval with --record"
+    leaks = [
+        f.name
+        for f in files
+        if contains_iban(f.read_text()) and not json.loads(f.read_text()).get("image_call")
+    ]
+    assert leaks == []

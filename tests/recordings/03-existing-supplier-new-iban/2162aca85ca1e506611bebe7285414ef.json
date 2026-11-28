@@ -1,0 +1,38 @@
+{
+ "image_call": true,
+ "kind": "structured",
+ "response": {
+  "account_holder": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Van der Molen Logistiek B.V.",
+   "value": "Van der Molen Logistiek B.V."
+  },
+  "bank_name": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Greenbridge Bank N.V.",
+   "value": "Greenbridge Bank N.V."
+  },
+  "bic": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "GRBKNL2R",
+   "value": "GRBKNL2R"
+  },
+  "iban": {
+   "confidence": 0.93,
+   "page_number": 1,
+   "source_quote": "NL52 GRBK 0551 0273 84",
+   "value": "NL52 GRBK 0551 0273 84"
+  },
+  "letter_date": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "19-11-2026",
+   "value": "19-11-2026"
+  }
+ },
+ "role": "extract",
+ "schema": "BankLetterFields"
+}

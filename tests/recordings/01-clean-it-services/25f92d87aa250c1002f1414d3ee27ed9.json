@@ -1,0 +1,50 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "cover_amount": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Insured amount per claim|EUR 2,000,000",
+   "value": "EUR 2,000,000"
+  },
+  "coverage_type": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Type of cover|General liability",
+   "value": "General liability"
+  },
+  "insured_name": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Insured company|Lumen Data Systems B.V.",
+   "value": "Lumen Data Systems B.V."
+  },
+  "insurer_name": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Insurer|Harbourline Insurance N.V.",
+   "value": "Harbourline Insurance N.V."
+  },
+  "policy_number": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Policy number|HL-GL-2026-118734",
+   "value": "HL-GL-2026-118734"
+  },
+  "valid_from": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Cover valid from|1 January 2026",
+   "value": "1 January 2026"
+  },
+  "valid_until": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "Cover valid until|31 December 2028",
+   "value": "31 December 2028"
+  }
+ },
+ "role": "extract",
+ "schema": "InsuranceCertificateFields"
+}

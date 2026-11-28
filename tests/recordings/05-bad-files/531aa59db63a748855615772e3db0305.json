@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.97,
+    "doc_type": "registration_form",
+    "page_number": 1,
+    "reason": "The page is a supplier registration form containing company name, registration number, VAT number, address, goods provided, and contact person."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

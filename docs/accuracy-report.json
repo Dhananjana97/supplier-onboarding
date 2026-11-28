@@ -1,0 +1,384 @@
+{
+ "meta": {
+  "date": "2026-11-28 11:22 UTC",
+  "mode": "record",
+  "models": {
+   "gate": "claude-haiku-5-5",
+   "classify": "claude-haiku-5-5",
+   "extract": "claude-sonnet-5-5",
+   "agent": "claude-opus-5-5"
+  },
+  "embedding_model": "text-embedding-3-small",
+  "reference_date": "2026-11-28"
+ },
+ "overall": {
+  "fields": 108,
+  "correct": 108,
+  "wrong": 0,
+  "missed": 0,
+  "invented": 0,
+  "accuracy": 1.0
+ },
+ "per_field": {
+  "bank_letter.account_holder": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "bank_letter.bank_name": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "bank_letter.bic": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "bank_letter.iban": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "bank_letter.letter_date": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.cover_amount": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.coverage_type": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.insured_name": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.insurer_name": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.policy_number": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.valid_from": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate.valid_until": {
+   "fields": 4,
+   "correct": 4,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.company_name": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.contact_email": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.contact_name": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.contact_phone": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.country": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.iban": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.registered_address": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.registration_number": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.signed_date": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.supplier_category": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.trading_name": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form.vat_number": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  }
+ },
+ "per_document_type": {
+  "bank_letter": {
+   "fields": 20,
+   "correct": 20,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "insurance_certificate": {
+   "fields": 28,
+   "correct": 28,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "registration_form": {
+   "fields": 60,
+   "correct": 60,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  }
+ },
+ "per_format": {
+  "csv": {
+   "fields": 5,
+   "correct": 5,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "photo": {
+   "fields": 12,
+   "correct": 12,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "scanned_pdf": {
+   "fields": 12,
+   "correct": 12,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "text_pdf": {
+   "fields": 67,
+   "correct": 67,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "xlsx": {
+   "fields": 12,
+   "correct": 12,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  }
+ },
+ "by_confidence": {
+  "< 0.70": {
+   "fields": 2,
+   "correct": 2,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  },
+  "\u2265 0.90": {
+   "fields": 101,
+   "correct": 101,
+   "wrong": 0,
+   "missed": 0,
+   "invented": 0,
+   "accuracy": 1.0
+  }
+ },
+ "invented": [],
+ "errors": [],
+ "cases": [
+  {
+   "case": "01-clean-it-services",
+   "expected_email_status": "onboarding",
+   "email_status": "onboarding",
+   "expected_queue": "fast_track",
+   "queue": "fast_track",
+   "confidence": 100,
+   "critical_wrong": [],
+   "slowest_step": "agent",
+   "slowest_seconds": 17.408736,
+   "llm_calls": 10
+  },
+  {
+   "case": "02-messy-cleaning-contractor",
+   "expected_email_status": "onboarding",
+   "email_status": "onboarding",
+   "expected_queue": "needs_attention",
+   "queue": "needs_attention",
+   "confidence": 15,
+   "critical_wrong": [],
+   "slowest_step": "agent",
+   "slowest_seconds": 17.611031,
+   "llm_calls": 8
+  },
+  {
+   "case": "03-existing-supplier-new-iban",
+   "expected_email_status": "onboarding",
+   "email_status": "onboarding",
+   "expected_queue": "high_risk",
+   "queue": "high_risk",
+   "confidence": 0,
+   "critical_wrong": [],
+   "slowest_step": "agent",
+   "slowest_seconds": 19.486572,
+   "llm_calls": 7
+  },
+  {
+   "case": "04-not-onboarding",
+   "expected_email_status": "not_onboarding",
+   "email_status": "not_onboarding",
+   "expected_queue": null,
+   "queue": null,
+   "confidence": null,
+   "critical_wrong": [],
+   "slowest_step": null,
+   "slowest_seconds": null,
+   "llm_calls": 1
+  },
+  {
+   "case": "05-bad-files",
+   "expected_email_status": "onboarding",
+   "email_status": "onboarding",
+   "expected_queue": "needs_attention",
+   "queue": "needs_attention",
+   "confidence": 20,
+   "critical_wrong": [],
+   "slowest_step": "agent",
+   "slowest_seconds": 18.244867,
+   "llm_calls": 10
+  },
+  {
+   "case": "06-merged-pdf",
+   "expected_email_status": "onboarding",
+   "email_status": "onboarding",
+   "expected_queue": "needs_attention",
+   "queue": "needs_attention",
+   "confidence": 75,
+   "critical_wrong": [],
+   "slowest_step": "agent",
+   "slowest_seconds": 20.31238,
+   "llm_calls": 9
+  }
+ ],
+ "threshold": {
+  "threshold": 90,
+  "holds": true,
+  "misses": [],
+  "proposed_threshold": null
+ }
+}

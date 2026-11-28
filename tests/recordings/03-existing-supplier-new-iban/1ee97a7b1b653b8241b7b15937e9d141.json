@@ -1,0 +1,48 @@
+{
+ "content": [
+  {
+   "id": "toolu_015VAicgDfHYUwjjqsazMMLk",
+   "input": {
+    "query": "Van der Molen Logistiek"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_012F5dT9P94CJmaE4mC6UX3m",
+   "input": {
+    "query": "60318274"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01DGcKwdtpSR3ykJPLkcjaTj",
+   "input": {
+    "query": "NL853920176B01"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_016mUGt4vVeRQwcQycS9ABGU",
+   "input": {
+    "query": "bank details change existing supplier verification"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01Wrns4YPhtjfrXRsXCRakBF",
+   "input": {
+    "query": "contact details missing phone number requirements"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

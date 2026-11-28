@@ -1,0 +1,22 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.98,
+    "doc_type": "registration_form",
+    "page_number": 1,
+    "reason": "The page is titled Supplier Registration Form and contains the company name, registration and VAT numbers, address, contact person, and a signed declaration."
+   },
+   {
+    "confidence": 0.98,
+    "doc_type": "insurance_certificate",
+    "page_number": 2,
+    "reason": "The page is a Certificate of Liability Insurance from insurer Meridian Assurances SA showing policy number, liability cover type, insured amount, and validity dates."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

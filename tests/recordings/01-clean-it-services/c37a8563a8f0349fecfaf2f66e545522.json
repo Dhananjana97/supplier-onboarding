@@ -1,0 +1,80 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "company_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Legal name of the company | Lumen Data Systems B.V.",
+   "value": "Lumen Data Systems B.V."
+  },
+  "contact_email": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact email address | f.dewit@lumendata.example",
+   "value": "f.dewit@lumendata.example"
+  },
+  "contact_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact person | Femke de Wit",
+   "value": "Femke de Wit"
+  },
+  "contact_phone": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact phone number | +31 30 712 4408",
+   "value": "+31 30 712 4408"
+  },
+  "country": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Country of registration | Netherlands",
+   "value": "Netherlands"
+  },
+  "iban": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "IBAN for payments | [IBAN_1]",
+   "value": "[IBAN_1]"
+  },
+  "registered_address": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Registered office address | Stationsplein 14, 3511 ED Utrecht",
+   "value": "Stationsplein 14, 3511 ED Utrecht"
+  },
+  "registration_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Chamber of commerce / company registration number | 74120385",
+   "value": "74120385"
+  },
+  "signed_date": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Date signed | 20-11-2026",
+   "value": "20-11-2026"
+  },
+  "supplier_category": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "Goods or services provided | IT services",
+   "value": "IT services"
+  },
+  "trading_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Trading name (if different) | Lumen Data",
+   "value": "Lumen Data"
+  },
+  "vat_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "VAT identification number | NL859201734B01",
+   "value": "NL859201734B01"
+  }
+ },
+ "role": "extract",
+ "schema": "RegistrationFormFields"
+}

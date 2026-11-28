@@ -67,7 +67,7 @@ Technical decisions live in [technical-decisions.md](technical-decisions.md).
 |---|---|---|---|
 | B25 | Decision | The **compliance decision** (supplier documents checked against the company policy and supplier list) has a **confidence level — High or Low** — with a score and the **reasons** that lowered it | Guides the workflow; the reviewer sees *why*, not just a number |
 | B26 | Decision | **High confidence → the case continues** to Fast-track ("Verified – awaiting sign-off"). **Low confidence → the case is flagged for human feedback** (Needs attention), with the reasons. Either way a human gives the final approval (B14) | Matches the assignment: clean, high-confidence results are stored; anything the agent isn't sure about is flagged for human review |
-| B26a | Decision | **High confidence = score ≥ 90 out of 100.** This starting value is recalibrated on the accuracy test set: the threshold is set so that no wrongly extracted test case would have been marked High | A measured threshold, not a guess |
+| B26a | Decision | **High confidence = score ≥ 90 out of 100.** This starting value is recalibrated on the accuracy test set: the threshold is set so that no wrongly extracted test case would have been marked High. **Checked 28 Nov ([accuracy report](accuracy-report.md)): 90 holds** — 108/108 fields correct, no case with a wrong critical field, so no change is proposed (test set is small) | A measured threshold, not a guess |
 | B27–B30 | Superseded | *(Auto-onboarding setting, revoke, config switch, random re-check — dropped on 2026-11-27 when B14 was changed to "final approval always human")* | — |
 
 ## 5. Rejection and resubmission

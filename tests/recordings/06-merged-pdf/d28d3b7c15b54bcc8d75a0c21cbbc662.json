@@ -1,0 +1,24 @@
+{
+ "content": [
+  {
+   "id": "toolu_01BDfQzYAyaotwaLEfEYnsHb",
+   "input": {
+    "query": "foreign supplier outside Netherlands EU VAT registration check"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_0181PcWJ6WsRbQiNdvpHTtqw",
+   "input": {
+    "query": "insurance coverage type liability requirements raw materials"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

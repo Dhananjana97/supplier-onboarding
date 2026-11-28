@@ -1,0 +1,32 @@
+{
+ "content": [
+  {
+   "id": "toolu_01L2WZagKLpr3k2encTuxJjw",
+   "input": {
+    "query": "minimum insurance cover by category and type of insurance"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01QyyPTCqzeEiaFUtrw112tr",
+   "input": {
+    "query": "bank letter date age requirement"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01XvENJGWuaXQkBHMfEtudpJ",
+   "input": {
+    "query": "trading name different from legal name"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

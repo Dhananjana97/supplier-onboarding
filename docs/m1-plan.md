@@ -256,11 +256,15 @@ own CSS, no build step · numbered 8, accuracy moves to Phase 9.
 **Status:** ✅ Complete — signed off Sat 28 Nov. Ledger UI, queues dashboard, inbox filters, four-stage
 timeline, two-column case page with agent + RAG panel, system page; B43 enforced in code (T97).
 
-### Phase 9 — Accuracy and tests
+### Phase 9 — Accuracy and tests ✅
 **Builds:** per-field accuracy script against the Phase 2 answers (R47); pipeline tests with
 recorded LLM responses (T20); confidence threshold check against the test set (B26a);
 README draft of how to run.
 **Requirements:** R47, R59.
+**Detailed plan and acceptance criteria:** [phases/phase-9-accuracy-tests.md](phases/phase-9-accuracy-tests.md) (the checklist below is the original draft).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Accuracy 108/108 fields on the documented model tiers,
+threshold 90 holds; replay tests on recorded responses need no API key; CI runs lint + unit tests;
+M1 exit test passed live. Open: `test_review_chat_e2e` failed in the last full integration run, not yet diagnosed.
 
 **Acceptance criteria** (copied into the phase doc when the phase is planned):
 

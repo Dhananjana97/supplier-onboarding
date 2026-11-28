@@ -64,21 +64,45 @@ Sending the same file twice is skipped (same Message-ID).
 
 ## Tests
 
+[![tests](https://github.com/Dhananjana97/supplier-onboarding/actions/workflows/tests.yml/badge.svg)](https://github.com/Dhananjana97/supplier-onboarding/actions/workflows/tests.yml)
+
 ```bash
 uv sync
 ```
 
-Unit tests (no services, LLM and embeddings replaced by fakes):
+Unit tests (no services, no API keys; LLM and embeddings replaced by fakes; also run by GitHub
+Actions on every push):
 
 ```bash
 uv run pytest
 ```
 
-Integration tests (against the running Compose stack; they use a separate `onboarding_test`
-database, and the live Claude / OpenAI tests skip when a key is missing):
+Integration tests, against the running Compose stack (`docker compose up -d --build` first). They
+use separate `onboarding_test` / `onboarding_eval` databases, so the app's data is not touched.
+The **pipeline replay tests** run every sample email end to end on recorded Claude and OpenAI
+responses in `tests/recordings/` — no API key needed. The live tests skip when a key is missing:
 
 ```bash
 uv run pytest -m integration
+```
+
+Replay uses the models the responses were recorded with (`tests/recordings/models.json`), whatever
+your `.env` says. Re-record after changing a prompt, schema or model (needs both API keys):
+
+```bash
+uv run pytest -m integration tests/integration/test_pipeline_replay.py --record
+```
+
+## Extraction accuracy
+
+The accuracy report compares every extracted field with the answer key
+(`sample_data/answers.yaml`) and breaks it down by field, document type, source format and
+confidence; it also checks the High-confidence threshold. Latest live run:
+[docs/accuracy-report.md](docs/accuracy-report.md).
+
+```bash
+uv run python -m onboarding.eval accuracy                              # live (API keys)
+uv run python -m onboarding.eval accuracy --replay tests/recordings    # no keys, recorded responses
 ```
 
 ## Project layout

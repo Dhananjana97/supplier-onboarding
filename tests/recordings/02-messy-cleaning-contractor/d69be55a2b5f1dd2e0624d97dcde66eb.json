@@ -1,0 +1,50 @@
+{
+ "image_call": true,
+ "kind": "structured",
+ "response": {
+  "cover_amount": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "Insured amount per claim \u20ac 1.000.000",
+   "value": "\u20ac 1.000.000"
+  },
+  "coverage_type": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Type of cover Business liability (AVB)",
+   "value": "Business liability (AVB)"
+  },
+  "insured_name": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Insured company Brightside Facility Services B.V.",
+   "value": "Brightside Facility Services B.V."
+  },
+  "insurer_name": {
+   "confidence": 0.97,
+   "page_number": 1,
+   "source_quote": "Insurer Delta Shield Verzekeringen N.V.",
+   "value": "Delta Shield Verzekeringen N.V."
+  },
+  "policy_number": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "Policy number DS-AVB-552190",
+   "value": "DS-AVB-552190"
+  },
+  "valid_from": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "Cover valid from 01-03-2026",
+   "value": "01-03-2026"
+  },
+  "valid_until": {
+   "confidence": 0.96,
+   "page_number": 1,
+   "source_quote": "Cover valid until 28-02-2029",
+   "value": "28-02-2029"
+  }
+ },
+ "role": "extract",
+ "schema": "InsuranceCertificateFields"
+}

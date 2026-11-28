@@ -1,0 +1,10 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "findings": [],
+  "summary": "I searched the supplier list for the company name 'Hollandia Packaging', registration number 52984106 and VAT number NL851047392B01. The only name-level hits were Zaan Packaging B.V. (126bdb0a-d982-5e4c-884c-77deccf06c19) and Dommel Packaging B.V. (5e2245ec-6abd-5a07-8562-7a32d675b9e4). They share only the generic word 'Packaging' and have different registration and VAT numbers, so they are not possible duplicates under \u00a75; no supplier matched the registration or VAT number. Against the policy, the category 'Raw materials (packaging)' fits \u00a72, all three mandatory documents are present (\u00a73), cover of EUR 1,500,000 meets the EUR 1,000,000 minimum (\u00a74.2), and the bank letter matches the form (\u00a74.3); this is a new supplier, not a bank change. The bank letter (20 Nov 2026) came four days before the form was signed (24 Nov 2026), which is normal, and none of the sections I read sets a maximum age for a bank letter. No new findings; the two existing data-quality findings about company_profile.docx and scan_0042.pdf remain open."
+ },
+ "role": "agent",
+ "schema": "AgentAnswer"
+}

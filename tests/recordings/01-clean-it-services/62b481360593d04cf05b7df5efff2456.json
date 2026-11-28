@@ -1,0 +1,48 @@
+{
+ "content": [
+  {
+   "id": "toolu_01BsRAAHQgCpjrCMJ9EbMRLc",
+   "input": {
+    "query": "Lumen Data Systems"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01Qi4PfTkXggYokWTMvGqzhB",
+   "input": {
+    "query": "74120385"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_012P7fSki1HGS97i1p2W5qrx",
+   "input": {
+    "query": "NL859201734B01"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01CAbgyE1AWvpE8GjCd9mdiv",
+   "input": {
+    "query": "Lumen Data"
+   },
+   "name": "lookup_supplier",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_01MLA4agkm1iWDmaapbo4GYi",
+   "input": {
+    "query": "insurance coverage type required for IT services (professional indemnity / cyber)"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

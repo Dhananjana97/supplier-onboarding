@@ -1,0 +1,16 @@
+{
+ "image_call": true,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.98,
+    "doc_type": "insurance_certificate",
+    "page_number": 1,
+    "reason": "The page is a Certificate of Business Liability Insurance from insurer Delta Shield Verzekeringen N.V. showing policy number, cover type, amount and validity dates."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

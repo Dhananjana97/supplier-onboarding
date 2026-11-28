@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.97,
+    "doc_type": "bank_letter",
+    "page_number": 1,
+    "reason": "The page is a bank confirmation letter naming the account holder and showing an IBAN placeholder, matching the bank_letter category."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

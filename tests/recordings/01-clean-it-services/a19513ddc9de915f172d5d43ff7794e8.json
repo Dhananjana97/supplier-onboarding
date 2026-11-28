@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.97,
+    "doc_type": "bank_letter",
+    "page_number": 1,
+    "reason": "The page is a bank letter confirming the account holder, IBAN placeholder, and active status of the account."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

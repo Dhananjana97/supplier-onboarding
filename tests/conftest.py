@@ -18,3 +18,12 @@ def fake_llm() -> FakeLLM:
 @pytest.fixture
 def fake_embedder() -> FakeEmbedder:
     return FakeEmbedder()
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        "--record",
+        action="store_true",
+        default=False,
+        help="re-record LLM / embedding responses for the replay tests (needs API keys)",
+    )

@@ -1,0 +1,16 @@
+{
+ "image_call": true,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.98,
+    "doc_type": "bank_letter",
+    "page_number": 1,
+    "reason": "The page is a bank confirmation letter from Greenbridge Bank N.V. confirming the account holder and IBAN (shown as a placeholder), matching the bank_letter definition."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

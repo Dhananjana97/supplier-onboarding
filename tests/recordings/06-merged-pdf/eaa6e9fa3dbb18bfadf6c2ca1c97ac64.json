@@ -1,0 +1,80 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "company_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Legal name of the company|Scheldt Steel Supply BV",
+   "value": "Scheldt Steel Supply BV"
+  },
+  "contact_email": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact email address|sofie.peeters@scheldtsteel.example",
+   "value": "sofie.peeters@scheldtsteel.example"
+  },
+  "contact_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact person|Sofie Peeters",
+   "value": "Sofie Peeters"
+  },
+  "contact_phone": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact phone number|+32 3 248 71 15",
+   "value": "+32 3 248 71 15"
+  },
+  "country": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Country of registration|Belgium",
+   "value": "Belgium"
+  },
+  "iban": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "IBAN for payments|[IBAN_1]",
+   "value": "[IBAN_1]"
+  },
+  "registered_address": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Registered office address|Kaaistraat 41, 2000 Antwerpen",
+   "value": "Kaaistraat 41, 2000 Antwerpen"
+  },
+  "registration_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Company registration number|0712.458.903",
+   "value": "0712.458.903"
+  },
+  "signed_date": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Date signed|25.11.2026",
+   "value": "25.11.2026"
+  },
+  "supplier_category": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "Goods or services provided|Raw materials",
+   "value": "Raw materials"
+  },
+  "trading_name": {
+   "confidence": 0.0,
+   "page_number": null,
+   "source_quote": null,
+   "value": null
+  },
+  "vat_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "VAT identification number|BE0712458903",
+   "value": "BE0712458903"
+  }
+ },
+ "role": "extract",
+ "schema": "RegistrationFormFields"
+}

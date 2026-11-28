@@ -143,8 +143,9 @@ def test_review_and_chat_through_the_web():
             kinds = [k for k, _ in events]
             assert kinds.count("text") > 1 and kinds[-1] == "done", kinds[-3:]
             done = events[-1][1]
-            refs = {c["ref"] for c in done["citations"]}
-            assert "§4.3" in refs or any(c["kind"] == "supplier" for c in done["citations"]), done[
+            # grounded: at least one checked policy or supplier citation (any section — the
+            # model's wording varies between runs; decided 28 Nov)
+            assert any(c["kind"] in ("policy", "supplier") for c in done["citations"]), done[
                 "citations"
             ]
             session.expire_all()

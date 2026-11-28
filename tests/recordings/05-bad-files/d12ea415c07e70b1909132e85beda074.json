@@ -1,0 +1,50 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "cover_amount": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "|Insured amount per claim|EUR 1,500,000|",
+   "value": "EUR 1,500,000"
+  },
+  "coverage_type": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Type of cover|General and product liability|",
+   "value": "General and product liability"
+  },
+  "insured_name": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Insured company|Hollandia Packaging B.V.|",
+   "value": "Hollandia Packaging B.V."
+  },
+  "insurer_name": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Insurer|Harbourline Insurance N.V.|",
+   "value": "Harbourline Insurance N.V."
+  },
+  "policy_number": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Policy number|HL-GL-2025-097215|",
+   "value": "HL-GL-2025-097215"
+  },
+  "valid_from": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Cover valid from|1 July 2025|",
+   "value": "1 July 2025"
+  },
+  "valid_until": {
+   "confidence": 0.99,
+   "page_number": 1,
+   "source_quote": "|Cover valid until|30 June 2029|",
+   "value": "30 June 2029"
+  }
+ },
+ "role": "extract",
+ "schema": "InsuranceCertificateFields"
+}

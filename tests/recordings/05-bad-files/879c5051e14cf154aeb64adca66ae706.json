@@ -1,0 +1,16 @@
+{
+ "content": [
+  {
+   "id": "toolu_018trBH7jmRyic6VAfzTDXv3",
+   "input": {
+    "query": "insurance coverage type required per category raw materials"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

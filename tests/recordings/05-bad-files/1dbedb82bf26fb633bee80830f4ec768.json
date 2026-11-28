@@ -1,0 +1,80 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "company_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Legal name of the company | Hollandia Packaging B.V.",
+   "value": "Hollandia Packaging B.V."
+  },
+  "contact_email": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact email address | l.hoekstra@hollandia-packaging.example",
+   "value": "l.hoekstra@hollandia-packaging.example"
+  },
+  "contact_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact person | Lars Hoekstra",
+   "value": "Lars Hoekstra"
+  },
+  "contact_phone": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Contact phone number | +31 548 61 2290",
+   "value": "+31 548 61 2290"
+  },
+  "country": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Country of registration | Netherlands",
+   "value": "Netherlands"
+  },
+  "iban": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "IBAN for payments | [IBAN_1]",
+   "value": "[IBAN_1]"
+  },
+  "registered_address": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Registered office address | Kartonweg 3, 7442 PB Nijverdal",
+   "value": "Kartonweg 3, 7442 PB Nijverdal"
+  },
+  "registration_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Chamber of commerce / company registration number | 52984106",
+   "value": "52984106"
+  },
+  "signed_date": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Date signed | 24-11-2026",
+   "value": "24-11-2026"
+  },
+  "supplier_category": {
+   "confidence": 0.95,
+   "page_number": 1,
+   "source_quote": "Goods or services provided | Raw materials (packaging)",
+   "value": "Raw materials (packaging)"
+  },
+  "trading_name": {
+   "confidence": 0.0,
+   "page_number": null,
+   "source_quote": null,
+   "value": null
+  },
+  "vat_number": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "VAT identification number | NL851047392B01",
+   "value": "NL851047392B01"
+  }
+ },
+ "role": "extract",
+ "schema": "RegistrationFormFields"
+}

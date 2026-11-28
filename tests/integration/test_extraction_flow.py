@@ -213,7 +213,11 @@ def test_bad_files_are_marked_and_the_request_still_completes(run):
     assert any("company_profile.docx is not a supported type" in m for m in messages)
     steps = [
         s.step
-        for s in session.scalars(select(PipelineStep).where(PipelineStep.request_id == request_id))
+        for s in session.scalars(
+            select(PipelineStep)
+            .where(PipelineStep.request_id == request_id)
+            .order_by(PipelineStep.started_at)
+        )
     ]
     assert steps[steps.index("assemble_request") + 1] == "checks" and steps[-1] == "routing"
     assert steps.count("read_file") == 5

@@ -63,7 +63,9 @@ def _documents(session: Session, request_id: uuid.UUID):
             )
         }
         out.append((d, session.get(Attachment, d.attachment_id).filename, fields))
-    return out
+    # stable order (files are processed in parallel threads), so the agent's prompt is the same
+    # on every run and recorded responses can be replayed (T20)
+    return sorted(out, key=lambda t: (t[1], t[0].first_page))
 
 
 def _value(fields, name):
@@ -81,19 +83,21 @@ def case_summary(session: Session, request: OnboardingRequest, docs, matches) ->
         lines.append(
             f"## {d.doc_type.value} ({filename} p.{d.first_page}-{d.last_page}, {d.status.value})"
         )
-        for name, f in fields.items():
+        for name, f in sorted(fields.items()):
             lines.append(f"- {name}: {f.value if f.value is not None else '(not found)'}")
         lines.append("")
     lines.append("## Automatic check results")
-    for c in session.scalars(select(CheckResult).where(CheckResult.request_id == request.id)):
+    checks = session.scalars(select(CheckResult).where(CheckResult.request_id == request.id)).all()
+    for c in sorted(checks, key=lambda c: (c.check_name, c.detail or "")):
         lines.append(f"- {c.check_name}: {c.outcome.value} — {c.detail}")
     lines.append("\n## Findings already raised")
-    for f in session.scalars(select(Finding).where(Finding.request_id == request.id)):
+    findings = session.scalars(select(Finding).where(Finding.request_id == request.id)).all()
+    for f in sorted(findings, key=lambda f: (f.risk_category.value, f.severity.value, f.message)):
         lines.append(f"- [{f.risk_category.value}, {f.severity.value}] {f.message}")
     lines.append("\n## Existing suppliers matched in code (exact registration / VAT / IBAN / name)")
     lines += [
         f"- supplier_id {m.supplier.id}: {m.supplier.name} — {', '.join(m.reasons)}"
-        for m in matches
+        for m in sorted(matches, key=lambda m: m.supplier.name)
     ] or ["- none"]
     return "\n".join(lines)
 

@@ -1,0 +1,16 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "pages": [
+   {
+    "confidence": 0.9,
+    "doc_type": "bank_letter",
+    "page_number": 1,
+    "reason": "The page lists a letter date, account holder, IBAN placeholder, BIC/SWIFT code and bank name, which matches a bank letter confirming account details."
+   }
+  ]
+ },
+ "role": "classify",
+ "schema": "FileClassification"
+}

@@ -1,0 +1,38 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "account_holder": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Account holder|Lumen Data Systems B.V.",
+   "value": "Lumen Data Systems B.V."
+  },
+  "bank_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Bank|Noordhaven Bank N.V.",
+   "value": "Noordhaven Bank N.V."
+  },
+  "bic": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "BIC / SWIFT code|NHVBNL2A",
+   "value": "NHVBNL2A"
+  },
+  "iban": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "IBAN|[IBAN_1]",
+   "value": "[IBAN_1]"
+  },
+  "letter_date": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Date of letter 18 November 2026",
+   "value": "18 November 2026"
+  }
+ },
+ "role": "extract",
+ "schema": "BankLetterFields"
+}

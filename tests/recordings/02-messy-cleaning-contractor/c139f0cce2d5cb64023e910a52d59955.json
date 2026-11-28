@@ -1,0 +1,24 @@
+{
+ "content": [
+  {
+   "id": "toolu_012rDax2VNVbX4YvEaMud9R2",
+   "input": {
+    "query": "contact details verification email phone registration form signature"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  },
+  {
+   "id": "toolu_014o3mxYAtuAFNgoNhEf4AhA",
+   "input": {
+    "query": "insurance certificate document requirements coverage type"
+   },
+   "name": "search_policy",
+   "type": "tool_use"
+  }
+ ],
+ "image_call": false,
+ "kind": "tools",
+ "role": "agent",
+ "stop_reason": "tool_use"
+}

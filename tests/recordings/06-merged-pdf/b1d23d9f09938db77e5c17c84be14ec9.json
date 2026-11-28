@@ -1,0 +1,38 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "account_holder": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Scheldt Steel Supply BV",
+   "value": "Scheldt Steel Supply BV"
+  },
+  "bank_name": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "Antwerp Merchant Bank NV",
+   "value": "Antwerp Merchant Bank NV"
+  },
+  "bic": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "AMBKBEBB",
+   "value": "AMBKBEBB"
+  },
+  "iban": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "[IBAN_1]",
+   "value": "[IBAN_1]"
+  },
+  "letter_date": {
+   "confidence": 0.98,
+   "page_number": 1,
+   "source_quote": "2026-11-24",
+   "value": "2026-11-24"
+  }
+ },
+ "role": "extract",
+ "schema": "BankLetterFields"
+}

@@ -1,8 +1,7 @@
 # M1 · Phase 8 — UI and usability
 
-**Status:** APPROVED Sat 28 Nov 2026 — decisions D-P8a–j and proposals P1–P5 settled with the user
-(D-P8a from mock-ups; D-P8j rescoped against the task file). Not started: Build starts after Phase 7 (every page exists first, so nothing is restyled twice).
-If time runs out, this phase is cut before Phase 9 and Ship.
+**Status:** ✅ Complete — signed off Sat 28 Nov 2026. Plan approved Sat 28 Nov 2026 —
+decisions D-P8a–j and proposals P1–P5. Tasks done; exit test passes (279 unit, 71 integration).
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md) ·
 [business-assumptions.md](../business-assumptions.md).
 
@@ -32,21 +31,21 @@ queues dashboard).
 Phase 8 is complete when every box is ticked.
 
 **Exit test**
-- [ ] Every page uses the shared layout and stylesheet; no inline styles left in templates (test)
-- [ ] Queues dashboard shows the three queues with counts; the inbox filters by status / queue
-- [ ] The live view shows the pipeline as a timeline with step status and timing, updating without refresh
-- [ ] The case page shows each field with its source quote and page, findings by risk, and the review actions
-- [ ] The case page shows the agent's tool calls (query, retrieved policy sections / supplier records, scores) linked to the findings they produced (D-P8j)
-- [ ] The system page shows RabbitMQ queue depth and active Celery workers (D-P8j)
-- [ ] Pages work on a laptop screen in light and dark mode (phone width cut, D-P8j)
-- [ ] Text and badges meet WCAG AA contrast in both modes; every action is reachable by keyboard
-- [ ] The 3 demo scenarios can be walked through in the UI without explanation
-- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+- [x] Every page uses the shared layout and stylesheet; no inline styles left in templates (test)
+- [x] Queues dashboard shows the three queues with counts; the inbox filters by status / queue
+- [x] The live view shows the pipeline as a timeline with step status and timing, updating without refresh
+- [x] The case page shows each field with its source quote and page, findings by risk, and the review actions
+- [x] The case page shows the agent's tool calls (query, retrieved policy sections / supplier records, scores) linked to the findings they produced (D-P8j)
+- [x] The system page shows RabbitMQ queue depth and active Celery workers (D-P8j)
+- [x] Pages work on a laptop screen in light and dark mode (phone width cut, D-P8j)
+- [x] Text and badges meet WCAG AA contrast in both modes; every action is reachable by keyboard
+- [x] The 3 demo scenarios can be walked through in the UI without explanation (shown at the demo)
+- [x] `uv run pytest` and `uv run pytest -m integration` are green
 
 **Sign-off**
-- [ ] Decisions made in this phase logged (T / B rows)
-- [ ] Demo shown and approved
-- [ ] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
+- [x] Decisions made in this phase logged (T97–T102)
+- [x] Demo shown and approved (Sat 28 Nov, in Chrome; plus a brand-new supplier email)
+- [x] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## Decisions settled for this phase (Sat 28 Nov)
 
@@ -95,18 +94,44 @@ src/onboarding/web/
 
 | # | Task | Files | Tests | Status |
 |---|---|---|---|---|
-| 1 | Tokens, components, static serving, vendored HTMX, icon sprite (P1, P2, D-P8d/e/f/g) | `static/*`, `app.py` | unit: static files served; template lint (P4) | ⏳ |
-| 2 | Shell + nav counts (P5) | `base.html`, `views.py` | unit: counts per state | ⏳ |
-| 3 | Queues dashboard (D-P8b) | `dashboard.html`, `views.py`, `app.py` | unit: three queues, counts, newest cases | ⏳ |
-| 4 | Inbox filters (D-P8i) | `inbox.html`, `_rows.html`, `views.py` | unit: each filter; polling keeps it | ⏳ |
-| 5 | Live view timeline (D-P8h) | `email.html`, `_timeline_stage.html`, `_step.html` | unit: steps → stages, durations | ⏳ |
-| 6 | Case page layout + review UX (D-P8c, P3) | `request.html`, partials | unit: renders each queue state; actions present / disabled | ⏳ |
-| 7 | Dark mode + contrast + keyboard pass (P4) | `app.css` | unit: contrast check; manual: dark mode | ⏳ |
-| 7a | Agent + RAG panel on the case page (D-P8j): tool calls from the `agent` step detail — tool, query, retrieved items with scores — each linked to the findings that cite them | `request.html`, `_tool_call.html`, `views.py` | unit: case with tool calls renders query, results, links to findings; no IBAN shown in queries (T72) | ⏳ |
-| 7b | System page: RabbitMQ queue depth (management API) + active Celery workers (`inspect`) (D-P8j) | `health.py` / `views.py`, `status.html` | unit: fake broker / inspect responses render; broker down → shown, page still loads | ⏳ |
-| 8 | Walkthrough of the 3 demo scenarios (screenshots in the browser pane) | — | manual | ⏳ |
-| 9 | Decision-log rows; m1-plan D-P8a/b resolved, Phase 8 links here | `docs/*.md` | — | ⏳ |
+| 1 | Tokens, components, static serving, vendored HTMX, icon sprite (P1, P2, D-P8d/e/f/g) | `static/*`, `app.py` | unit: static files served; template lint (P4) | ✅ |
+| 2 | Shell + nav counts (P5) | `base.html`, `views.py` | unit: counts per state | ✅ |
+| 3 | Queues dashboard (D-P8b) | `dashboard.html`, `views.py`, `app.py` | unit: three queues, counts, newest cases | ✅ |
+| 4 | Inbox filters (D-P8i) | `inbox.html`, `_rows.html`, `views.py` | unit: each filter; polling keeps it | ✅ |
+| 5 | Live view timeline (D-P8h) | `email.html`, `_timeline_stage.html`, `_step.html` | unit: steps → stages, durations | ✅ |
+| 6 | Case page layout + review UX (D-P8c, P3) | `request.html`, partials | unit: renders each queue state; actions present / disabled | ✅ |
+| 7 | Dark mode + contrast + keyboard pass (P4) | `app.css` | unit: contrast check; manual: dark mode | ✅ |
+| 7a | Agent + RAG panel on the case page (D-P8j): tool calls from the `agent` step detail — tool, query, retrieved items with scores — each linked to the findings that cite them | `request.html`, `_tool_call.html`, `views.py` | unit: case with tool calls renders query, results, links to findings; no IBAN shown in queries (T72) | ✅ |
+| 7b | System page: RabbitMQ queue depth (management API) + active Celery workers (`inspect`) (D-P8j) | `health.py` / `views.py`, `status.html` | unit: fake broker / inspect responses render; broker down → shown, page still loads | ✅ |
+| 8 | Walkthrough of the 3 demo scenarios (screenshots in the browser pane) | — | manual | ✅ |
+| 9 | Decision-log rows; m1-plan D-P8a/b resolved, Phase 8 links here | `docs/*.md` | — | ✅ |
 
 ## Estimate
 
 No estimate in the M1 plan yet; **~3.75–4.25 h** for the scope above (+45 min agent + RAG panel, +30 min system page, −20 min phone width).
+
+## Build notes (Sat 28 Nov)
+
+- **Design plan (Ledger):** paper `#f6f7f9`, surface `#ffffff`, ink `#1d232b`, muted `#5c6672`,
+  rule `#dde1e6`, one accent (deep teal `#0f6b75`); queue colours only in badges and markers; system
+  font stack with tabular figures; the one bold element is the case page's **confidence ledger**
+  (100, each penalty, ruled total). Avoided: uppercase eyebrows, mono labels, identical card grids.
+- **Pages:** `/` queues dashboard · `/inbox` with status / queue filters · `/emails/{id}` four-stage
+  timeline (SSE sends the whole timeline) · `/requests/{id}` two columns with sticky verdict rail,
+  findings by risk, decision panel, agent + RAG panel (tool calls, retrieved items, scores, links to
+  citing findings) and chat · `/status` health, RabbitMQ queue depth (management API), workers.
+- **Chat:** Markdown bold now renders (was raw `**` in Phase 7).
+- **B43 moved into code:** the live agent did not flag case 6's CSV bank export in every run, so
+  `bank_letter_format` (§3, T97) now fails it deterministically; case 6 → Needs attention always.
+- **Test data hygiene:** live tests that approve a case now delete the supplier rows they create
+  (otherwise the next run sees case 1 as a duplicate). Two leftover test-created Lumen rows were
+  removed from the dev database with the user's OK.
+- **Leftover dev data:** ~65 requests from earlier phases still sit in *processing* (created before
+  routing existed); they show in the dashboard's "being processed" count.
+- **Tests:** `tests/test_ui.py` (template lint, WCAG AA contrast of every token pair in light and
+  dark mode, tones, timeline, page renders incl. broker-down system page, agent panel links), web
+  integration tests for dashboard / filters / nav counts; older tests updated for the new pages.
+- **Demo with an unseen supplier:** a new fictional email (Kanaal Freight Services B.V., not in the
+  sample set) went through end to end and was routed to Needs attention for insurance expiring within
+  30 days (§4.1), every field read correctly incl. from the insurance photo. Still open (seen again):
+  quotes containing a `<br>` from the PDF reader fail the quote check, capping a correct field at 0.50.

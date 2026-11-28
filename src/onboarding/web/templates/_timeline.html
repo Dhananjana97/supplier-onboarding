@@ -1,0 +1,27 @@
+{% from "_macros.html" import badge %}
+<ol class="timeline">
+  {% for stage in stages %}
+  <li class="stage is-{{ stage.status }}">
+    <span class="stage-dot" aria-hidden="true"></span>
+    <div class="stage-head">
+      <h3>{{ stage.title }}</h3>
+      {{ badge(stage.status) }}
+      {% if stage.steps %}<span class="muted small">{{ '%.1f' % stage.duration }} s</span>{% endif %}
+    </div>
+    {% if stage.steps %}
+    <ul class="steps">
+      {% for step in stage.steps %}
+      <li class="step">
+        <div class="step-line"><span class="label">{{ step.label }}</span> {{ badge(step.status) }}
+          <span class="time">{% if step.duration is not none %}{{ '%.1f' % step.duration }} s{% endif %}</span></div>
+        {% if step.detail %}<details><summary>Details</summary><pre>{% for k, v in step.detail.items() %}{{ k }}: {{ v }}
+{% endfor %}</pre></details>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted small">Not started.</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>

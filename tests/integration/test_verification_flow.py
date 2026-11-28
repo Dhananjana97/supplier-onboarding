@@ -47,8 +47,7 @@ def _findings(session, request_id):
      ("02-messy-cleaning-contractor", RequestStatus.NEEDS_ATTENTION),
      ("03-existing-supplier-new-iban", RequestStatus.HIGH_RISK),
      ("05-bad-files", RequestStatus.NEEDS_ATTENTION),
-     # the fake agent raises nothing; live, the agent flags the CSV bank export (B43)
-     ("06-merged-pdf", RequestStatus.FAST_TRACK)],
+     ("06-merged-pdf", RequestStatus.NEEDS_ATTENTION)],  # B43: CSV bank export fails in code
 )  # fmt: skip
 def test_each_sample_case_lands_in_its_queue(kb, tmp_path, case_id, queue):
     request_id = _process(kb, tmp_path, case_id, AnswerKeyLLM)

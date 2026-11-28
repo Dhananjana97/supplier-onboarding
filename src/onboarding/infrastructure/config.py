@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     # Infrastructure
     database_url: str = "postgresql+psycopg://onboarding:onboarding@localhost:5433/onboarding"
     broker_url: str = "amqp://guest:guest@localhost:5672//"
+    rabbitmq_api_url: str = "http://localhost:15672"  # management API, system page (D-P8j)
     data_dir: str = "data"
     document_types_dir: str = "config/document_types"  # T57
     gate_config: str = "config/gate.yaml"  # P5

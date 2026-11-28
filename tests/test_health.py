@@ -9,6 +9,10 @@ def _client(monkeypatch, health: Health) -> TestClient:
         return health
 
     monkeypatch.setattr(app_module, "check_health", fake_check)
+    import onboarding.web.health as health_module
+
+    monkeypatch.setattr(health_module, "queue_depths", lambda *a, **k: None)
+    monkeypatch.setattr(health_module, "worker_details", lambda *a, **k: None)
     return TestClient(app_module.app)
 
 
@@ -39,10 +43,12 @@ def test_ping_task_runs_locally():
 def test_case_page_labels_citations_by_kind():
     from onboarding.web.app import templates
 
-    finding = {"risk": "duplicate_supplier", "severity": "high", "message": "m", "source": "check",
+    finding = {"id": "f1", "risk": "duplicate_supplier", "severity": "high", "message": "m", "source": "check",
                "ref": "a6b1", "citation_kind": "supplier", "citation_text": "Vandermolen Logistics B.V."}  # fmt: skip
     case = {"id": "x", "email_id": "y", "subject": "s", "sender": "a@b", "status": "high_risk",
-            "category": None, "confidence": None, "files": [], "checks": [],
-            "findings": [finding, {**finding, "citation_kind": "policy", "ref": "§5"}]}  # fmt: skip
-    html = templates.get_template("request.html").render(case=case, request=None)
+            "category": None, "confidence": None, "files": [], "checks": [], "chat": [], "decisions": [],
+            "open": False, "approval": {"ok": False, "reason": "", "note_required": True},
+            "routing_reasons": [], "agent": None,
+            "findings": [finding, {**finding, "id": "f2", "citation_kind": "policy", "ref": "§5"}]}  # fmt: skip
+    html = templates.get_template("request.html").render(case=case, request=None, error=None)
     assert "Supplier record" in html and "Policy §5" in html and "Policy a6b1" not in html

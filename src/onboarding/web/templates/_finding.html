@@ -1,0 +1,8 @@
+{% from "_macros.html" import badge %}
+<div class="finding" id="finding-{{ f.id }}">
+  <div class="finding-head">{{ badge(f.severity, f.severity | label) }} <span>{{ f.message }}</span></div>
+  <div class="muted small">Raised by {{ 'the verification agent' if f.source == 'agent' else ('a policy check' if f.source == 'check' else 'request assembly') }}</div>
+  {% if f.citation_text %}
+  <details><summary>{% if f.citation_kind == 'supplier' %}Supplier record{% elif f.citation_kind == 'document' %}Document {{ f.ref }}{% else %}Policy {{ f.ref }}{% endif %}</summary><pre>{{ f.citation_text }}</pre></details>
+  {% elif f.ref %}<div class="muted small">{{ f.ref }}</div>{% endif %}
+</div>

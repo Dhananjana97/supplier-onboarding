@@ -1,0 +1,17 @@
+{% from "_macros.html" import icon %}
+<div class="tool-call">
+  <div>{{ icon('search') }} <span class="muted small">{{ 'Policy search' if call.tool == 'search_policy' else ('Supplier search' if call.tool == 'lookup_supplier' else call.tool) }}</span></div>
+  <div class="query">{{ call.query }}</div>
+  {% if call.error %}<div class="error small">{{ call.error }}</div>{% endif %}
+  {% if call.hits %}
+  <ul class="hits">
+    {% for h in call.hits %}
+    <li class="{{ 'cited' if h.findings else '' }}">
+      <span>{% if h.kind == 'policy' %}{{ h.ref }} {% endif %}{{ h.title }}</span>
+      {% if h.findings %}<a href="#finding-{{ h.findings[0] }}">cited{% if h.findings | length > 1 %} by {{ h.findings | length }} findings{% endif %}</a>{% endif %}
+      <span class="score">{{ '%.3f' % h.score if h.score is not none else '' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>

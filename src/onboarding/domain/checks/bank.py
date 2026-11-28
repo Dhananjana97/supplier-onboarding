@@ -36,6 +36,29 @@ def iban_checksum(case: CaseValues, rules: PolicyRules) -> list[CheckRow]:
     return rows or [skipped(name, "No IBAN extracted")]
 
 
+EXPORT_TYPES = {"csv", "xlsx"}
+
+
+def bank_letter_format(case: CaseValues, rules: PolicyRules) -> list[CheckRow]:
+    """B43: a bank-portal export (spreadsheet / CSV) is not a bank confirmation letter "issued
+    by the supplier's bank" (§3); a letter must be a PDF or an image of one."""
+    name = "bank_letter_format"
+    letters = case.of(DocType.BANK_LETTER)
+    if not letters:
+        return [skipped(name, "No bank confirmation letter")]
+    rows = []
+    for doc in letters:
+        if doc.file_type in EXPORT_TYPES:
+            rows.append(failed(name, f"{doc.label}: a {doc.file_type.upper()} export, not a letter", FindingDraft(
+                RiskCategory.COMPLIANCE, Severity.MEDIUM,
+                f"Bank details came as a {doc.file_type.upper()} export, not a confirmation letter "
+                "issued by the bank (Policy §3, B43)", "§3",
+            )))  # fmt: skip
+        else:
+            rows.append(passed(name, f"{doc.label}: a letter ({doc.file_type or 'unknown type'})"))
+    return rows
+
+
 def _company(case: CaseValues) -> str | None:
     return case.form.get("company_name") if case.form else None
 

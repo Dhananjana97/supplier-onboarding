@@ -28,6 +28,7 @@ class DocValues:
     doc_type: DocType
     label: str  # e.g. "Lumen_bank_confirmation.pdf p.1" — shown in details
     fields: dict[str, FieldValue] = field(default_factory=dict)
+    file_type: str | None = None  # detected type of the file it came from (pdf, png, csv, …)
 
     def get(self, name: str) -> Any:
         f = self.fields.get(name)

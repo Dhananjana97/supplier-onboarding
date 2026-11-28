@@ -2,7 +2,12 @@
 
 from collections.abc import Callable
 
-from onboarding.domain.checks.bank import account_holder_match, form_iban_match, iban_checksum
+from onboarding.domain.checks.bank import (
+    account_holder_match,
+    bank_letter_format,
+    form_iban_match,
+    iban_checksum,
+)
 from onboarding.domain.checks.base import CaseValues, CheckRow, PolicyRules
 from onboarding.domain.checks.documents import mandatory_documents
 from onboarding.domain.checks.insurance import (
@@ -21,6 +26,7 @@ CHECKS: list[Check] = [
     account_holder_match,
     form_iban_match,
     insured_name_match,
+    bank_letter_format,
 ]
 
 

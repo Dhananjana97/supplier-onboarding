@@ -48,6 +48,25 @@ def _routed(session, message_id):
     return None
 
 
+def _remove_suppliers_created_by(engine, request_ids) -> None:
+    """Cleanup: the approval in this test adds Lumen to the shared dev supplier list; left there,
+    every later run would flag case 1 as a duplicate. Remove the rows (and KB chunks) it created."""
+    from sqlalchemy import delete
+
+    from onboarding.infrastructure.models import KbChunk
+
+    if not request_ids:
+        return
+    with Session(engine) as session:
+        created = session.scalars(
+            select(Supplier).where(Supplier.source_request_id.in_(request_ids))
+        ).all()
+        for s in created:
+            session.execute(delete(KbChunk).where(KbChunk.ref == str(s.id)))
+            session.delete(s)
+        session.commit()
+
+
 def test_review_and_chat_through_the_web():
     run = uuid.uuid4().hex[:8]
     ids = {
@@ -60,9 +79,10 @@ def test_review_and_chat_through_the_web():
     }
     engine = create_engine(get_settings().database_url)
     client = httpx.Client(base_url=APP, timeout=30, follow_redirects=False)
+    routed: dict = {}
     try:
         with Session(engine) as session:
-            routed, deadline = {}, time.time() + TIMEOUT
+            deadline = time.time() + TIMEOUT
             while len(routed) < 3 and time.time() < deadline:
                 session.expire_all()
                 for c, mid in ids.items():
@@ -102,7 +122,11 @@ def test_review_and_chat_through_the_web():
             ]
             assert actions == [DecisionAction.CORRECT, DecisionAction.REJECT]
             page = client.get(f"/requests/{r2}").text
-            assert "+31 6 4127 9930" in page and "corrected by" in page and "read-only" in page
+            assert (
+                "+31 6 4127 9930" in page
+                and "Intl format" in page
+                and "Decisions are final" in page
+            )
 
             # case 3: chat
             mid = client.post(
@@ -132,6 +156,7 @@ def test_review_and_chat_through_the_web():
             trace_url = reply.langsmith_trace_url
     finally:
         client.close()
+        _remove_suppliers_created_by(engine, list(routed.values()))
         engine.dispose()
 
     if trace_url and settings.langsmith_api_key:

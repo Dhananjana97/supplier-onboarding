@@ -1,48 +1,25 @@
+{% from "_macros.html" import icon %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Supplier Onboarding{% endblock %}</title>
-  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
-  <style>
-    :root { --ink: #1f2933; --muted: #627d98; --line: #e4e7eb; --bg: #f8fafc; }
-    body { font-family: system-ui, sans-serif; margin: 0; color: var(--ink); background: #fff; }
-    header { display: flex; align-items: center; gap: 1.5rem; padding: .8rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--bg); }
-    header h1 { font-size: 1.1rem; margin: 0; }
-    header nav a { color: var(--muted); margin-right: 1rem; text-decoration: none; }
-    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1.5rem; }
-    table { border-collapse: collapse; width: 100%; }
-    td, th { padding: .5rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: .92rem; }
-    th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-    a { color: #2563eb; }
-    .muted { color: var(--muted); font-size: .85rem; }
-    .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #e4e7eb; }
-    .s-received, .s-pending, .s-processing { background: #e0f2fe; color: #075985; }
-    .s-onboarding { background: #dcfce7; color: #166534; }
-    .s-not_onboarding { background: #f1f5f9; color: #475569; }
-    .s-flagged { background: #fef3c7; color: #92400e; }
-    .s-failed { background: #fee2e2; color: #991b1b; }
-    .s-fast_track { background: #dcfce7; color: #166534; } .s-needs_attention { background: #ffedd5; color: #9a3412; } .s-high_risk { background: #fee2e2; color: #991b1b; }
-    .ok { color: #2f855a; } .bad { color: #c53030; }
-    .steps { list-style: none; padding: 0; }
-    .steps li { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; margin-bottom: .5rem; }
-    .steps li.st-started { border-color: #93c5fd; background: #eff6ff; }
-    .steps li.st-failed { border-color: #fca5a5; background: #fef2f2; }
-    .steps pre { margin: .4rem 0 0; font-size: .8rem; white-space: pre-wrap; color: #334e68; }
-    .card { border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    .actions textarea { width: 100%; min-height: 3rem; margin: .4rem 0; }
-    button { padding: .4rem .9rem; border-radius: 6px; border: 1px solid #cbd2d9; background: #fff; cursor: pointer; }
-    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <title>{% block title %}Supplier onboarding{% endblock %} · Kestrel Components</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Kestrel Components · Supplier Onboarding</h1>
-    <nav><a href="/">Inbox</a><a href="/status">System status</a></nav>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Kestrel <span>Supplier onboarding</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" {% if nav == 'queues' %}aria-current="page"{% endif %}>{{ icon('layout-dashboard') }} Queues</a>
+        <a href="/inbox" {% if nav == 'inbox' %}aria-current="page"{% endif %}>{{ icon('inbox') }} Inbox</a>
+        <a href="/status" {% if nav == 'status' %}aria-current="page"{% endif %}>{{ icon('server') }} System</a>
+      </nav>
+      <div class="counts" hx-get="/nav/counts" hx-trigger="load, every 5s" hx-swap="innerHTML" aria-live="polite"></div>
+    </div>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main class="main">{% block content %}{% endblock %}</main>
 </body>
 </html>

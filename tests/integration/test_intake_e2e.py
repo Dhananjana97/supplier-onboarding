@@ -123,6 +123,6 @@ def test_inbox_and_stream_show_a_new_email():
         for line in r.iter_lines():
             if line.startswith("event:"):
                 events.append(line.split(":", 1)[1].strip())
-            if events.count("step") >= 4 and "email" in events:
+            if "timeline" in events and "email" in events:
                 break
-    assert events.count("step") >= 4 and "email" in events
+    assert "timeline" in events and "email" in events

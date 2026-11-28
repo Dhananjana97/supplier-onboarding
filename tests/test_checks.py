@@ -102,8 +102,8 @@ def insurance(
     })  # fmt: skip
 
 
-def bank(holder="Acme B.V.", iban="NL61NHVB0417290531"):
-    return DocValues(B, "bank.pdf p.1", {"account_holder": fv(holder), "iban": fv(iban)})
+def bank(holder="Acme B.V.", iban="NL61NHVB0417290531", file_type="pdf"):
+    return DocValues(B, "bank.pdf p.1", {"account_holder": fv(holder), "iban": fv(iban)}, file_type)
 
 
 def case(*docs, category=SupplierCategory.IT_SERVICES):
@@ -119,7 +119,7 @@ def outcomes(c: CaseValues) -> dict[str, list[str]]:
 
 def test_clean_case_passes_all_seven():
     out = outcomes(case(form(), insurance(), bank()))
-    assert len(out) == len(CHECKS) == 7
+    assert len(out) == len(CHECKS) == 8
     assert all(v == ["pass"] for k, v in out.items() if k != "iban_checksum")
     assert out["iban_checksum"] == ["pass", "pass"]  # form IBAN and bank-letter IBAN
 
@@ -240,7 +240,11 @@ def sample_case(case_id: str) -> CaseValues:
     for f in ANSWERS[case_id]["files"]:
         for d in f["documents"]:
             fields = {n: FieldValue(a["shown"], a["value"]) for n, a in d["fields"].items() if a}
-            docs.append(DocValues(DocType(d["doc_type"]), f["file"], fields))
+            docs.append(
+                DocValues(
+                    DocType(d["doc_type"]), f["file"], fields, f["file"].rsplit(".", 1)[-1].lower()
+                )
+            )
     category = next((d.get("supplier_category") for d in docs if d.doc_type is R), None)
     return CaseValues(SupplierCategory(category) if category else None, docs, TODAY)
 
@@ -249,19 +253,20 @@ ALL_PASS = {n: ["pass"] for n in ("mandatory_documents", "insurance_validity", "
             "account_holder_match", "form_iban_match", "insured_name_match")}  # fmt: skip
 
 EXPECTED = {
-    "01-clean-it-services": {**ALL_PASS, "iban_checksum": ["pass", "pass"]},
+    "01-clean-it-services": {**ALL_PASS, "iban_checksum": ["pass", "pass"], "bank_letter_format": ["pass"]},
     "02-messy-cleaning-contractor": {
         "mandatory_documents": ["fail"], "iban_checksum": ["pass"], "insurance_validity": ["pass"],
         "minimum_cover": ["fail"], "account_holder_match": ["skipped"], "form_iban_match": ["skipped"],
-        "insured_name_match": ["pass"],
+        "insured_name_match": ["pass"], "bank_letter_format": ["skipped"],
     },
     "03-existing-supplier-new-iban": {
         "mandatory_documents": ["fail"], "iban_checksum": ["pass", "pass"],
         "insurance_validity": ["skipped"], "minimum_cover": ["skipped"],
         "account_holder_match": ["pass"], "form_iban_match": ["pass"], "insured_name_match": ["skipped"],
+        "bank_letter_format": ["pass"],
     },
-    "05-bad-files": {**ALL_PASS, "iban_checksum": ["pass", "pass"]},
-    "06-merged-pdf": {**ALL_PASS, "iban_checksum": ["pass", "pass"]},
+    "05-bad-files": {**ALL_PASS, "iban_checksum": ["pass", "pass"], "bank_letter_format": ["pass"]},
+    "06-merged-pdf": {**ALL_PASS, "iban_checksum": ["pass", "pass"], "bank_letter_format": ["fail"]},  # B43
 }  # fmt: skip
 
 
@@ -278,3 +283,19 @@ def test_case_2_findings_cite_the_policy():
         ("§3", RiskCategory.COMPLIANCE), ("§4.2", RiskCategory.COMPLIANCE),
     }  # fmt: skip
     assert any("EUR 1,000,000 is below the EUR 2,500,000 minimum" in f.message for f in findings)
+
+
+def test_bank_letter_from_an_export_fails_b43():
+    rows = [
+        r
+        for r in run_all(case(form(), insurance(), bank(file_type="csv")), RULES)
+        if r.check_name == "bank_letter_format"
+    ]
+    assert rows[0].outcome is CheckOutcome.FAIL and rows[0].finding.policy_ref == "§3"
+    assert (rows[0].finding.risk_category, rows[0].finding.severity) == (
+        RiskCategory.COMPLIANCE,
+        Severity.MEDIUM,
+    )
+    assert outcomes(case(form(), insurance(), bank(file_type="jpg")))["bank_letter_format"] == [
+        "pass"
+    ]

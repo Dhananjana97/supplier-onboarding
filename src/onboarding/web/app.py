@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
@@ -23,7 +24,10 @@ from onboarding.web import views
 from onboarding.web.health import check_health
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+templates.env.filters["tone"] = views.tone
+templates.env.filters["label"] = views.label
 app = FastAPI(title="Supplier Onboarding Agent")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 STREAM_POLL_SECONDS = 1.0  # T48
 
@@ -43,23 +47,61 @@ async def health() -> JSONResponse:
 
 @app.get("/status", response_class=HTMLResponse)
 async def status(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "home.html", {"health": await check_health()})
+    """System page (D-P8j): health, RabbitMQ queue depth, active Celery workers."""
+    from onboarding.web.health import queue_depths, worker_details
+
+    settings = get_settings()
+    queues = await run_in_threadpool(queue_depths, settings.rabbitmq_api_url, settings.broker_url)
+    workers = await run_in_threadpool(worker_details)
+    return templates.TemplateResponse(
+        request, "status.html",
+        {"health": await check_health(), "queues": queues, "workers": workers, "nav": "status"},
+    )  # fmt: skip
+
+
+@app.get("/nav/counts", response_class=HTMLResponse)
+def nav_counts(request: Request) -> HTMLResponse:
+    """Live counts in the top bar (P5), polled every 5 s."""
+    with sync_sessionmaker()() as session:
+        counts = views.nav_counts(session)
+    return templates.TemplateResponse(request, "_counts.html", {"counts": counts})
 
 
 @app.get("/", response_class=HTMLResponse)
-def inbox(request: Request) -> HTMLResponse:
+def dashboard(request: Request) -> HTMLResponse:
+    """Queues dashboard, the officer's home page (D-P8b)."""
     with sync_sessionmaker()() as session:
-        rows = views.inbox_rows(session)
-    return templates.TemplateResponse(
-        request, "inbox.html", {"rows": rows, "inbox_dir": get_settings().inbox_dir}
+        data = views.dashboard(session)
+    return templates.TemplateResponse(request, "dashboard.html", {"d": data, "nav": "queues"})
+
+
+def _filters(status: str | None, queue: str | None) -> tuple[str | None, str | None]:
+    return (
+        status if status in views.EMAIL_FILTERS else None,
+        queue if queue in views.QUEUE_FILTERS else None,
     )
 
 
-@app.get("/inbox/rows", response_class=HTMLResponse)
-def inbox_rows(request: Request) -> HTMLResponse:
-    """HTMX partial, polled every 2 s (D-P3j)."""
+@app.get("/inbox", response_class=HTMLResponse)
+def inbox(request: Request, status: str | None = None, queue: str | None = None) -> HTMLResponse:
+    status, queue = _filters(status, queue)
     with sync_sessionmaker()() as session:
-        rows = views.inbox_rows(session)
+        rows = views.inbox_rows(session, status=status, queue=queue)
+    return templates.TemplateResponse(
+        request, "inbox.html",
+        {"rows": rows, "status": status, "queue": queue, "nav": "inbox",
+         "email_filters": views.EMAIL_FILTERS, "queue_filters": views.QUEUE_FILTERS},
+    )  # fmt: skip
+
+
+@app.get("/inbox/rows", response_class=HTMLResponse)
+def inbox_rows(
+    request: Request, status: str | None = None, queue: str | None = None
+) -> HTMLResponse:
+    """HTMX partial, polled every 2 s (D-P3j); keeps the filter (D-P8i)."""
+    status, queue = _filters(status, queue)
+    with sync_sessionmaker()() as session:
+        rows = views.inbox_rows(session, status=status, queue=queue)
     return templates.TemplateResponse(request, "_rows.html", {"rows": rows})
 
 
@@ -76,7 +118,9 @@ def email_page(request: Request, email_id: uuid.UUID) -> HTMLResponse:
     email = _email_or_404(email_id)
     with sync_sessionmaker()() as session:
         steps = [views.step_view(s) for s in views.all_steps(session, email_id)]
-    return templates.TemplateResponse(request, "email.html", {"email": email, "steps": steps})
+    return templates.TemplateResponse(
+        request, "email.html", {"email": email, "stages": views.timeline(steps), "nav": "inbox"}
+    )
 
 
 def _snapshot(email_id: uuid.UUID) -> tuple[dict, list[dict]]:
@@ -88,20 +132,19 @@ def _snapshot(email_id: uuid.UUID) -> tuple[dict, list[dict]]:
 
 @app.get("/emails/{email_id}/stream")
 async def email_stream(request: Request, email_id: uuid.UUID) -> StreamingResponse:
-    """Server-sent events: each changed step, and the email header when its status changes."""
-    step_template = templates.get_template("_step.html")
+    """Server-sent events: the timeline (four stages, D-P8h) and the email header, each sent
+    again whenever it changes."""
+    timeline_template = templates.get_template("_timeline.html")
     header_template = templates.get_template("_email_status.html")
 
     async def events() -> AsyncIterator[str]:
-        sent_steps: dict[str, str] = {}
-        sent_header = ""
+        sent_timeline = sent_header = ""
         while not await request.is_disconnected():
             email, steps = await run_in_threadpool(_snapshot, email_id)
-            for s in steps:
-                html = step_template.render(step=s)
-                if sent_steps.get(s["id"]) != html:
-                    sent_steps[s["id"]] = html
-                    yield f"event: step\ndata: {json.dumps({'id': s['id'], 'html': html})}\n\n"
+            html = timeline_template.render(stages=views.timeline(steps))
+            if html != sent_timeline:
+                sent_timeline = html
+                yield f"event: timeline\ndata: {json.dumps({'html': html})}\n\n"
             header = header_template.render(email=email) if email else ""
             if header != sent_header:
                 sent_header = header
@@ -154,7 +197,9 @@ def request_page(request: Request, request_id: uuid.UUID, error: str | None = No
         case = views.request_view(session, request_id)
     if case is None:
         raise HTTPException(404, "request not found")
-    return templates.TemplateResponse(request, "request.html", {"case": case, "error": error})
+    return templates.TemplateResponse(
+        request, "request.html", {"case": case, "error": error, "nav": "queues"}
+    )
 
 
 # ── review actions (Phase 7) ────────────────────────────────────────────────────

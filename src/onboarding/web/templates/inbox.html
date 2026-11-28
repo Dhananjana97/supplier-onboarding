@@ -1,12 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Inbox · Supplier Onboarding{% endblock %}
+{% block title %}Inbox{% endblock %}
 {% block content %}
-<h2>Inbox</h2>
-<p class="muted">Copy <code>.eml</code> files into <code>data/inbox/</code> in the project folder; new emails appear here within a few seconds.</p>
-<table>
-  <thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Email</th><th>Request</th></tr></thead>
-  <tbody id="rows" hx-get="/inbox/rows" hx-trigger="every 2s" hx-swap="innerHTML">
-    {% include "_rows.html" %}
-  </tbody>
-</table>
+<div class="page-head">
+  <h1>Inbox</h1>
+  <span class="muted">Copy <code>.eml</code> files into <code>data/inbox/</code>; new emails appear here within seconds.</span>
+</div>
+{% set qs = ('status=' ~ status if status else '') ~ ('&' if status and queue else '') ~ ('queue=' ~ queue if queue else '') %}
+<nav class="filters" aria-label="Filter by email status">
+  <a class="chip" href="/inbox{{ '?queue=' ~ queue if queue else '' }}" {% if not status %}aria-current="true"{% endif %}>All emails</a>
+  {% for f in email_filters %}
+  <a class="chip" href="/inbox?status={{ f }}{{ '&queue=' ~ queue if queue else '' }}" {% if status == f %}aria-current="true"{% endif %}>{{ f | label }}</a>
+  {% endfor %}
+</nav>
+<nav class="filters" aria-label="Filter by queue">
+  <a class="chip" href="/inbox{{ '?status=' ~ status if status else '' }}" {% if not queue %}aria-current="true"{% endif %}>Any queue</a>
+  {% for f in queue_filters %}
+  <a class="chip" href="/inbox?queue={{ f }}{{ '&status=' ~ status if status else '' }}" {% if queue == f %}aria-current="true"{% endif %}>{{ f | label }}</a>
+  {% endfor %}
+</nav>
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Email</th><th>Case</th></tr></thead>
+    <tbody id="rows" hx-get="/inbox/rows{{ '?' ~ qs if qs else '' }}" hx-trigger="every 2s" hx-swap="innerHTML">
+      {% include "_rows.html" %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

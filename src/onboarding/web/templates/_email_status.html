@@ -1,14 +1,19 @@
-<span class="badge s-{{ email.status }}">{{ email.status | replace('_', ' ') }}</span>
-{% if email.gate_method %}<span class="muted">decided by {{ email.gate_method }}</span>{% endif %}
+{% from "_macros.html" import badge %}
+<div class="verdict-queue">{{ badge(email.status) }}{% if email.gate_method %}<span class="muted">decided by {{ email.gate_method }}</span>{% endif %}</div>
 {% if email.reason %}<p>{{ email.reason }}</p>{% endif %}
-{% if email.request %}<p>Onboarding request: <span class="badge s-{{ email.request.status }}">{{ email.request.status | replace('_', ' ') }}</span> · <a href="/requests/{{ email.request.id }}">open case</a></p>{% endif %}
+{% if email.request %}<p>Case: {{ badge(email.request.status) }} <a href="/requests/{{ email.request.id }}">Open case</a></p>{% endif %}
 {% if email.status == 'flagged' %}
-<div class="actions card">
-  <strong>This email needs your decision.</strong>
-  <form method="post" action="/emails/{{ email.id }}/mark-onboarding">
-    <textarea name="note" placeholder="Note (optional)"></textarea>
-    <button class="primary" type="submit">Mark onboarding</button>
-    <button type="submit" formaction="/emails/{{ email.id }}/mark-not-onboarding">Mark not onboarding</button>
-  </form>
+<div class="banner tone-warn">
+  <div>
+    <p><strong>This email needs your decision.</strong> The system could not tell whether it is an onboarding request.</p>
+    <form method="post" action="/emails/{{ email.id }}/mark-onboarding">
+      <label for="flag-note">Note (optional)</label>
+      <textarea id="flag-note" name="note"></textarea>
+      <div class="field-row">
+        <button class="btn btn-primary" type="submit">Mark onboarding</button>
+        <button class="btn" type="submit" formaction="/emails/{{ email.id }}/mark-not-onboarding">Mark not onboarding</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endif %}

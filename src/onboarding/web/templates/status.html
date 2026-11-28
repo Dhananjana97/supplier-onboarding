@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}System{% endblock %}
+{% block content %}
+<div class="page-head"><h1>System</h1><span class="muted">The running parts: web app, database, message broker and workers.</span></div>
+<div class="queues">
+  <section class="panel">
+    <h2>Health</h2>
+    <dl class="kv">
+      <dt>Database</dt><dd><span class="badge tone-{{ 'ok' if health.database else 'risk' }}">{{ 'OK' if health.database else 'Down' }}</span></dd>
+      <dt>RabbitMQ</dt><dd><span class="badge tone-{{ 'ok' if health.broker else 'risk' }}">{{ 'OK' if health.broker else 'Down' }}</span></dd>
+      <dt>Workers</dt><dd><span class="badge tone-{{ 'ok' if health.workers else 'risk' }}">{{ health.workers }} online</span></dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Queues</h2>
+    {% if queues is none %}<p class="error">The RabbitMQ management API is not reachable.</p>
+    {% elif not queues %}<p class="muted">No queues yet.</p>
+    {% else %}
+    <table>
+      <thead><tr><th>Queue</th><th class="num">Waiting</th><th class="num">In progress</th><th class="num">Consumers</th></tr></thead>
+      <tbody>{% for q in queues %}<tr><td>{{ q.name }}</td><td class="num">{{ q.ready }}</td><td class="num">{{ q.unacked }}</td><td class="num">{{ q.consumers }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>Workers</h2>
+    {% if workers is none %}<p class="error">Workers could not be inspected.</p>
+    {% elif not workers %}<p class="muted">No workers running.</p>
+    {% else %}
+    <table>
+      <thead><tr><th>Worker</th><th class="num">Slots</th><th class="num">Busy</th><th class="num">Tasks done</th></tr></thead>
+      <tbody>{% for w in workers %}<tr><td>{{ w.name }}</td><td class="num">{{ w.concurrency }}</td><td class="num">{{ w.active }}</td><td class="num">{{ w.processed }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </section>
+</div>
+<p class="muted small">Scaling: add workers with <code>docker compose up -d --scale worker=3</code>; each takes messages from the same queue.</p>
+{% endblock %}

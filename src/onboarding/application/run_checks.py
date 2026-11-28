@@ -13,6 +13,7 @@ from onboarding.application.steps import step
 from onboarding.domain.checks import run_all
 from onboarding.domain.checks.base import CaseValues, DocValues, FieldValue, PolicyRules
 from onboarding.domain.enums import CitationKind, DocumentStatus, FindingSource
+from onboarding.domain.file_type import MIME
 from onboarding.infrastructure.models import (
     Attachment,
     CheckResult,
@@ -21,6 +22,8 @@ from onboarding.infrastructure.models import (
     Finding,
     OnboardingRequest,
 )
+
+_TYPE_BY_MIME = {mime: t for t, mime in MIME.items()}
 
 
 def case_values(session: Session, request_id: uuid.UUID, today: date) -> CaseValues:
@@ -44,7 +47,15 @@ def case_values(session: Session, request_id: uuid.UUID, today: date) -> CaseVal
                 select(ExtractedField).where(ExtractedField.document_id == d.id)
             )
         }
-        values.append(DocValues(d.doc_type, f"{attachment.filename} {pages}", fields))
+        file_type = _TYPE_BY_MIME.get(attachment.content_type)
+        values.append(
+            DocValues(
+                d.doc_type,
+                f"{attachment.filename} {pages}",
+                fields,
+                file_type.value if file_type else None,
+            )
+        )
     return CaseValues(request.supplier_category, values, today)
 
 

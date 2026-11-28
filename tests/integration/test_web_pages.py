@@ -63,12 +63,12 @@ def web(tmp_path, db_session, monkeypatch):
 def test_inbox_lists_emails_with_status_and_request(web):
     web["drop"]("01-clean-it-services")
     web["drop"]("04-not-onboarding", GateAnswer.NOT_ONBOARDING)
-    page = web["client"].get("/")
+    page = web["client"].get("/inbox")
     assert page.status_code == 200 and 'hx-trigger="every 2s"' in page.text
     rows = web["client"].get("/inbox/rows").text
     assert "Onboarding documents - Lumen Data Systems B.V." in rows
-    assert "not onboarding" in rows and "LLM says so" in rows
-    assert "pending" in rows  # request status of the onboarding email
+    assert "Not onboarding" in rows and "LLM says so" in rows
+    assert "Pending" in rows  # the onboarding email's case (not processed in this test)
 
 
 def test_email_page_shows_steps_attachments_and_stream_script(web):
@@ -101,13 +101,15 @@ def test_unknown_email_is_404(web):
     assert web["client"].get("/emails/00000000-0000-0000-0000-000000000000").status_code == 404
 
 
-def test_stream_snapshot_renders_steps(web):
+def test_stream_snapshot_renders_the_timeline(web):
     email_id = web["drop"]("01-clean-it-services")
     email, steps = app_module._snapshot(email_id)
     assert email["status"] == "onboarding"
     assert [s["step"] for s in steps][:2] == ["received", "gate"]
-    html = app_module.templates.get_template("_step.html").render(step=steps[1])
-    assert f'id="step-{steps[1]["id"]}"' in html and "rules" in html
+    html = app_module.templates.get_template("_timeline.html").render(
+        stages=app_module.views.timeline(steps)
+    )
+    assert "Intake" in html and "Is it an onboarding request?" in html and "rules" in html
 
 
 def test_case_page_shows_files_documents_fields_and_findings(web):
@@ -134,8 +136,24 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
     page = web["client"].get(f"/requests/{request_id}")
     assert page.status_code == 200
     for text in ("Hollandia Packaging B.V.", "HL-GL-2025-097215", "NL79NHVB0738291046",
-                 "could not be read", "not a supported type", "raw materials", "Source quote",
-                 "Policy checks", "mandatory documents"):  # fmt: skip
+                 "could not be read", "not a supported type", "Raw materials", "Source",
+                 "Policy checks", "Mandatory documents"):  # fmt: skip
         assert text in page.text, text
     assert web["client"].get("/requests/00000000-0000-0000-0000-000000000000").status_code == 404
     assert f"/requests/{request_id}" in web["client"].get("/inbox/rows").text
+
+
+def test_dashboard_inbox_filters_and_nav_counts(web):
+    web["drop"]("01-clean-it-services")
+    web["drop"]("04-not-onboarding", GateAnswer.UNSURE)  # flagged
+    web["drop"]("05-bad-files")
+    client = web["client"]
+    dash = client.get("/")
+    assert dash.status_code == 200 and "Fast-track" in dash.text and "High risk" in dash.text
+    flagged = client.get("/inbox/rows?status=flagged").text
+    assert "Grow your B2B leads" in flagged and "Lumen" not in flagged
+    pending = client.get("/inbox/rows?queue=pending").text  # not a filter value → ignored
+    assert "Lumen" in pending
+    counts = client.get("/nav/counts").text
+    assert "1 flagged" in counts and "need attention" in counts and "high risk" in counts
+    assert client.get("/static/app.css").status_code == 200

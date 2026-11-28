@@ -3,12 +3,13 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–7 built: email intake with the onboarding gate, reading / classifying /
+> **Status:** M1 Phases 1–8 built: email intake with the onboarding gate, reading / classifying /
 > extracting every attachment (IBANs redacted before any Claude call), the knowledge base and seven
 > policy checks, duplicate and bank-change detection, a LangGraph verification agent with tools,
 > confidence in code and routing to Fast-track / Needs attention / High risk, and officer review
 > (approve / correct / reject with a decision log) plus a streamed case chat with checked
-> citations. Styling (Phase 8) comes next.
+> citations, in a calm "Ledger" UI: queues dashboard, live timeline, two-column case page with an
+> agent + RAG panel, and a system page showing queues and workers.
 > Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
@@ -31,8 +32,9 @@ scored and routed onboarding request for an officer to sign off.
 
 | What | Where |
 |---|---|
-| Inbox (live) | http://localhost:8010 |
-| System status | http://localhost:8010/status |
+| Queues dashboard (home) | http://localhost:8010 |
+| Inbox (live) | http://localhost:8010/inbox |
+| System (health, queues, workers) | http://localhost:8010/status |
 | Health JSON | http://localhost:8010/health |
 | RabbitMQ console | http://localhost:15672 (guest / guest) |
 | Postgres | `localhost:5433`, database / user / password `onboarding` |
@@ -99,3 +101,8 @@ docs/              requirements, decisions, architecture and plans
 - [Technical decisions](docs/technical-decisions.md) ·
   [Business assumptions](docs/business-assumptions.md)
 - [Master plan](docs/master-plan.md) · [M1 plan](docs/m1-plan.md)
+
+## Credits
+
+Icons from [Lucide](https://lucide.dev) (ISC licence), bundled in `src/onboarding/web/static/icons.svg`.
+HTMX 1.9.12 (BSD 2-Clause) vendored in `src/onboarding/web/static/htmx.min.js`.

@@ -39,3 +39,52 @@ async def check_health() -> Health:
     broker = await run_in_threadpool(_broker_ok)
     workers = await run_in_threadpool(_worker_count) if broker else 0
     return Health(database=await database_ok(), broker=broker, workers=workers)
+
+
+# ── system page (D-P8j): queue depth and workers ────────────────────────────────
+
+
+def queue_depths(api_url: str, broker_url: str, timeout: float = 2.0) -> list[dict] | None:
+    """RabbitMQ management API → [{name, messages, ready, unacked, consumers}], or None if down."""
+    from urllib.parse import urlparse
+
+    import httpx
+
+    parsed = urlparse(broker_url)
+    auth = (parsed.username or "guest", parsed.password or "guest")
+    try:
+        response = httpx.get(f"{api_url.rstrip('/')}/api/queues", auth=auth, timeout=timeout)
+        response.raise_for_status()
+    except Exception:  # noqa: BLE001 - the page shows "not reachable" instead
+        return None
+    return [
+        {
+            "name": q.get("name"),
+            "messages": q.get("messages", 0),
+            "ready": q.get("messages_ready", 0),
+            "unacked": q.get("messages_unacknowledged", 0),
+            "consumers": q.get("consumers", 0),
+        }
+        for q in response.json()
+        if not str(q.get("name", "")).startswith(("celery@", "celeryev", "amq."))
+        and "pidbox" not in str(q.get("name", ""))
+    ]
+
+
+def worker_details(timeout: float = 1.5) -> list[dict] | None:
+    """Celery inspect → [{name, concurrency, active, processed}], or None if unreachable."""
+    try:
+        inspect = celery_app.control.inspect(timeout=timeout)
+        stats = inspect.stats() or {}
+        active = inspect.active() or {}
+    except Exception:  # noqa: BLE001
+        return None
+    return [
+        {
+            "name": name,
+            "concurrency": (s.get("pool") or {}).get("max-concurrency"),
+            "active": len(active.get(name, [])),
+            "processed": sum((s.get("total") or {}).values()),
+        }
+        for name, s in sorted(stats.items())
+    ]

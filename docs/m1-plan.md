@@ -216,7 +216,7 @@ citations (T50); chat context and tool results are redacted before the LLM (T71)
 **Status:** ✅ Complete — signed off Sat 28 Nov. Approve / correct / reject with rules and a decision
 log, approval adds or updates the supplier and its KB chunk, streamed case chat with checked citations.
 
-### Phase 8 — UI and usability
+### Phase 8 — UI and usability ✅
 Added Sat 28 Nov at the user's request: the Phase 3 UI (7 Jinja templates, inline CSS in
 `base.html`) is not user friendly. Placed **after Phase 7** so every page exists first and nothing
 is restyled twice. Phases 4–7 build pages that work but stay plain; this phase owns how they look.
@@ -251,7 +251,10 @@ If time runs out, this phase is cut before Phase 9 and Ship.
 
 **Decisions settled (28 Nov):** separate phase · after Phase 7 · scope = all four areas above ·
 own CSS, no build step · numbered 8, accuracy moves to Phase 9.
-**Decisions needed first:** D-P8a (visual direction), D-P8b (home page: queues dashboard or inbox).
+**Decisions needed first:** ~~D-P8a, D-P8b~~ resolved (T98 "Ledger", T99 queues dashboard).
+**Detailed plan and acceptance criteria:** [phases/phase-8-ui-usability.md](phases/phase-8-ui-usability.md).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Ledger UI, queues dashboard, inbox filters, four-stage
+timeline, two-column case page with agent + RAG panel, system page; B43 enforced in code (T97).
 
 ### Phase 9 — Accuracy and tests
 **Builds:** per-field accuracy script against the Phase 2 answers (R47); pipeline tests with
@@ -292,8 +295,8 @@ README draft of how to run.
 | D-P6a | 6 | ~~Confidence formula~~ Resolved: T88 | Weights of each signal, proposed at the start of Phase 6 |
 | D-P6b | 6 | ~~Duplicate-supplier matching~~ Resolved: T85 | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
 | D-P7a | 7 | ~~Who the officer is (for the decision log)~~ Resolved: B41 (fixed demo user) | No login, officer name chosen on the page · fixed demo user · simple login |
-| D-P8a | 8 | Visual direction for the UI | Proposed at the start of Phase 8 (e.g. a mock-up of the shell and one page) |
-| D-P8b | 8 | Officer's home page | Queues dashboard · inbox |
+| D-P8a | 8 | ~~Visual direction for the UI~~ Resolved: T98 ("Ledger") | Proposed at the start of Phase 8 (e.g. a mock-up of the shell and one page) |
+| D-P8b | 8 | ~~Officer's home page~~ Resolved: T99 (queues dashboard) | Queues dashboard · inbox |
 | TQ11 | 4 | ~~Redaction details (T71)~~ Resolved: T72 (IBAN only, LLM wrapper fail closed, placeholder mapped back, LangSmith + embedding provider covered) | — |
 
 ## 5. Time estimate

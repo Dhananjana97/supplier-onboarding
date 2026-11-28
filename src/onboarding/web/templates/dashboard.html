@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, badge %}
+{% block title %}Queues{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Queues</h1>
+  <span class="muted">Every routed case, newest first. Routing is done by rules in code; you make the decision.</span>
+</div>
+<div class="stats">
+  <div class="stat"><strong>{{ d.in_progress }}</strong><span class="muted">being processed</span></div>
+  <div class="stat"><strong>{{ d.flagged }}</strong><a href="/inbox?status=flagged">flagged emails waiting for you</a></div>
+  <div class="stat"><strong>{{ d.approved }}</strong><span class="muted">approved</span></div>
+  <div class="stat"><strong>{{ d.rejected }}</strong><span class="muted">rejected</span></div>
+</div>
+<div class="queues">
+  {% for q in d.queues %}
+  <section class="queue" aria-labelledby="q-{{ q.value }}">
+    <div class="queue-head">
+      <h2 id="q-{{ q.value }}"><span class="queue-marker marker-{{ q.tone }}" aria-hidden="true"></span>{{ q.title }}</h2>
+      <a class="queue-count" href="/inbox?queue={{ q.value }}" aria-label="{{ q.count }} {{ q.title }} cases">{{ q.count }}</a>
+    </div>
+    {% if q.cases %}
+    <ul class="queue-list">
+      {% for c in q.cases %}
+      <li><a href="/requests/{{ c.id }}">
+        <span class="title">{{ c.subject }}</span><br>
+        <span class="muted small">{{ c.sender }}, {{ c.at.strftime('%d %b %H:%M') }}{% if c.confidence is not none %}, confidence {{ c.confidence }}{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="queue-empty">No cases here.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

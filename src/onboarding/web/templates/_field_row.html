@@ -1,0 +1,24 @@
+<tr>
+  <td>{{ f.name | replace('_', ' ') }}</td>
+  <td>{% if f.value is none %}<span class="muted">Not found</span>{% else %}{{ f.value }}{% endif %}
+    {% if f.normalised is not none and f.normalised | string != f.value %}<div class="muted small">{{ f.normalised }}</div>{% endif %}</td>
+  <td class="num {{ 'low' if f.confidence is not none and f.confidence < 0.6 and f.value is not none else '' }}">{{ '%.2f' % f.confidence if f.confidence is not none else '' }}</td>
+  <td class="quote">{% if f.quote %}“{{ f.quote }}”{% if f.page %}, p.{{ f.page }}{% endif %}{% endif %}</td>
+  <td class="correction">
+    {% if f.corrected_value is not none %}
+      <strong>{{ f.corrected_value }}</strong>
+      <div class="muted small">{{ f.corrected_by }}, {{ f.corrected_at.strftime('%d %b %H:%M') }}{% if f.correction_note %}: {{ f.correction_note }}{% endif %}</div>
+    {% endif %}
+    {% if open %}
+    <details><summary>Correct</summary>
+      <form method="post" action="/requests/{{ case_id }}/fields/{{ f.id }}/correct">
+        <label for="v-{{ f.id }}">Correct value</label>
+        <input id="v-{{ f.id }}" name="value" value="{{ f.corrected_value or f.value or '' }}" required>
+        <label for="n-{{ f.id }}">Why</label>
+        <input id="n-{{ f.id }}" name="note" required>
+        <div class="field-row"><button class="btn btn-sm" type="submit">Save correction</button></div>
+      </form>
+    </details>
+    {% endif %}
+  </td>
+</tr>

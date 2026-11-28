@@ -1,0 +1,14 @@
+# Confidence = 100 minus penalties (D-P6a, P3). Each penalty is one reason shown to the officer.
+high_threshold: 90                 # High >= 90 (B26a)
+critical_field_target: 0.9         # lowest critical-field confidence below this → −(target − c) × 100
+critical_field_missing: 15         # each critical field missing
+classification_target: 0.8         # page classification confidence below this → penalty per document
+low_classification: 10
+bad_file: 10                       # each failed / unsupported file
+failed_check: 15
+skipped_check: 5
+finding:                           # each finding, by severity
+  high: 20
+  medium: 10
+  low: 5
+agent_failed: 30

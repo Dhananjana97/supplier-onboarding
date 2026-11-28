@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from onboarding.infrastructure.config import Settings
 from onboarding.infrastructure.llm.client import AnthropicLLM
-from onboarding.infrastructure.llm.embeddings import VoyageEmbedder
+from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
 
 pytestmark = pytest.mark.integration
 
@@ -32,14 +32,7 @@ def test_anthropic_structured_call():
     assert out.capital.lower() == "amsterdam"
 
 
-@pytest.mark.skipif(not settings.voyage_api_key, reason="VOYAGE_API_KEY not set")
-def test_voyage_embedding_has_configured_dimensions():
-    import voyageai.error
-
-    try:
-        vector = VoyageEmbedder(settings).embed_query("supplier liability insurance minimum")
-    except voyageai.error.RateLimitError:
-        pytest.skip(
-            "Voyage rate limit (account without payment method: 3 requests / 10K tokens a minute)"
-        )
-    assert len(vector) == settings.embedding_dimensions
+@pytest.mark.skipif(not settings.openai_api_key, reason="OPENAI_API_KEY not set")
+def test_openai_embedding_has_configured_dimensions():
+    vector = OpenAIEmbedder(settings).embed_query("supplier liability insurance minimum")
+    assert len(vector) == settings.embedding_dimensions == 1536

@@ -22,7 +22,7 @@ flowchart LR
     system(["🏭 Supplier Onboarding Agent<br/>(Kestrel Components)"])
 
     llm["🧠 LLM provider<br/>(Anthropic — swappable)"]
-    embed["🔢 Embedding provider<br/>(Voyage AI)"]
+    embed["🔢 Embedding provider<br/>(OpenAI, T91)"]
     trace["📈 Tracing<br/>(LangSmith)"]
 
     supplier -.->|"email + attachments<br/>(saved as an .eml file)"| inbox
@@ -54,7 +54,7 @@ flowchart LR
 | **Drop folder** (`data/inbox/`) | Folder outside the system, mounted into it | Each supplier email as an `.eml` file (with its attachments); stands in for a mailbox in the MVP (T27, T28) | The file is moved to `processed/` or `failed/` after reading |
 | **Developer / demo** | Person (MVP only) | Copies the sample `.eml` files into the drop folder | — |
 | **LLM provider** | External service (Anthropic, swappable) | Classification, extraction, vision reading, verification reasoning, chat answers | Document text or images, prompts, tool results — IBANs redacted from text first (T71, T72); images / scans (R49b) and other personal data (R49c) not yet |
-| **Embedding provider** | External service (Voyage AI) | Vectors for policy sections, supplier records and queries | Text to embed — supplier records without bank details (D-P5c) |
+| **Embedding provider** | External service (OpenAI `text-embedding-3-small`, T91; was Voyage AI) | Vectors for policy sections, supplier records and queries | Text to embed — supplier records without bank details (D-P5c) |
 | **Tracing** | External service (LangSmith) | Trace views for the developer and the demo | Every LLM call and agent run, with IBANs already replaced by placeholders (T72) |
 
 ## Boundaries and notes
@@ -112,7 +112,7 @@ flowchart LR
     end
 
     llm["🧠 LLM provider<br/>(Anthropic)"]
-    embed["🔢 Voyage AI"]
+    embed["🔢 OpenAI embeddings"]
     trace["📈 LangSmith"]
 
     dev --> inbox
@@ -229,7 +229,7 @@ flowchart TD
     Q --> R{"Routing rules in code"}
     R -- "bank change · possible duplicate" --> R1["🔴 High risk"]
     R -- "Low confidence or findings" --> R2["🟠 Needs attention"]
-    R -- "High confidence, no findings" --> R3["🟢 Fast-track<br/>Verified – awaiting sign-off"]
+    R -- "High confidence, no high / medium findings (D-P6i)" --> R3["🟢 Fast-track<br/>Verified – awaiting sign-off"]
 
     R1 --> S["👤 Officer reviews case page<br/>evidence · findings · chat"]
     R2 --> S

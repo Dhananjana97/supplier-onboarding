@@ -1,4 +1,4 @@
-"""Phase 5 against real Postgres: KB loader and hybrid search (fake embedder; live Voyage test
+"""Phase 5 against real Postgres: KB loader and hybrid search (fake embedder; live OpenAI test
 skipped without a key), and the checks running at the end of process_request."""
 
 from datetime import date
@@ -53,7 +53,9 @@ def test_load_seeds_suppliers_and_embeds_both_kinds_once(db_session):
     assert (
         _count(db_session, KbKind.POLICY_SECTION) == 9 and _count(db_session, KbKind.SUPPLIER) == 30
     )
-    assert not any(contains_iban(t) for t in emb.texts)  # no bank details to Voyage (D-P5c)
+    assert not any(
+        contains_iban(t) for t in emb.texts
+    )  # no bank details to the embedding provider (D-P5c)
     assert all("Vandermolen" not in t or "NL47" not in t for t in emb.texts)
     second = load_kb(db_session, SpyEmbedder(), POLICY, SUPPLIERS)
     assert second == {
@@ -90,25 +92,26 @@ def test_hybrid_search_with_full_text_and_redacted_query(db_session):
     load_kb(db_session, emb, POLICY, SUPPLIERS)
     hits = search_policy(db_session, emb, "minimum insurance cover", k=3)
     # the fake embedder's vectors carry no meaning, so only the full-text side ranks here;
-    # the exact top hit is checked with live Voyage below
+    # the exact top hit is checked with live OpenAI embeddings below
     assert "§4.2" in [h.ref for h in hits] and all(h.score > 0 for h in hits)
     supplier = lookup_supplier(db_session, emb, "Vandermolen 60318274", k=3)
     assert supplier[0].title == "Vandermolen Logistics B.V."
     lookup_supplier(db_session, emb, "who holds NL61 NHVB 0417 2905 31?")
-    assert emb.texts[-1] == "who holds [IBAN_1]?"  # the query sent to Voyage is redacted
+    assert (
+        emb.texts[-1] == "who holds [IBAN_1]?"
+    )  # the query sent to the embedding provider is redacted
 
 
-@pytest.mark.skipif(not Settings().voyage_api_key, reason="needs VOYAGE_API_KEY")
-def test_live_voyage_search_finds_the_right_section_and_supplier():
-    """Searches the KB the stack's kb-load service embedded with real Voyage (3 query calls)."""
-    import voyageai.error
+@pytest.mark.skipif(not Settings().openai_api_key, reason="needs OPENAI_API_KEY")
+def test_live_search_finds_the_right_section_and_supplier():
+    """Searches the KB the stack's kb-load service embedded with OpenAI (3 query calls)."""
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
 
     from onboarding.infrastructure.config import get_settings
-    from onboarding.infrastructure.llm.embeddings import VoyageEmbedder
+    from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
 
-    emb = VoyageEmbedder(Settings())
+    emb = OpenAIEmbedder(Settings())
     engine = create_engine(get_settings().database_url)
     try:
         with Session(engine) as session:
@@ -123,10 +126,6 @@ def test_live_voyage_search_finds_the_right_section_and_supplier():
                 lookup_supplier(session, emb, "Van der Molen")[0].title
                 == "Vandermolen Logistics B.V."
             )
-    except voyageai.error.RateLimitError:
-        pytest.skip(
-            "Voyage rate limit (account without payment method: 3 requests / 10K tokens a minute)"
-        )
     finally:
         engine.dispose()
 
@@ -150,12 +149,12 @@ def test_checks_run_after_assembly_with_policy_citations(db_session, tmp_path):
         select(Finding).where(Finding.request_id == request_id, Finding.citation_ref == "§4.2")
     ).all()
     assert len(findings) == 1 and "EUR 2,500,000" in findings[0].citation_text
-    last = db_session.scalars(
+    steps = db_session.scalars(
         select(PipelineStep.step)
         .where(PipelineStep.request_id == request_id)
         .order_by(PipelineStep.started_at)
-    ).all()[-1]
-    assert last == "checks"
+    ).all()
+    assert steps[steps.index("assemble_request") + 1] == "checks"
 
 
 def _process(db_session, tmp_path, case_id, llm_cls):
@@ -189,7 +188,7 @@ def _process(db_session, tmp_path, case_id, llm_cls):
         session_factory=lambda: Session(bind=conn, join_transaction_mode="create_savepoint"),
         storage=storage, llm=RedactingLLM(llm_cls(case_id)),
         schemas=load_document_schemas(ROOT / "config/document_types"), max_workers=1,
-        today=date(2026, 11, 28),
+        today=date(2026, 11, 28), embedder=FakeEmbedder(),
     )  # fmt: skip
     db_session.expire_all()
     return dispatcher.requests[0]

@@ -1,5 +1,10 @@
 """Fixtures shared by unit and integration tests."""
 
+import os
+
+# Tests don't send traces to LangSmith unless a test turns tracing on itself (the .env may enable it)
+os.environ["LANGSMITH_TRACING"] = "false"
+
 import pytest
 
 from tests.fakes import FakeEmbedder, FakeLLM

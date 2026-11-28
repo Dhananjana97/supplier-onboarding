@@ -9,15 +9,15 @@ Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../tech
 ## Goal
 
 The knowledge base is loaded: the Supplier Onboarding Policy split by section and the supplier
-list are embedded with Voyage and stored in pgvector, and the supplier list is in the `supplier`
+list are embedded with OpenAI (T91; was Voyage) and stored in pgvector, and the supplier list is in the `supplier`
 table. A policy search returns the right section. After assembly, `process_request` runs the
 **deterministic checks in code** (R22–R25), saves a `check_result` per check, and raises a cited
 finding for each failure; checks that need the category are *skipped* when it is unknown (B34).
 
 **Privacy impact (T71, B42):** no check sends data to the LLM, and D-P5c (A, decided 28 Nov) already
-keeps bank details out of Voyage. `lookup_supplier` returns supplier rows that Phase 6 will pass to
+keeps bank details out of the embedding provider. `lookup_supplier` returns supplier rows that Phase 6 will pass to
 the agent — its output must go through redaction (T71) before reaching the LLM. Policy and
-supplier search queries sent to Voyage are redacted with the same function (T72).
+supplier search queries sent to the embedding provider are redacted with the same function (T72).
 
 Out of scope (later phases): the agent and its tools `search_policy` / `lookup_supplier`, duplicate
 and bank-change detection, confidence, routing (Phase 6). Phase 5 builds the search functions those
@@ -138,14 +138,14 @@ form), one result row per IBAN, as with D-P5k.
 ## Build notes (Sat 28 Nov)
 
 - **KB on the stack:** `kb-load` ran after migrations: supplier table seeded 30, policy 9 chunks,
-  suppliers 30 chunks; re-running reports *unchanged*. Live Voyage search: "What is the minimum
+  suppliers 30 chunks; re-running reports *unchanged*. Live Voyage search (re-run with OpenAI after T91): "What is the minimum
   cover?" → §4.2, "A supplier wants to change its bank details" → §4.3, "Van der Molen" →
   Vandermolen Logistics B.V.
 - **Checks on the stack:** case 2 (live Claude) → `mandatory_documents` fail (bank letter),
   `minimum_cover` fail (EUR 1,000,000 < EUR 2,500,000), findings cite §3 and §4.2 with the section
   text; shown on the case page. Every sample case gives the expected outcomes in the table above
   (unit test from `answers.yaml`).
-- **Voyage rate limit:** the Voyage account has no payment method, so it is limited to 3 requests
+- **Voyage rate limit (resolved 28 Nov by switching to OpenAI embeddings, T91):** the Voyage account has no payment method, so it is limited to 3 requests
   and 10K tokens a minute. The KB load fits, but back-to-back live tests (and later the Phase 6
   agent's searches) can hit it; the live Voyage tests skip with that reason instead of failing.
   Adding a payment method in the Voyage dashboard lifts it (free tokens still apply).
@@ -156,5 +156,5 @@ form), one result row per IBAN, as with D-P5k.
   `tests/unit/` folder in this repo).
 - **Tests:** `tests/test_checks.py` (every check pass / fail / skipped, expected outcomes per
   sample case), `tests/integration/test_kb_checks.py` (loader, idempotence, IBAN guard, hybrid
-  search, redacted query, live Voyage, checks in `process_request`), `test_checks_e2e.py` (live
+  search, redacted query, live embedding search, checks in `process_request`), `test_checks_e2e.py` (live
   stack), case page in `test_web_pages.py`.

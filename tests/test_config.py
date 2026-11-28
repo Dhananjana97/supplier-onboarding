@@ -38,8 +38,8 @@ def test_model_overridden_by_environment(monkeypatch):
 
 def test_embedding_defaults():
     s = Settings(_env_file=None)
-    assert s.embedding_model == "voyage-3.5"
-    assert s.embedding_dimensions == 1024
+    assert s.embedding_model == "text-embedding-3-small"
+    assert s.embedding_dimensions == 1536
 
 
 def test_tracing_settings_from_env_file_are_exported(tmp_path, clean_langsmith_env):

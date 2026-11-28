@@ -58,7 +58,7 @@ class FakeLLM:
 
 
 class FakeEmbedder:
-    def __init__(self, dimensions: int = 1024) -> None:
+    def __init__(self, dimensions: int = 1536) -> None:
         self.dimensions = dimensions
         self.calls: list[tuple[str, int]] = []
 

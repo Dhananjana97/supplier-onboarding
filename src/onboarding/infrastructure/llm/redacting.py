@@ -11,34 +11,58 @@ from pydantic import BaseModel
 
 from onboarding.domain.redaction import contains_iban, redact, restore
 from onboarding.infrastructure.config import LLMRole
-from onboarding.infrastructure.llm.client import LLM, LLMError, Message
+from onboarding.infrastructure.llm.client import LLM, LLMError, Message, ToolTurn
 
 
 class RedactionBlocked(LLMError):
     """An IBAN-shaped string survived redaction; the call is not sent."""
 
 
+def _redact_value(value: Any, mapping: dict[str, str]) -> Any:
+    if isinstance(value, str):
+        return redact(value, mapping)
+    if isinstance(value, dict):
+        return {k: _redact_value(v, mapping) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_value(v, mapping) for v in value]
+    return value
+
+
 def _redact_content(content: Any, mapping: dict[str, str]) -> Any:
+    """Text, tool-use inputs and tool results are redacted; images pass through."""
     if isinstance(content, str):
         return redact(content, mapping)
     if isinstance(content, list):
         out = []
         for block in content:
-            if isinstance(block, dict) and block.get("type") == "text":
-                block = {**block, "text": redact(block["text"], mapping)}
+            if isinstance(block, dict):
+                kind = block.get("type")
+                if kind == "text":
+                    block = {**block, "text": redact(block["text"], mapping)}
+                elif kind == "tool_use":
+                    block = {**block, "input": _redact_value(block.get("input"), mapping)}
+                elif kind == "tool_result":
+                    block = {**block, "content": _redact_content(block.get("content"), mapping)}
             out.append(block)
         return out
     return content
 
 
+def _strings(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for k, v in value.items() if k not in ("source",) for s in _strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
 def _texts(system: str, messages: list[Message]) -> list[str]:
+    """Every string that would reach the model (image data excluded)."""
     texts = [system]
     for m in messages:
-        content = m.get("content")
-        if isinstance(content, str):
-            texts.append(content)
-        elif isinstance(content, list):
-            texts += [b["text"] for b in content if isinstance(b, dict) and b.get("type") == "text"]
+        texts += _strings(m.get("content"))
     return texts
 
 
@@ -78,3 +102,16 @@ class RedactingLLM:
         if not mapping:
             return result
         return schema.model_validate(restore(result.model_dump(), mapping))
+
+    def tools(
+        self,
+        role: LLMRole,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        system: str = "",
+        max_tokens: int = 4096,
+    ) -> ToolTurn:
+        system, messages, mapping = self._prepare(system, messages)
+        turn = self._inner.tools(role, messages, tools, system=system, max_tokens=max_tokens)
+        return ToolTurn(turn.stop_reason, restore(turn.content, mapping))

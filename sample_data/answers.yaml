@@ -374,8 +374,10 @@ cases:
     summary: Registration form and insurance certificate merged into one PDF
     message_id: <case06.scheldt-onboarding@scheldtsteel.example>
     email_status: onboarding
-    queue: fast_track
-    reasons: []
+    queue: needs_attention
+    reasons:
+    - Bank details come as a CSV export from the bank portal, not a letter issued by the bank (Policy
+      §3)
     files:
     - file: Scheldt_Steel_onboarding.pdf
       status: ok

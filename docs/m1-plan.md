@@ -50,7 +50,7 @@ round-trips; one traced LLM call visible in LangSmith.
 **Acceptance criteria:** checklist in the [phase doc](phases/phase-1-foundations.md#acceptance-criteria).
 **Status:** ✅ Complete — signed off Sat 28 Nov. Compose stack,
 health page at http://localhost:8010, ping through RabbitMQ, all 13 domain tables (T56, migration
-`0002`), LLM and embedding wrappers (live Claude and Voyage calls, LangSmith trace), shared test
+`0002`), LLM and embedding wrappers (live Claude and Voyage calls, LangSmith trace; embeddings now OpenAI, T91), shared test
 fakes, README; pushed to GitHub. All acceptance boxes ticked.
 
 ### Phase 2 — Sample data ✅
@@ -132,7 +132,7 @@ and retry, normalisation, assembly, IBAN redaction (T72), basic case page; 108/1
 
 ### Phase 5 — Knowledge base and checks ✅
 **Builds:** knowledge-base loader: policy split by section + supplier records, embedded with
-Voyage, stored in pgvector; deterministic checks in code: mandatory documents for the category,
+OpenAI (T91; was Voyage), stored in pgvector; deterministic checks in code: mandatory documents for the category,
 IBAN checksum, insurance valid today and 30 days ahead, minimum cover for the category,
 name / registration number / account holder match across documents; skipped checks listed when
 the category is unknown (B34).
@@ -157,7 +157,7 @@ the category is unknown (B34).
 **Status:** ✅ Complete — signed off Sat 28 Nov. KB loader + one-shot kb-load service, hybrid search
 (vector + full-text, RRF), seven policy checks with cited findings, shown on the case page.
 
-### Phase 6 — Verification agent, confidence and routing
+### Phase 6 — Verification agent, confidence and routing ✅
 **Builds:** tool registry (T14); tools `search_policy` and `lookup_supplier`; LangGraph
 verification agent producing findings with citation + risk category (R31, R31a); duplicate
 supplier and bank-change detection; confidence score in code (T23; High ≥ 90, B26a) with
@@ -182,7 +182,11 @@ comparison stays in code.
 - [ ] Demo shown and approved
 - [ ] Committed and pushed; phase marked ✅ here
 
-**Decisions needed first:** D-P6a, D-P6b.
+**Decisions needed first:** ~~D-P6a, D-P6b~~ resolved (T88, T85).
+**Detailed plan and acceptance criteria:** [phases/phase-6-agent-confidence-routing.md](phases/phase-6-agent-confidence-routing.md).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Duplicate + bank-change detection in code, LangGraph
+agent with tools over the redacted LLM, confidence and routing in code, one LangSmith trace per request;
+embeddings switched to OpenAI (T91).
 
 ### Phase 7 — Human review and chat
 **Builds:** full case page (extracted fields with source quotes, check results, findings grouped
@@ -271,7 +275,7 @@ README draft of how to run.
 
 | ID | Phase | Question | Options |
 |---|---|---|---|
-| D-P1a | 1 | ~~Which Anthropic models~~ | Resolved: T53 (tiered), T54 (voyage-3.5, 1024) |
+| D-P1a | 1 | ~~Which Anthropic models~~ | Resolved: T53 (tiered), T54 (voyage-3.5, 1024; superseded by T91: OpenAI text-embedding-3-small, 1536) |
 | D-P1b | 1 | ~~Git and GitHub setup~~ | Resolved: T51 |
 | D-P1c | 1 | ~~Database access~~ | Resolved: T52 (SQLAlchemy 2 + Alembic) |
 | D-P1d | 1 | ~~Data model~~ | Resolved: T56 (13 tables, migration `0002`) |
@@ -282,12 +286,12 @@ README draft of how to run.
 | D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |
 | D-P4b | 4 | ~~Rendering of scanned pages for vision~~ Resolved: T73 | Resolution (DPI) and max pages per call |
 | D-P5a | 5 | ~~Retrieval~~ Resolved: T80 (hybrid, RRF) | Vector search only · hybrid (vector + keyword) for policy and supplier names |
-| D-P6a | 6 | Confidence formula | Weights of each signal, proposed at the start of Phase 6 |
-| D-P6b | 6 | Duplicate-supplier matching | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
+| D-P6a | 6 | ~~Confidence formula~~ Resolved: T88 | Weights of each signal, proposed at the start of Phase 6 |
+| D-P6b | 6 | ~~Duplicate-supplier matching~~ Resolved: T85 | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
 | D-P7a | 7 | ~~Who the officer is (for the decision log)~~ Resolved: B41 (fixed demo user) | No login, officer name chosen on the page · fixed demo user · simple login |
 | D-P8a | 8 | Visual direction for the UI | Proposed at the start of Phase 8 (e.g. a mock-up of the shell and one page) |
 | D-P8b | 8 | Officer's home page | Queues dashboard · inbox |
-| TQ11 | 4 | ~~Redaction details (T71)~~ Resolved: T72 (IBAN only, LLM wrapper fail closed, placeholder mapped back, LangSmith + Voyage covered) | — |
+| TQ11 | 4 | ~~Redaction details (T71)~~ Resolved: T72 (IBAN only, LLM wrapper fail closed, placeholder mapped back, LangSmith + embedding provider covered) | — |
 
 ## 5. Time estimate
 

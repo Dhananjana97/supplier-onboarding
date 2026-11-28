@@ -52,7 +52,7 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 ## 5. Knowledge base and verification agent
 | ID | Requirement | Stories | Milestone |
 |---|---|---|---|
-| R26 | The Supplier Onboarding Policy (split by section) and the supplier list are stored in pgvector with Voyage embeddings | US-6, US-7 | M1 |
+| R26 | The Supplier Onboarding Policy (split by section) and the supplier list are stored in pgvector with OpenAI embeddings (T91; was Voyage) | US-6, US-7 | M1 |
 | R27 | A verification agent (LangGraph) uses tools to search the policy and the supplier list | US-6, US-7 | M1 |
 | R28 | The agent checks the case against the policy rules for the supplier's category | US-6 | M1 |
 | R29 | The agent detects an existing supplier, even under a slightly different name | US-7 | M1 |

@@ -80,7 +80,7 @@ class FakeTextClient:
 def test_six_cases_with_the_expected_queues(facts):
     assert [(c.id[:2], c.expected.queue) for c in facts.cases] == [
         ("01", "fast_track"), ("02", "needs_attention"), ("03", "high_risk"), ("04", None),
-        ("05", "needs_attention"), ("06", "fast_track"),
+        ("05", "needs_attention"), ("06", "needs_attention"),
     ]  # fmt: skip
 
 

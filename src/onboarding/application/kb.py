@@ -4,7 +4,8 @@ agent wraps as tools.
 
 Privacy (T71/T72): supplier chunks carry no bank details (D-P5c); every chunk is checked with
 `contains_iban` before embedding and the load stops on a hit (P7); search queries are redacted
-before they go to Voyage, while the full-text side runs locally on the original query.
+before they go to the embedding provider (OpenAI, T91), while the full-text side runs locally
+on the original query.
 """
 
 import hashlib
@@ -130,7 +131,9 @@ def load_kb(
 def search(
     session: Session, embedder: Embedder, kind: KbKind, query: str, k: int = 5
 ) -> list[SearchHit]:
-    vector = embedder.embed_query(redact(query, {}))  # T72: Voyage never sees an IBAN
+    vector = embedder.embed_query(
+        redact(query, {})
+    )  # T72: the embedding provider never sees an IBAN
     by_vector = session.scalars(
         select(KbChunk.id)
         .where(KbChunk.kind == kind)

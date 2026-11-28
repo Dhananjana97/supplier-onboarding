@@ -86,7 +86,7 @@ crit) · `vat_number` (req, crit) · `country` ISO-2 (req, crit) · `registered_
 | 3 | Existing supplier under a slightly different name, new IBAN | Registration form (text PDF), bank letter (JPG) | **High risk** — possible duplicate + bank-detail change |
 | 4 | Not onboarding (sales pitch) | none | Email **not onboarding** + reason; no case |
 | 5 | Onboarding pack with bad files | Registration form (text PDF), insurance (text PDF), bank letter (text PDF), **corrupt PDF**, **.docx** | **Needs attention** — two "file could not be read" findings |
-| 6 | Pack with a merged PDF | **One PDF = registration form + insurance certificate**, bank letter (CSV) | 2 documents found in the PDF; **Fast-track** |
+| 6 | Pack with a merged PDF | **One PDF = registration form + insurance certificate**, bank letter (CSV) | 2 documents found in the PDF; ~~Fast-track~~ **Needs attention** — the CSV export is not a bank letter (changed 28 Nov, B43) |
 
 All accepted formats are covered (XLSX, text PDF, scanned PDF, PNG, JPG, CSV), plus corrupt and
 unsupported files, all three queues and the not-onboarding path.
@@ -106,7 +106,7 @@ All seven were approved as written (left-hand column):
 | P4 | Generator text model: `claude-sonnet-5-5`, called with the Anthropic SDK directly (the generator does not use the system's LLM wrapper) | Reuse the system wrapper (breaks "never imports" in the other direction only — allowed, but couples them) |
 | P5 | Generator dependencies (`reportlab`, `pillow`, `pyyaml`, `python-docx`) in a separate uv dependency group `samples`, so the app image doesn't carry them | Main dependencies |
 | P6 | "Scan" / "photo" look: rendered page → slight rotation (1–3°), grey background, noise, blur, JPEG artefacts; fixed random seed | Plain rendered image (too clean to be a fair vision test) |
-| P7 | Case 4 has no attachment; case 6 bank letter as CSV; case 6 lands in Fast-track | Other formats / outcomes |
+| P7 | Case 4 has no attachment; case 6 bank letter as CSV; case 6 lands in Fast-track (changed 28 Nov: Needs attention, B43) | Other formats / outcomes |
 
 ## Layout
 

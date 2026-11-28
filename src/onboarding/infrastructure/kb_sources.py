@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 from onboarding.domain.checks.base import PolicyRules
+from onboarding.domain.confidence import ConfidenceRules
 from onboarding.infrastructure.config import get_settings
 
 
@@ -35,3 +36,24 @@ def load_policy_rules(path: Path | str) -> PolicyRules:
 @lru_cache
 def get_policy_rules() -> PolicyRules:
     return load_policy_rules(get_settings().policy_rules)
+
+
+def load_confidence_rules(path: Path | str) -> ConfidenceRules:
+    data = yaml.safe_load(Path(path).read_text())
+    return ConfidenceRules(
+        high_threshold=int(data["high_threshold"]),
+        critical_field_target=float(data["critical_field_target"]),
+        critical_field_missing=int(data["critical_field_missing"]),
+        classification_target=float(data["classification_target"]),
+        low_classification=int(data["low_classification"]),
+        bad_file=int(data["bad_file"]),
+        failed_check=int(data["failed_check"]),
+        skipped_check=int(data["skipped_check"]),
+        finding={k: int(v) for k, v in data["finding"].items()},
+        agent_failed=int(data["agent_failed"]),
+    )
+
+
+@lru_cache
+def get_confidence_rules() -> ConfidenceRules:
+    return load_confidence_rules(get_settings().confidence_rules)

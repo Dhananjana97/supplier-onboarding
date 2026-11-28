@@ -28,7 +28,7 @@ from onboarding.infrastructure.models import (
     PipelineStep,
 )
 from onboarding.infrastructure.storage import LocalStorage
-from tests.fakes import FakeLLM
+from tests.fakes import FakeEmbedder, FakeLLM
 from tests.integration.test_intake_flow import FakeDispatcher
 
 pytestmark = pytest.mark.integration
@@ -51,7 +51,28 @@ class AnswerKeyLLM:
     def _texts(self, messages):
         return [b["text"] for m in messages for b in m["content"] if b.get("type") == "text"]
 
+    def _all_text(self, messages):
+        out = []
+        for m in messages:
+            c = m["content"]
+            if isinstance(c, str):
+                out.append(c)
+            else:
+                for b in c:
+                    out += [b.get("text", ""), str(b.get("input", "")), str(b.get("content", ""))]
+        return out
+
+    def tools(self, role, messages, tools, *, system="", max_tokens=0):
+        from onboarding.infrastructure.llm.client import ToolTurn
+
+        assert not any(contains_iban(t) for t in [system, *self._all_text(messages)])
+        self.calls.append("agent:tools")
+        return ToolTurn("end_turn", [{"type": "text", "text": "Nothing beyond the checks."}])
+
     def structured(self, role, messages, schema, *, system="", max_tokens=0):
+        if role == "agent":
+            assert not any(contains_iban(t) for t in [system, *self._all_text(messages)])
+            return schema(findings=[], summary="No new issues.")
         texts = self._texts(messages)
         assert not any(contains_iban(t) for t in [system, *texts]), "an IBAN reached the LLM"
         filename = re.match(r"File: (.+?)(?: \(\d+ page|\. Document type)", texts[0]).group(1)
@@ -109,7 +130,7 @@ def run(tmp_path, db_session):
         llm = llm or AnswerKeyLLM(case_id)
         assert process_request(
             request_id, session_factory=factory, storage=storage, llm=RedactingLLM(llm),
-            schemas=SCHEMAS, max_workers=1,
+            schemas=SCHEMAS, max_workers=1, embedder=FakeEmbedder(),
         )  # fmt: skip
         db_session.expire_all()
         return request_id, llm
@@ -138,7 +159,7 @@ def test_clean_case_fields_match_the_answer_key(run):
     go, session = run
     request_id, _ = go("01-clean-it-services")
     request = session.get(OnboardingRequest, request_id)
-    assert request.status is RequestStatus.PROCESSING  # D-P4l
+    assert request.status is RequestStatus.FAST_TRACK  # Phase 6 routing (was processing, D-P4l)
     assert request.supplier_category.value == "it_services"
     docs = _docs(session, request_id)
     assert [d.doc_type for d in docs] == [
@@ -194,7 +215,8 @@ def test_bad_files_are_marked_and_the_request_still_completes(run):
         s.step
         for s in session.scalars(select(PipelineStep).where(PipelineStep.request_id == request_id))
     ]
-    assert steps[-2:] == ["assemble_request", "checks"] and steps.count("read_file") == 5
+    assert steps[steps.index("assemble_request") + 1] == "checks" and steps[-1] == "routing"
+    assert steps.count("read_file") == 5
 
 
 def test_image_pages_are_stored_and_sent_as_images(run):

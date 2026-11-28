@@ -188,7 +188,7 @@ def test_supplier_round_trips(db_session):
     assert got.onboarded_on == date(2025, 3, 1)
 
 
-def test_kb_chunk_stores_1024_dim_vector_and_ranks_by_distance(db_session):
+def test_kb_chunk_stores_1536_dim_vector_and_ranks_by_distance(db_session):
     emb = FakeEmbedder()
     texts = ["insurance cover minimum", "bank account change", "restricted countries"]
     for t, v in zip(texts, emb.embed_documents(texts), strict=True):
@@ -200,7 +200,7 @@ def test_kb_chunk_stores_1024_dim_vector_and_ranks_by_distance(db_session):
         select(KbChunk).order_by(KbChunk.embedding.cosine_distance(query)).limit(1)
     )
     assert nearest.text == "bank account change"
-    assert len(nearest.embedding) == 1024
+    assert len(nearest.embedding) == 1536
 
 
 def test_kb_chunk_rejects_wrong_dimension(db_session):

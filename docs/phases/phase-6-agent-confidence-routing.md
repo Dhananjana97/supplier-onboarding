@@ -1,8 +1,7 @@
 # M1 · Phase 6 — Verification agent, confidence and routing
 
-**Status:** APPROVED Sat 28 Nov 2026 — decisions D-P6a–j and proposals P1–P6 settled with the
-user (D-P6a–j and P1–P4 one by one; P5–P6 as proposed). Not started: Build starts after Phase 5 (the agent's tools wrap Phase 5's `search_policy` /
-`lookup_supplier`; confidence and routing read Phase 4–5 results).
+**Status:** ✅ Complete — signed off Sat 28 Nov 2026. Plan approved Sat 28 Nov 2026 —
+decisions D-P6a–j and proposals P1–P6. Tasks 1–10 done; exit test passes.
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md) ·
 [business-assumptions.md](../business-assumptions.md) · flow: [architecture.md](../architecture.md).
 
@@ -28,19 +27,19 @@ account holder (D-P5c).
 Phase 6 is complete when every box is ticked.
 
 **Exit test**
-- [ ] Cases 1–3 land in Fast-track, Needs attention and High risk; cases 5 and 6 land as the Phase 2 table expects (5 → Needs attention, 6 → Fast-track)
-- [ ] Every agent finding has a citation (policy section, supplier record or document) and a risk category; a finding without a valid citation is handled per D-P6e
-- [ ] Case 3: possible duplicate supplier and bank-detail change are both found
-- [ ] Confidence score and its reasons are saved on each request; High ≥ 90
-- [ ] Unit tests show the model cannot override the routing rules
-- [ ] No IBAN reaches the agent's LLM calls or its LangSmith trace (placeholders only)
-- [ ] Each request has a LangSmith trace of the agent run, linked from the request
-- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+- [x] Cases 1–3 land in Fast-track, Needs attention and High risk; cases 5 and 6 land as the Phase 2 table expects (5 → Needs attention, 6 → Needs attention since 28 Nov, B43; was Fast-track)
+- [x] Every agent finding has a citation (policy section, supplier record or document) and a risk category; a finding without a valid citation is handled per D-P6e
+- [x] Case 3: possible duplicate supplier and bank-detail change are both found
+- [x] Confidence score and its reasons are saved on each request; High ≥ 90
+- [x] Unit tests show the model cannot override the routing rules
+- [x] No IBAN reaches the agent's LLM calls or its LangSmith trace (placeholders only)
+- [x] Each request has a LangSmith trace of the agent run, linked from the request
+- [x] `uv run pytest` and `uv run pytest -m integration` are green
 
 **Sign-off**
-- [ ] Decisions made in this phase logged (T / B rows)
-- [ ] Demo shown and approved
-- [ ] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
+- [x] Decisions made in this phase logged (T85–T90, T91 embeddings switch, B43; D-P6a/b resolved)
+- [x] Demo shown and approved (Sat 28 Nov, case 3 in Chrome)
+- [x] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## Facts from the sample data (checked 28 Nov)
 
@@ -84,7 +83,7 @@ Each row's last column records the user's choice. Logged as decision-log rows in
 | 2 Brightside | Needs attention | missing bank letter, cover below minimum |
 | 3 Van der Molen | High risk | possible duplicate (same reg / VAT number) + bank-detail change |
 | 5 Hollandia | Needs attention | two "file could not be read" findings (assembly) |
-| 6 Scheldt Steel | Fast-track | two documents from the merged PDF, all checks pass |
+| 6 Scheldt Steel | ~~Fast-track~~ **Needs attention** (B43) | two documents from the merged PDF, all checks pass; the agent flags the bank-portal CSV export as not a bank letter (§3) |
 
 ## Layout
 
@@ -109,17 +108,41 @@ config/confidence.yaml       # P3
 
 | # | Task | Files | Tests | Status |
 |---|---|---|---|---|
-| 1 | Duplicate match + bank-change detection (D-P6b code part, D-P6c) | `domain/duplicates.py`, `domain/bank_change.py` | unit: case 3 → match on reg + VAT, bank change; cases 1, 2, 5, 6 → none; name-only match | ⏳ |
-| 2 | `tools(...)` on the `LLM` interface + redaction of messages and tool results (D-P6f) | `infrastructure/llm/client.py`, `redacting.py` | unit: fake client — tool result with an IBAN reaches the model as `[IBAN_1]`; blocked call raises | ⏳ |
-| 3 | Tool registry + two tools (P1, P2) | `application/tools/*` | unit: registry finds both; outputs carry citations; no IBAN field | ⏳ |
-| 4 | Agent graph, case summary, finding validation (D-P6d/e/g/h) | `application/agent.py`, `domain/agent_findings.py` | unit: scripted fake LLM — tool loop, valid findings kept, uncited dropped, turn limit → failure finding | ⏳ |
-| 5 | Confidence (D-P6a, P3) | `domain/confidence.py`, `config/confidence.yaml` | unit: each penalty, floor, threshold 90, reasons text | ⏳ |
-| 6 | Routing (P4, D-P6i) | `domain/routing.py` | unit: rule table; **agent output saying "fast-track" / no findings cannot lift a bank-change case out of High risk** | ⏳ |
-| 7 | `verify_request` wired into `process_request`; steps (P5); request status = queue; trace URL (D-P6j) | `application/verify_request.py`, `application/process_request.py` | unit: fake LLM end to end; integration: real DB | ⏳ |
-| 8 | Inbox and basic case page show queue, confidence, reasons, trace link | `templates/*` | unit: renders | ⏳ |
-| 9 | Exit test on the sample cases (live LLM, skipped without a key): queues per the table above; case 3 both findings; no IBAN in agent trace | `tests/integration/test_verification_e2e.py` | integration | ⏳ |
-| 10 | Decision-log rows; m1-plan D-P6a/b resolved, Phase 6 links here | `docs/*.md` | — | ⏳ |
+| 1 | Duplicate match + bank-change detection (D-P6b code part, D-P6c) | `domain/duplicates.py`, `domain/bank_change.py` | unit: case 3 → match on reg + VAT, bank change; cases 1, 2, 5, 6 → none; name-only match | ✅ |
+| 2 | `tools(...)` on the `LLM` interface + redaction of messages and tool results (D-P6f) | `infrastructure/llm/client.py`, `redacting.py` | unit: fake client — tool result with an IBAN reaches the model as `[IBAN_1]`; blocked call raises | ✅ |
+| 3 | Tool registry + two tools (P1, P2) | `application/tools/*` | unit: registry finds both; outputs carry citations; no IBAN field | ✅ |
+| 4 | Agent graph, case summary, finding validation (D-P6d/e/g/h) | `application/agent.py`, `domain/agent_findings.py` | unit: scripted fake LLM — tool loop, valid findings kept, uncited dropped, turn limit → failure finding | ✅ |
+| 5 | Confidence (D-P6a, P3) | `domain/confidence.py`, `config/confidence.yaml` | unit: each penalty, floor, threshold 90, reasons text | ✅ |
+| 6 | Routing (P4, D-P6i) | `domain/routing.py` | unit: rule table; **agent output saying "fast-track" / no findings cannot lift a bank-change case out of High risk** | ✅ |
+| 7 | `verify_request` wired into `process_request`; steps (P5); request status = queue; trace URL (D-P6j) | `application/verify_request.py`, `application/process_request.py` | unit: fake LLM end to end; integration: real DB | ✅ |
+| 8 | Inbox and basic case page show queue, confidence, reasons, trace link | `templates/*` | unit: renders | ✅ |
+| 9 | Exit test on the sample cases (live LLM, skipped without a key): queues per the table above; case 3 both findings; no IBAN in agent trace | `tests/integration/test_verification_e2e.py` | integration | ✅ |
+| 10 | Decision-log rows; m1-plan D-P6a/b resolved, Phase 6 links here | `docs/*.md` | — | ✅ |
 
 ## Estimate
 
 ~3.5 h in the M1 plan; with the `tools(...)` redaction work (task 2) closer to **~4–4.25 h**.
+
+## Build notes (Sat 28 Nov)
+
+- **Live result** (all five onboarding samples, real Opus agent, 28 agent searches, no tool
+  errors): 1 Lumen → Fast-track (100) · 2 Brightside → Needs attention (20) · 3 Van der Molen →
+  High risk (0; possible duplicate on registration + VAT number, bank change NL47… → NL52…) ·
+  5 Hollandia → Needs attention (20) · 6 Scheldt Steel → Needs attention (90).
+- **Case 6 decision (B43):** the live agent flagged that case 6's bank details are a bank-portal
+  CSV export, not a letter issued by the bank (§3). The user agreed: expected queue changed from
+  Fast-track to Needs attention in `facts.yaml` / `answers.yaml` and the Phase 2 / 6 tables.
+- **Embeddings switched to OpenAI (T91):** Voyage's free tier (3 requests a minute) made the
+  agent's searches fail when several cases ran at once (one clean case even went to High risk via
+  a "search could not run" finding). Now `text-embedding-3-small`, 1536 dimensions, migration
+  `0004`, KB re-embedded.
+- **Tracing fix:** the LangSmith Anthropic wrapper traced `messages.create` but not
+  `messages.parse`, so structured calls (gate, classification, extraction, agent final answer)
+  were missing from traces since Phase 1. Both are now traced by `traceable`; image data is
+  omitted from traced inputs. A request trace now holds all its LLM calls, IBANs as placeholders.
+- **Tests:** `tests/test_verification_units.py`, `tests/integration/test_verification_flow.py`,
+  `test_verification_e2e.py` (live, incl. a trace scan for IBANs); older Phase 4/5 tests updated
+  for the new end steps. Tests switch LangSmith tracing off unless a test turns it on.
+- **Demo fix:** supplier-record citations on the case page were labelled "Policy <id>"; the toggle
+  now reads "Supplier record" / "Document" / "Policy §x" by citation kind (test in
+  `tests/test_health.py`).

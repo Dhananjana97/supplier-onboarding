@@ -19,7 +19,7 @@ DOMAIN_FORBIDDEN = {
     "psycopg",
     "pgvector",
     "anthropic",
-    "voyageai",
+    "openai",
     "langsmith",
     "langchain",
     "langchain_core",

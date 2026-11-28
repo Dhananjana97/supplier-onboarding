@@ -6,6 +6,17 @@
 <p class="muted">From {{ case.sender }} · request <span class="badge s-{{ case.status }}">{{ case.status | replace('_', ' ') }}</span>
   · supplier category: <strong>{{ case.category | replace('_', ' ') if case.category else 'unknown' }}</strong></p>
 
+{% if case.confidence is not none %}
+<div class="card">
+  <strong>Queue: <span class="badge s-{{ case.status }}">{{ case.status | replace('_', ' ') }}</span></strong>
+  {% if case.status == 'fast_track' %}<span class="muted">Verified – awaiting sign-off</span>{% endif %}
+  <ul>{% for r in case.routing_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  <strong>Confidence: {{ case.confidence }} / 100 ({{ case.confidence_level }})</strong>
+  <ul class="muted">{% for r in case.confidence_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% if case.trace_url %}<a href="{{ case.trace_url }}" target="_blank" rel="noopener">LangSmith trace ↗</a>{% endif %}
+</div>
+{% endif %}
+
 <h3>Findings</h3>
 {% if case.findings %}
 <table>
@@ -13,7 +24,7 @@
   {% for f in case.findings %}
   <tr><td><span class="badge">{{ f.risk | replace('_', ' ') }}</span></td><td>{{ f.severity }}</td>
     <td>{{ f.message }}
-      {% if f.citation_text %}<details><summary class="muted">Policy {{ f.ref }}</summary><pre class="card" style="white-space:pre-wrap;font-size:.8rem">{{ f.citation_text }}</pre></details>{% endif %}</td>
+      {% if f.citation_text %}<details><summary class="muted">{% if f.citation_kind == 'supplier' %}Supplier record{% elif f.citation_kind == 'document' %}Document {{ f.ref }}{% else %}Policy {{ f.ref }}{% endif %}</summary><pre class="card" style="white-space:pre-wrap;font-size:.8rem">{{ f.citation_text }}</pre></details>{% endif %}</td>
     <td class="muted">{{ f.source }}{% if f.ref and not f.citation_text %} · {{ f.ref }}{% endif %}</td></tr>
   {% endfor %}
 </table>

@@ -3,6 +3,7 @@
 Callers name a *role* ("gate", "classify", "extract", "agent", "chat"), never a model.
 """
 
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Protocol, TypeVar
 
@@ -24,6 +25,23 @@ class LLMRefusal(LLMError):
     """The model declined the request (stop_reason == "refusal")."""
 
 
+@dataclass(frozen=True)
+class ToolTurn:
+    """One model turn with tools available (D-P6f). `content` holds plain dicts:
+    {"type": "text", "text": ...} and {"type": "tool_use", "id": ..., "name": ..., "input": {...}}."""
+
+    stop_reason: str
+    content: list[dict[str, Any]]
+
+    @property
+    def tool_calls(self) -> list[dict[str, Any]]:
+        return [b for b in self.content if b["type"] == "tool_use"]
+
+    @property
+    def text(self) -> str:
+        return "".join(b["text"] for b in self.content if b["type"] == "text")
+
+
 class LLM(Protocol):
     def text(
         self, role: LLMRole, messages: list[Message], *, system: str = "", max_tokens: int = 4096
@@ -39,18 +57,48 @@ class LLM(Protocol):
         max_tokens: int = 16000,
     ) -> T: ...
 
+    def tools(
+        self,
+        role: LLMRole,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        system: str = "",
+        max_tokens: int = 4096,
+    ) -> ToolTurn: ...
+
+
+def _strip_images(value: Any) -> Any:
+    """Traced inputs keep text (already redacted, T72) but not image data (size; R49b gap)."""
+    if isinstance(value, dict):
+        if value.get("type") == "image":
+            return {"type": "image", "source": "[image omitted from trace]"}
+        return {k: _strip_images(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_strip_images(v) for v in value]
+    return value
+
 
 class AnthropicLLM:
     def __init__(self, settings: Settings, client: Any | None = None):
         self._settings = settings
+        traced = client is None and settings.langsmith_tracing
         if client is None:
             client = anthropic.Anthropic(api_key=settings.anthropic_api_key or None)
-            if settings.langsmith_tracing:
-                from langsmith.wrappers import wrap_anthropic
-
-                settings.export_tracing_env()  # T59: LangSmith reads only os.environ
-                client = wrap_anthropic(client)
         self._client = client
+        self._create = client.messages.create
+        self._parse = client.messages.parse
+        if traced:  # T5, D-P6j: trace create (text, tools) AND parse (structured) calls
+            from langsmith import traceable
+
+            settings.export_tracing_env()  # T59: LangSmith reads only os.environ
+            options = {
+                "run_type": "llm",
+                "process_inputs": _strip_images,
+                "metadata": {"ls_provider": "anthropic"},
+            }
+            self._create = traceable(name="anthropic.messages.create", **options)(self._create)
+            self._parse = traceable(name="anthropic.messages.parse", **options)(self._parse)
 
     def _check(self, response: Any) -> None:
         if response.stop_reason == "refusal":
@@ -64,7 +112,7 @@ class AnthropicLLM:
         kwargs: dict[str, Any] = {}
         if system:
             kwargs["system"] = system
-        response = self._client.messages.create(
+        response = self._create(
             model=self._settings.model_for(role),
             max_tokens=max_tokens,
             messages=messages,
@@ -85,7 +133,7 @@ class AnthropicLLM:
         kwargs: dict[str, Any] = {}
         if system:
             kwargs["system"] = system
-        response = self._client.messages.parse(
+        response = self._parse(
             model=self._settings.model_for(role),
             max_tokens=max_tokens,
             messages=messages,
@@ -97,6 +145,34 @@ class AnthropicLLM:
         if parsed is None:
             raise LLMError("no structured output returned")
         return parsed
+
+    def tools(
+        self,
+        role: LLMRole,
+        messages: list[Message],
+        tools: list[dict[str, Any]],
+        *,
+        system: str = "",
+        max_tokens: int = 4096,
+    ) -> ToolTurn:
+        """One turn with tool definitions ({name, description, input_schema}); the caller runs
+        the tools and sends tool_result blocks back (D-P6f)."""
+        kwargs: dict[str, Any] = {"system": system} if system else {}
+        response = self._create(
+            model=self._settings.model_for(role),
+            max_tokens=max_tokens,
+            messages=messages,
+            tools=tools,
+            **kwargs,
+        )
+        self._check(response)
+        content: list[dict[str, Any]] = []
+        for b in response.content:
+            if b.type == "text":
+                content.append({"type": "text", "text": b.text})
+            elif b.type == "tool_use":
+                content.append({"type": "tool_use", "id": b.id, "name": b.name, "input": b.input})
+        return ToolTurn(response.stop_reason, content)
 
 
 @lru_cache

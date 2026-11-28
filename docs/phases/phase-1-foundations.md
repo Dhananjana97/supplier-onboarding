@@ -18,7 +18,7 @@ LangSmith project `supplier-onboarding`.
 - [x] `docker compose up -d --build` → http://localhost:8010 shows database, RabbitMQ and worker OK
 - [x] A ping task goes through RabbitMQ to the worker
 - [x] All domain tables exist after `alembic upgrade head`; each model can be saved and read back
-- [x] One live Claude call and one Voyage embedding succeed; the Claude call appears in LangSmith
+- [x] One live Claude call and one Voyage embedding succeed (embeddings now OpenAI, T91); the Claude call appears in LangSmith
 - [x] `uv run pytest` and `uv run pytest -m integration` are green
 
 **Sign-off**
@@ -33,7 +33,7 @@ LangSmith project `supplier-onboarding`.
 
 ## How tests run (applies to every phase)
 
-- **Unit tests** — `uv run pytest` — no services needed; LLM / Voyage replaced by fakes.
+- **Unit tests** — `uv run pytest` — no services needed; LLM / embeddings replaced by fakes.
 - **Integration tests** — `docker compose up -d --build` then `uv run pytest -m integration` —
   against the real Postgres, RabbitMQ and worker; live API tests skip when a key is missing.
 - Both suites run **at the end of each phase**, before the demo and sign-off (tests are still written with the code).
@@ -47,11 +47,11 @@ LangSmith project `supplier-onboarding`.
 | 3 | Database engines (async for the app, sync for workers, psycopg 3), Alembic with first migration enabling pgvector | `src/onboarding/db.py`, `alembic.ini`, `migrations/env.py`, `migrations/versions/0001_enable_pgvector.py` | integration: pgvector installed | ✅ Done |
 | 4 | Celery on RabbitMQ (acks late, prefetch 1, no result backend, one queue) + `ping` task | `src/onboarding/worker/celery_app.py`, `src/onboarding/worker/tasks.py` | unit: ping runs locally · integration: ping reaches a worker | ✅ Done |
 | 5 | FastAPI app: status page + `/health` (database, broker, worker count) | `src/onboarding/web/app.py`, `web/health.py`, `web/templates/` | unit: `tests/test_health.py` (3) · integration: `/health` all up | ✅ Done |
-| 6 | LLM wrapper (role → model, text + structured output, refusal / cut-off errors, LangSmith wrap) and Voyage embedder (batching, dimension check) | `src/onboarding/llm/client.py`, `llm/embeddings.py` | unit: `tests/test_llm.py` (9) · integration: live call + embedding (skip without key) | ✅ Done |
+| 6 | LLM wrapper (role → model, text + structured output, refusal / cut-off errors, LangSmith wrap) and Voyage embedder (batching, dimension check; replaced by the OpenAI embedder, T91) | `src/onboarding/llm/client.py`, `llm/embeddings.py` | unit: `tests/test_llm.py` (9) · integration: live call + embedding (skip without key) | ✅ Done |
 | 6a | Code layers (T55): `domain/` (pure rules), `application/` (use cases), `infrastructure/` (config, db, llm), `web/` and `worker/` thin; architecture test enforcing the import rules | `src/onboarding/{domain,application,infrastructure}/` | unit: `tests/test_architecture.py` (3) | ✅ Done |
 | 7 | **Data model** — status enums and value types in `domain/`; — SQLAlchemy ORM models for every table below in `infrastructure/`, migration `0002` | `src/onboarding/domain/enums.py`, `src/onboarding/infrastructure/models.py`, `migrations/versions/0002_domain_tables.py` | unit: enum values match the status table in architecture.md · integration: migration up/down; save + read each model; unique Message-ID enforced; vector column accepts 1024 dims | ✅ Done — `tests/integration/test_models.py` (8), `test_migrations.py` (2: down/up, no drift from the models) |
 | 8 | Test fixtures: transactional DB session per test (rolled back), fake LLM and fake embedder shared by all tests | `tests/conftest.py`, `tests/fakes.py`, `tests/integration/conftest.py` | unit: `tests/test_fakes.py` (4) · used by task 7 tests. Integration DB is a separate `onboarding_test` database (T58) | ✅ Done |
-| 9 | Live check with keys: one Claude call, one embedding, trace visible in LangSmith | `.env` (local only) | integration: `tests/integration/test_providers.py` | ✅ Done — Claude + Voyage calls pass; a traced Claude call appears in LangSmith project `supplier-onboarding` (Sat 28 Nov) |
+| 9 | Live check with keys: one Claude call, one embedding, trace visible in LangSmith | `.env` (local only) | integration: `tests/integration/test_providers.py` | ✅ Done — Claude + Voyage (now OpenAI, T91) calls pass; a traced Claude call appears in LangSmith project `supplier-onboarding` (Sat 28 Nov) |
 | 10 | README "How to run" section (start, URLs, tests) | `README.md` | — | ✅ Done |
 | 11 | First commit and push to `Dhananjana97/supplier-onboarding` | — | full suite green before commit | ✅ Done (891a6cf, merged with GitHub initial commit in aecfaa0) |
 

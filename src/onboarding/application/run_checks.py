@@ -1,6 +1,6 @@
 """run_checks: the request's extracted values → the seven checks (D-P5f) → a check_result per
 row and a finding with its policy citation for every failure (D-P5l); live-view step `checks`
-(P6). The request stays *processing* afterwards (Phase 6 routes it)."""
+(P6). Verification and routing follow (Phase 6)."""
 
 import uuid
 from datetime import date
@@ -74,5 +74,5 @@ def run_checks(
                 ))  # fmt: skip
         detail["today"] = today.isoformat()
         detail["results"] = [f"{r.check_name}: {r.outcome.value}" for r in rows]
-        detail["note"] = "Agent, confidence and routing come in Phase 6"
+        detail["note"] = "Verification, confidence and routing follow"
     return saved

@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     gate_config: str = "config/gate.yaml"  # P5
     officer_name: str = "Demo Officer"  # D-P3i: fixed demo user, no login
     policy_rules: str = "config/policy_rules.yaml"  # P3 (Phase 5)
+    confidence_rules: str = "config/confidence.yaml"  # P3 (Phase 6)
     kb_policy_path: str = "sample_data/policy/supplier-onboarding-policy.md"  # D-P5e
     kb_suppliers_csv: str = "sample_data/suppliers.csv"  # D-P5e: first-load seed only
     watch_interval_seconds: float = 1.0  # D-P3b
@@ -51,10 +52,10 @@ class Settings(BaseSettings):
     llm_model_agent: str = "claude-opus-5-5"
     llm_model_chat: str = "claude-opus-5-5"
 
-    # Embeddings (T7, T54)
-    voyage_api_key: str | None = None
-    embedding_model: str = "voyage-3.5"
-    embedding_dimensions: int = 1024
+    # Embeddings (T7, T91: OpenAI text-embedding-3-small at its native 1536 dimensions)
+    openai_api_key: str | None = None
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536
 
     # Tracing (T5). The LangSmith library reads only real environment variables, so these are
     # copied there by export_tracing_env() (T59) — that makes values from `.env` work outside

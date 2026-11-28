@@ -34,3 +34,15 @@ def test_ping_task_runs_locally():
     from onboarding.worker.tasks import ping
 
     assert ping.apply(args=["hello"]).get() == "pong: hello"
+
+
+def test_case_page_labels_citations_by_kind():
+    from onboarding.web.app import templates
+
+    finding = {"risk": "duplicate_supplier", "severity": "high", "message": "m", "source": "check",
+               "ref": "a6b1", "citation_kind": "supplier", "citation_text": "Vandermolen Logistics B.V."}  # fmt: skip
+    case = {"id": "x", "email_id": "y", "subject": "s", "sender": "a@b", "status": "high_risk",
+            "category": None, "confidence": None, "files": [], "checks": [],
+            "findings": [finding, {**finding, "citation_kind": "policy", "ref": "§5"}]}  # fmt: skip
+    html = templates.get_template("request.html").render(case=case, request=None)
+    assert "Supplier record" in html and "Policy §5" in html and "Policy a6b1" not in html

@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from onboarding.infrastructure.config import Settings
 from onboarding.infrastructure.llm.client import AnthropicLLM, LLMError, LLMRefusal
-from onboarding.infrastructure.llm.embeddings import VoyageEmbedder
+from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
 
 
 class Answer(BaseModel):
@@ -73,38 +73,58 @@ def test_missing_structured_output_raises():
         llm.structured("extract", [{"role": "user", "content": "q"}], Answer)
 
 
-class FakeVoyage:
+class FakeOpenAIEmbeddings:
     def __init__(self, dims):
         self.dims = dims
         self.calls: list[dict] = []
 
-    def embed(self, texts, **kwargs):
-        self.calls.append({"n": len(texts), **kwargs})
-        return SimpleNamespace(embeddings=[[0.0] * self.dims for _ in texts])
+    def create(self, *, model, input, dimensions):
+        self.calls.append({"n": len(input), "model": model, "dimensions": dimensions})
+        data = [SimpleNamespace(index=i, embedding=[0.0] * self.dims) for i in range(len(input))]
+        return SimpleNamespace(data=list(reversed(data)))  # out of order on purpose
 
 
-def test_embed_documents_batches_and_sets_dimensions():
-    fake = FakeVoyage(1024)
-    emb = VoyageEmbedder(Settings(_env_file=None), client=fake)
-    vectors = emb.embed_documents([f"t{i}" for i in range(300)])
-    assert len(vectors) == 300
-    assert [c["n"] for c in fake.calls] == [128, 128, 44]
-    assert all(c["input_type"] == "document" and c["output_dimension"] == 1024 for c in fake.calls)
+def _embedder(dims=1536):
+    fake = FakeOpenAIEmbeddings(dims)
+    return OpenAIEmbedder(Settings(_env_file=None), client=SimpleNamespace(embeddings=fake)), fake
 
 
-def test_embed_query_uses_query_input_type():
-    fake = FakeVoyage(1024)
-    VoyageEmbedder(Settings(_env_file=None), client=fake).embed_query("q")
-    assert fake.calls[0]["input_type"] == "query"
+def test_embed_documents_batches_and_sets_model_and_dimensions():
+    emb, fake = _embedder()
+    vectors = emb.embed_documents([f"t{i}" for i in range(600)])
+    assert len(vectors) == 600
+    assert [c["n"] for c in fake.calls] == [256, 256, 88]
+    assert all(
+        c["model"] == "text-embedding-3-small" and c["dimensions"] == 1536 for c in fake.calls
+    )
+
+
+def test_embed_query_returns_one_vector():
+    emb, _ = _embedder()
+    assert len(emb.embed_query("q")) == 1536
 
 
 def test_wrong_dimension_is_rejected():
-    emb = VoyageEmbedder(Settings(_env_file=None), client=FakeVoyage(512))
+    emb, _ = _embedder(dims=512)
     with pytest.raises(ValueError):
         emb.embed_query("q")
 
 
 def test_empty_document_list():
-    assert (
-        VoyageEmbedder(Settings(_env_file=None), client=FakeVoyage(1024)).embed_documents([]) == []
-    )
+    emb, fake = _embedder()
+    assert emb.embed_documents([]) == [] and fake.calls == []
+
+
+def test_traced_inputs_drop_image_data_but_keep_text():
+    from onboarding.infrastructure.llm.client import _strip_images
+
+    msg = {"messages": [{"role": "user", "content": [
+        {"type": "text", "text": "[IBAN_1]"},
+        {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "AAAA"}},
+    ]}]}  # fmt: skip
+    out = _strip_images(msg)
+    assert out["messages"][0]["content"][0] == {"type": "text", "text": "[IBAN_1]"}
+    assert out["messages"][0]["content"][1] == {
+        "type": "image",
+        "source": "[image omitted from trace]",
+    }

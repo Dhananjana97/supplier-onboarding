@@ -36,7 +36,7 @@ from onboarding.domain.enums import (
 )
 from onboarding.infrastructure.db import Base
 
-EMBEDDING_DIMENSIONS = 1024  # T54 — changing it needs a migration
+EMBEDDING_DIMENSIONS = 1536  # T91 (OpenAI text-embedding-3-small) — changing it needs a migration
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
 

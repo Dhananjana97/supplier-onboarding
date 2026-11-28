@@ -36,5 +36,5 @@ def test_fake_embedder_is_deterministic_normalised_and_sized(fake_embedder):
     a1, a2 = fake_embedder.embed_documents(["alpha", "alpha"])
     b = fake_embedder.embed_query("beta")
     assert a1 == a2 and a1 != b
-    assert len(b) == 1024
+    assert len(b) == 1536
     assert abs(sum(x * x for x in a1) - 1.0) < 1e-9

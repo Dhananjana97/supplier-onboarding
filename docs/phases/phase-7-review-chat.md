@@ -23,7 +23,7 @@ Later); login (B41: fixed demo officer).
 **Privacy (T71, T72, B42):** chat questions, case context, history and tool results go through
 `RedactingLLM` like every other call. The model answers with `[IBAN_n]`; code puts the real IBAN
 back before the officer sees it (D-P7g). New supplier chunks embedded at approval pass the P7
-loader guard from Phase 5 (no IBAN to Voyage).
+loader guard from Phase 5 (no IBAN to the embedding provider).
 
 ## Acceptance criteria
 
@@ -57,7 +57,7 @@ logged as decision-log rows in task 9.
 | D-P7c | When a note is required | **A** required for reject, correct, and approving a **High risk** case (the note records e.g. the phone verification §4.3 asks for); optional for approving Fast-track / Needs attention · **B** required for every decision · **C** only for reject (as R41 says) | **Decided 28 Nov: A** — R42 "why" where it matters, no friction on clean cases |
 | D-P7d | Which fields can be corrected, and when | **A** any extracted field, including one that was null; only while the request is open (not approved / rejected); original value kept (B35) · **B** only fields that have a value | **Decided 28 Nov: A** — a missed value is the most common thing to fix |
 | D-P7e | What approval does to the supplier list when the request matched an existing supplier (D-P6b code match, e.g. case 3) | **A** update that supplier's record (new IBAN / account holder, name), keep the old values in the decision note; no new row · **B** always add a new supplier row · **C** the officer chooses at approval: "same company — update" or "different company — add new" | **Decided 28 Nov: A** — B leaves a real duplicate in the list; C adds a step and a form. Agent-only name matches (no code match) → new row |
-| D-P7f | What happens if embedding the new supplier (Voyage) fails at approval | **A** the approval and supplier row are saved; the KB chunk is retried by the next `kb load` (which also embeds suppliers missing a chunk); a step / log line records it · **B** the whole approval fails and nothing is saved | **Decided 28 Nov: A** — the officer's decision must not depend on an outside service |
+| D-P7f | What happens if embedding the new supplier (OpenAI, T91) fails at approval | **A** the approval and supplier row are saved; the KB chunk is retried by the next `kb load` (which also embeds suppliers missing a chunk); a step / log line records it · **B** the whole approval fails and nothing is saved | **Decided 28 Nov: A** — the officer's decision must not depend on an outside service |
 
 ### Chat
 
@@ -102,7 +102,7 @@ src/onboarding/
 |---|---|---|---|---|
 | 1 | Approval rule + note rule (D-P7b/c) | `domain/review.py` | unit: rule table — missing document, form missing, High risk without note | ⏳ |
 | 2 | Review use cases (P1, P2, D-P7d) | `application/review.py` | unit: each action writes a decision row with officer; final states refuse further actions; correction keeps the original | ⏳ |
-| 3 | Approval → supplier list + KB (D-P7e/f) | `application/review.py`, `application/kb.py` | unit: new supplier inserted + chunk; matched supplier updated, old values in note; Voyage failure → approval saved, chunk added by next `kb load` · integration: real DB | ⏳ |
+| 3 | Approval → supplier list + KB (D-P7e/f) | `application/review.py`, `application/kb.py` | unit: new supplier inserted + chunk; matched supplier updated, old values in note; embedding failure → approval saved, chunk added by next `kb load` · integration: real DB | ⏳ |
 | 4 | Review endpoints + full case page content (P3, P5) | `web/review.py`, `templates/request.html` | unit: page shows every section; disabled approve with reason; correction shown next to original | ⏳ |
 | 5 | Streaming method + placeholder-safe restore (D-P7g) | `infrastructure/llm/*`, `domain/stream_restore.py` | unit: `[IBAN_1]` split over chunks restored; text before `[` not delayed; fake client never sees an IBAN | ⏳ |
 | 6 | Chat use case: graph reuse, history, citation check (P4, D-P7i/j) | `application/chat.py` | unit: scripted fake LLM — tool call, valid / invalid citations, history cap | ⏳ |

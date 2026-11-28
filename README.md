@@ -3,10 +3,11 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–5 built: the running stack, sample data, email intake with the
-> onboarding gate, inbox and live view, reading / classifying / extracting every attachment (IBANs
-> are redacted before any Claude call), the knowledge base (policy + supplier list, hybrid search)
-> and seven policy checks with cited findings. The verification agent and routing come next.
+> **Status:** M1 Phases 1–6 built: email intake with the onboarding gate, reading / classifying /
+> extracting every attachment (IBANs redacted before any Claude call), the knowledge base and seven
+> policy checks, duplicate and bank-change detection, a LangGraph verification agent with tools,
+> confidence in code and routing to Fast-track / Needs attention / High risk. Officer review and
+> chat come next.
 > Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
@@ -17,14 +18,14 @@ scored and routed onboarding request for an officer to sign off.
    ```bash
    cp .env.example .env
    ```
-   `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` are needed for the LLM steps.
+   `ANTHROPIC_API_KEY` (Claude) and `OPENAI_API_KEY` (embeddings) are needed for the LLM steps.
    `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` turns on tracing.
 2. Start everything (app, Celery worker, intake watcher, RabbitMQ, Postgres with pgvector):
    ```bash
    docker compose up -d --build
    ```
    The app runs database migrations on start, and the one-shot `kb-load` service loads the
-   policy and the supplier list into the knowledge base (needs `VOYAGE_API_KEY`; safe to re-run:
+   policy and the supplier list into the knowledge base (needs `OPENAI_API_KEY`; safe to re-run:
    `docker compose run --rm kb-load`).
 
 | What | Where |
@@ -49,8 +50,9 @@ cp sample_data/emails/01-clean-it-services.eml data/inbox/
 Within a few seconds it appears in the inbox. Open it to watch the pipeline live: received →
 gate (rules, or Claude when unclear) → request created → attachments stored → each file read,
 pages classified, documents extracted → request assembled. *open case* shows the extracted fields
-with their source quotes, the policy check results and the findings with the policy section
-they come from.
+with their source quotes, the policy check results, the findings with the policy section or
+supplier record they come from, the queue with its reasons, the confidence score with every
+penalty, and a link to the LangSmith trace of the whole run.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
 
@@ -67,7 +69,7 @@ uv run pytest
 ```
 
 Integration tests (against the running Compose stack; they use a separate `onboarding_test`
-database, and the live Claude / Voyage tests skip when a key is missing):
+database, and the live Claude / OpenAI tests skip when a key is missing):
 
 ```bash
 uv run pytest -m integration

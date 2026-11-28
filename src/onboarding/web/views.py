@@ -15,6 +15,11 @@ STEP_LABELS = {
     "extract": "Fields extracted",
     "assemble_request": "Request assembled",
     "checks": "Policy checks run",
+    "duplicate_check": "Existing supplier check",
+    "bank_change_check": "Bank-detail change check",
+    "agent": "Verification agent",
+    "confidence": "Confidence scored",
+    "routing": "Routed to a queue",
     "received": "Email received and saved",
     "gate": "Is it an onboarding request?",
     "officer_decision": "Officer decision",
@@ -42,6 +47,7 @@ def inbox_rows(session: Session, limit: int = 200) -> list[dict[str, Any]]:
             "gate_method": e.gate_method.value if e.gate_method else None,
             "request_status": r.status.value if r else None,
             "request_id": r.id if r else None,
+            "confidence": r.confidence_score if r else None,
         }
         for e, r in rows
     ]
@@ -182,6 +188,11 @@ def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | No
         "sender": email.from_address,
         "status": request.status.value,
         "category": request.supplier_category.value if request.supplier_category else None,
+        "confidence": request.confidence_score,
+        "confidence_level": request.confidence_level.value if request.confidence_level else None,
+        "confidence_reasons": request.confidence_reasons or [],
+        "trace_url": request.langsmith_trace_url,
+        "routing_reasons": _routing_reasons(session, request_id),
         "files": files,
         "findings": [
             {
@@ -204,3 +215,12 @@ def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | No
             )
         ],
     }
+
+
+def _routing_reasons(session: Session, request_id: uuid.UUID) -> list[str]:
+    row = session.scalar(
+        select(PipelineStep)
+        .where(PipelineStep.request_id == request_id, PipelineStep.step == "routing")
+        .order_by(PipelineStep.started_at.desc())
+    )
+    return (row.detail or {}).get("reasons", []) if row else []

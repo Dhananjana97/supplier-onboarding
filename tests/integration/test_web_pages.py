@@ -14,7 +14,7 @@ from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.models import Decision, OnboardingRequest
 from onboarding.infrastructure.storage import LocalStorage
 from onboarding.web import app as app_module
-from tests.fakes import FakeLLM
+from tests.fakes import FakeEmbedder, FakeLLM
 from tests.integration.test_intake_flow import FakeDispatcher
 
 pytestmark = pytest.mark.integration
@@ -129,6 +129,7 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
         llm=RedactingLLM(AnswerKeyLLM("05-bad-files")),
         schemas=load_document_schemas(ROOT / "config" / "document_types"),
         max_workers=1,
+        embedder=FakeEmbedder(),
     )
     page = web["client"].get(f"/requests/{request_id}")
     assert page.status_code == 200

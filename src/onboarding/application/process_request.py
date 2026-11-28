@@ -1,11 +1,14 @@
 """process_request: claim → every attachment read, classified, grouped and extracted, files in
-parallel threads (D-P4j) → assembly (D-P4k) → deterministic checks (Phase 5). A file that fails
-counts as done (T45). The request stays *processing* until Phase 6 routes it (D-P4l)."""
+parallel threads (D-P4j) → assembly (D-P4k) → deterministic checks (Phase 5) → verification
+(Phase 6). A file that fails
+counts as done (T45). Then checks, verification and routing set the request's queue."""
 
+import contextvars
 import logging
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import date
 
 from sqlalchemy import select
@@ -17,8 +20,10 @@ from onboarding.application.reading import read_attachment
 from onboarding.application.requests import claim_request
 from onboarding.application.run_checks import run_checks
 from onboarding.application.steps import step
+from onboarding.application.verify_request import verify_request
 from onboarding.domain.assembly import DocInfo, FileInfo, assemble
 from onboarding.domain.checks.base import PolicyRules
+from onboarding.domain.confidence import ConfidenceRules
 from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import (
     AttachmentStatus,
@@ -27,8 +32,9 @@ from onboarding.domain.enums import (
     DocumentStatus,
     FindingSource,
 )
-from onboarding.infrastructure.kb_sources import get_policy_rules
+from onboarding.infrastructure.kb_sources import get_confidence_rules, get_policy_rules
 from onboarding.infrastructure.llm.client import LLM
+from onboarding.infrastructure.llm.embeddings import Embedder, get_embedder
 from onboarding.infrastructure.models import (
     Attachment,
     Document,
@@ -130,7 +136,7 @@ def _assemble(session: Session, request: OnboardingRequest, schemas) -> None:
             result.supplier_category.value if result.supplier_category else None
         )
         detail["findings"] = [f.message for f in result.findings]
-        detail["note"] = "Checks follow; agent and routing come in Phase 6"
+        detail["note"] = "Checks, verification and routing follow"
 
 
 def process_request(
@@ -143,9 +149,12 @@ def process_request(
     max_workers: int = 4,
     rules: PolicyRules | None = None,
     today: date | None = None,
+    embedder: Embedder | None = None,
+    confidence_rules: ConfidenceRules | None = None,
 ) -> bool:
     """Returns False when the request was already claimed (a repeated message).
-    After assembly the deterministic checks run (Phase 5); `today` is fixed by tests."""
+    After assembly: checks (Phase 5), then verification, confidence and routing (Phase 6).
+    The whole run is one LangSmith trace whose URL is saved on the request (D-P6j)."""
     with session_factory() as session:
         if not claim_request(session, request_id):
             return False
@@ -157,21 +166,54 @@ def process_request(
             .order_by(Attachment.created_at)
         ).all()
 
-    def work(attachment_id: uuid.UUID) -> None:
-        _process_file(
-            attachment_id, email_id, session_factory=session_factory, storage=storage, llm=llm,
-            schemas=schemas,
-        )  # fmt: skip
+    with _trace(request_id) as trace_url:
+        if trace_url:
+            with session_factory() as session:
+                session.get(OnboardingRequest, request_id).langsmith_trace_url = trace_url
+                session.commit()
 
-    if max_workers > 1:
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            list(pool.map(work, attachment_ids))
-    else:
-        for attachment_id in attachment_ids:
-            work(attachment_id)
+        def work(attachment_id: uuid.UUID) -> None:
+            _process_file(
+                attachment_id, email_id, session_factory=session_factory, storage=storage,
+                llm=llm, schemas=schemas,
+            )  # fmt: skip
 
-    with session_factory() as session:
-        _assemble(session, session.get(OnboardingRequest, request_id), schemas)
-    with session_factory() as session:
-        run_checks(session, request_id, rules or get_policy_rules(), today)
+        if max_workers > 1:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                # copy the trace context into each thread so its calls nest under the root
+                futures = [
+                    pool.submit(contextvars.copy_context().run, work, a) for a in attachment_ids
+                ]
+                for f in futures:
+                    f.result()
+        else:
+            for attachment_id in attachment_ids:
+                work(attachment_id)
+
+        with session_factory() as session:
+            _assemble(session, session.get(OnboardingRequest, request_id), schemas)
+        with session_factory() as session:
+            run_checks(session, request_id, rules or get_policy_rules(), today)
+        with session_factory() as session:
+            verify_request(
+                session, request_id, llm=llm, embedder=embedder or get_embedder(),
+                confidence_rules=confidence_rules or get_confidence_rules(), schemas=schemas,
+            )  # fmt: skip
     return True
+
+
+@contextmanager
+def _trace(request_id: uuid.UUID):
+    """One root LangSmith run for the whole request when tracing is on; yields its URL."""
+    from langsmith import trace
+    from langsmith.utils import tracing_is_enabled
+
+    if not tracing_is_enabled():
+        yield None
+        return
+    with trace("process_request", run_type="chain", inputs={"request_id": str(request_id)}) as run:
+        try:
+            url = run.get_url()
+        except Exception:  # noqa: BLE001 - a missing link must not stop processing
+            url = None
+        yield url

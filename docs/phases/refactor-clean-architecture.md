@@ -40,6 +40,7 @@ changes: the test suite, the replay recordings and the accuracy result come out 
 | D-R7 | Gmail poller (added after the plan) | **`presentation/intake/gmail_poller.py`**, next to the folder watcher: both are ways an email enters |
 | D-R8 | IMAP adapter + `MailboxClient` | Adapter → **`infrastructure/mailbox/imap.py`**; `MailboxClient` → **`domain/interfaces/mailbox.py`** (step 2) |
 | D-R9 | Eval code in step 1 | **Move all of it in step 1**: CLI → `presentation/cli/eval.py`, `accuracy` / `runner` / `collect` → `application/evaluation/`; `collect.py` keeps its SQL until step 6 |
+| D-R10 | How entity changes are saved | **Explicit `add()` / `update()`** on each repository; the use case changes the dataclass, calls `update()`, then `uow.commit()`; mapping in `mappers.py` (step 4) |
 
 ## Proposed folder architecture
 
@@ -222,7 +223,7 @@ Each step ends green (`uv run pytest`) before the next starts.
 |---|---|---|
 | 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. `web/views.py` sits at `presentation/web/views.py` until step 6; `dependencies.py` holds templates, session factory and dispatcher (no `Depends()` yet, step 5); architecture test now also stops `infrastructure/` importing `presentation/`. Dockerfile and CI needed no change |
 | 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. Also `MailboxClient` → `domain/interfaces/mailbox.py`, IMAP adapter → `infrastructure/mailbox/imap.py` (D-R8), `LLMRole` → `domain/interfaces/llm.py`. `exceptions.py` holds the errors adapters raise and use cases catch (`LLMError`, `LLMRefusal`, `ReadError`, `EmlError`, `MailboxError`); use-case errors (`ReviewError`, `NotFlagged`, `ChatError`) wait for step 5. `DocumentReader` / `EmlParser` are defined but not yet injected (step 5) |
-| 3 | Domain entities + repository and unit-of-work interfaces | ⏳ |
+| 3 | Domain entities + repository and unit-of-work interfaces | ✅ 28 Nov — 14 entities in 9 files; 9 repository interfaces + `UnitOfWork`; `DuplicateEmail` added to `exceptions.py` (replaces catching `IntegrityError` in intake). KB search left out of the repository: it is a read-model query (D-R3, step 6). Test checks each entity against its table. 342 unit + 81 integration green |
 | 4 | `infrastructure/database/`: connection, models, mappers, SqlAlchemy repositories, unit of work | ⏳ |
 | 5 | Rewire use cases one by one (intake → gate → create request → stages → verify → review → flagged → chat → load KB), tests after each | ⏳ |
 | 6 | Read-model queries for the pages and the eval collector; `view_helpers.py` | ⏳ |

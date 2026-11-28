@@ -22,3 +22,7 @@ class EmlError(ValueError):
 
 class MailboxError(RuntimeError):
     """A mailbox command failed (the server's reply is in the message; no credentials)."""
+
+
+class DuplicateEmail(Exception):
+    """An email with the same Message-ID is already stored (it arrived twice at the same moment)."""

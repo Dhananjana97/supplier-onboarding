@@ -45,18 +45,24 @@ def _summarise(result: Any) -> list[dict[str, Any]]:
     ]
 
 
-def run_agent(
-    case_summary: str, llm: LLM, tools: dict[str, Tool], context: ToolContext
-) -> AgentRun:
-    system = prompt("agent")
+def run_tool_loop(
+    messages: list[dict[str, Any]],
+    system: str,
+    llm: LLM,
+    tools: dict[str, Tool],
+    context: ToolContext,
+    role: str = "agent",
+) -> AgentState:
+    """The shared graph (P4: one graph, two prompts): model node → tool node → loop, at most
+    MAX_TURNS model turns. Raises AgentFailed on an error or the turn limit."""
     definitions = [t.definition() for t in tools.values()]
 
     def model_node(state: AgentState) -> AgentState:
-        turn = llm.tools("agent", state["messages"], definitions, system=system, max_tokens=4000)
-        messages = [*state["messages"], {"role": "assistant", "content": turn.content}]
+        turn = llm.tools(role, state["messages"], definitions, system=system, max_tokens=4000)
+        new_messages = [*state["messages"], {"role": "assistant", "content": turn.content}]
         turns = state["turns"] + 1
         over = bool(turn.tool_calls) and turns >= MAX_TURNS
-        return {**state, "messages": messages, "turns": turns, "over_limit": over}
+        return {**state, "messages": new_messages, "turns": turns, "over_limit": over}
 
     def tool_node(state: AgentState) -> AgentState:
         results, log = [], list(state["tool_log"])
@@ -94,21 +100,21 @@ def run_agent(
     graph.set_entry_point("model")
     graph.add_conditional_edges("model", after_model, {"tools": "tools", "done": END, "limit": END})
     graph.add_edge("tools", "model")
-    app = graph.compile()
-
-    start: AgentState = {
-        "messages": [{"role": "user", "content": case_summary}],
-        "turns": 0,
-        "tool_log": [],
-        "over_limit": False,
-    }
+    start: AgentState = {"messages": messages, "turns": 0, "tool_log": [], "over_limit": False}
     try:
-        state = app.invoke(start, {"recursion_limit": MAX_TURNS * 2 + 2})
+        state = graph.compile().invoke(start, {"recursion_limit": MAX_TURNS * 2 + 2})
     except Exception as e:
         raise AgentFailed(f"{type(e).__name__}: {e}") from e
     if state["over_limit"]:
         raise AgentFailed(f"stopped after {MAX_TURNS} model turns without a final answer")
+    return state
 
+
+def run_agent(
+    case_summary: str, llm: LLM, tools: dict[str, Tool], context: ToolContext
+) -> AgentRun:
+    system = prompt("agent")
+    state = run_tool_loop([{"role": "user", "content": case_summary}], system, llm, tools, context)
     final_request = {
         "role": "user",
         "content": "Give your final answer now: the new findings (or none) and a short summary.",

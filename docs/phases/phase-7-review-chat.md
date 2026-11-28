@@ -1,8 +1,7 @@
 # M1 · Phase 7 — Human review and chat
 
-**Status:** APPROVED Sat 28 Nov 2026 — decisions D-P7b–j and proposals P1–P5 settled (user chose
-the proposed option for every row). Not started: Build starts after Phase 6 (review acts on routed requests; chat reuses the Phase 6
-tools and agent graph).
+**Status:** ✅ Complete — signed off Sat 28 Nov 2026. Plan approved Sat 28 Nov 2026 —
+decisions D-P7b–j and proposals P1–P5. Tasks 1–9 done; exit test passes.
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md) ·
 [business-assumptions.md](../business-assumptions.md) · flow: [architecture.md](../architecture.md).
 
@@ -30,19 +29,19 @@ loader guard from Phase 5 (no IBAN to the embedding provider).
 Phase 7 is complete when every box is ticked.
 
 **Exit test**
-- [ ] The case page shows fields with source quotes, check results, findings by risk category, confidence + reasons, queue and LangSmith link
-- [ ] An officer approves one demo case, corrects a field in another and rejects the third
-- [ ] Each decision is logged with who, when and why; the original value is kept next to a correction
-- [ ] Approval adds (or updates, per D-P7e) the supplier in the supplier list and the knowledge base
-- [ ] Approval is refused while a mandatory document is missing (B18) — per D-P7b
-- [ ] The chat answers "why is this High risk?" with citations, streamed
-- [ ] No IBAN reaches the chat's LLM calls or trace; the officer sees real values
-- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+- [x] The case page shows fields with source quotes, check results, findings by risk category, confidence + reasons, queue and LangSmith link
+- [x] An officer approves one demo case, corrects a field in another and rejects the third
+- [x] Each decision is logged with who, when and why; the original value is kept next to a correction
+- [x] Approval adds (or updates, per D-P7e) the supplier in the supplier list and the knowledge base
+- [x] Approval is refused while a mandatory document is missing (B18) — per D-P7b
+- [x] The chat answers "why is this High risk?" with citations, streamed
+- [x] No IBAN reaches the chat's LLM calls or trace; the officer sees real values
+- [x] `uv run pytest` and `uv run pytest -m integration` are green
 
 **Sign-off**
-- [ ] Decisions made in this phase logged (T / B rows)
-- [ ] Demo shown and approved
-- [ ] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
+- [x] Decisions made in this phase logged (T92–T96)
+- [x] Demo shown and approved (Sat 28 Nov, in Chrome)
+- [x] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## Decisions settled for this phase (Sat 28 Nov)
 
@@ -100,15 +99,15 @@ src/onboarding/
 
 | # | Task | Files | Tests | Status |
 |---|---|---|---|---|
-| 1 | Approval rule + note rule (D-P7b/c) | `domain/review.py` | unit: rule table — missing document, form missing, High risk without note | ⏳ |
-| 2 | Review use cases (P1, P2, D-P7d) | `application/review.py` | unit: each action writes a decision row with officer; final states refuse further actions; correction keeps the original | ⏳ |
-| 3 | Approval → supplier list + KB (D-P7e/f) | `application/review.py`, `application/kb.py` | unit: new supplier inserted + chunk; matched supplier updated, old values in note; embedding failure → approval saved, chunk added by next `kb load` · integration: real DB | ⏳ |
-| 4 | Review endpoints + full case page content (P3, P5) | `web/review.py`, `templates/request.html` | unit: page shows every section; disabled approve with reason; correction shown next to original | ⏳ |
-| 5 | Streaming method + placeholder-safe restore (D-P7g) | `infrastructure/llm/*`, `domain/stream_restore.py` | unit: `[IBAN_1]` split over chunks restored; text before `[` not delayed; fake client never sees an IBAN | ⏳ |
-| 6 | Chat use case: graph reuse, history, citation check (P4, D-P7i/j) | `application/chat.py` | unit: scripted fake LLM — tool call, valid / invalid citations, history cap | ⏳ |
-| 7 | Chat endpoints + panel (D-P7h) | `web/chat.py`, templates | unit: POST saves message; SSE yields chunks then done | ⏳ |
-| 8 | Exit test: approve case 1, correct a field on case 2, reject case 2 or 5; approving case 2 refused (missing bank letter); case 3 chat "why is this High risk?" cites §4.3 / supplier record (live LLM, skipped without key) | `tests/integration/test_review_chat_e2e.py` | integration | ⏳ |
-| 9 | Decision-log rows; m1-plan Phase 7 links here | `docs/*.md` | — | ⏳ |
+| 1 | Approval rule + note rule (D-P7b/c) | `domain/review.py` | unit: rule table — missing document, form missing, High risk without note | ✅ |
+| 2 | Review use cases (P1, P2, D-P7d) | `application/review.py` | unit: each action writes a decision row with officer; final states refuse further actions; correction keeps the original | ✅ |
+| 3 | Approval → supplier list + KB (D-P7e/f) | `application/review.py`, `application/kb.py` | unit: new supplier inserted + chunk; matched supplier updated, old values in note; embedding failure → approval saved, chunk added by next `kb load` · integration: real DB | ✅ |
+| 4 | Review endpoints + full case page content (P3, P5) | `web/review.py`, `templates/request.html` | unit: page shows every section; disabled approve with reason; correction shown next to original | ✅ |
+| 5 | Streaming method + placeholder-safe restore (D-P7g) | `infrastructure/llm/*`, `domain/stream_restore.py` | unit: `[IBAN_1]` split over chunks restored; text before `[` not delayed; fake client never sees an IBAN | ✅ |
+| 6 | Chat use case: graph reuse, history, citation check (P4, D-P7i/j) | `application/chat.py` | unit: scripted fake LLM — tool call, valid / invalid citations, history cap | ✅ |
+| 7 | Chat endpoints + panel (D-P7h) | `web/chat.py`, templates | unit: POST saves message; SSE yields chunks then done | ✅ |
+| 8 | Exit test: approve case 1, correct a field on case 2, reject case 2 or 5; approving case 2 refused (missing bank letter); case 3 chat "why is this High risk?" cites §4.3 / supplier record (live LLM, skipped without key) | `tests/integration/test_review_chat_e2e.py` | integration | ✅ |
+| 9 | Decision-log rows; m1-plan Phase 7 links here | `docs/*.md` | — | ✅ |
 
 ### Demo note (exit test: "approve one, correct another, reject the third")
 
@@ -121,3 +120,29 @@ supplier, D-P7e = A) or reject.
 
 ~3 h in the M1 plan; with placeholder-safe streaming (task 5) and the matched-supplier update,
 closer to **~3.5–3.75 h**.
+
+## Build notes (Sat 28 Nov)
+
+- **Live result (through the web endpoints):** case 1 approved → Lumen Data Systems B.V. added to
+  the supplier list and the KB; case 2 approval refused ("A mandatory document is missing"), a
+  field corrected (original kept, shown next to it), then rejected with a note; case 3 chat "Why is
+  this High risk?" streamed (65 chunks) with checked citations — the Vandermolen supplier record,
+  §5, §4.3 and the registration file — and the new IBAN shown to the officer in full while the
+  model and the trace only saw `[IBAN_1]`.
+- **Plan conflict found:** the demo note above suggests approving case 3 with a phone-verification
+  note, but case 3 has no insurance certificate, so D-P7b refuses approval — case 3 can only be
+  rejected. The "approval updates the matched supplier" path (D-P7e) is tested with case 1 made to
+  match a pre-inserted supplier (documents complete).
+- **Data model:** migration `0005` adds `chat_message.unverified` and `langsmith_trace_url` (T96).
+  `created_at` is now also set in Python, so rows written in one transaction keep their order
+  (Postgres `now()` is per transaction) — no migration.
+- **Layout changes from the plan:** review and chat routes live in `web/app.py` (no separate
+  `web/review.py` / `web/chat.py`); chat rendering is `views.render_answer`; the shared tool loop is
+  `agent.run_tool_loop`; citation checking is `domain/chat_citations.py`.
+- **Tests:** `tests/test_review_chat_units.py`, `tests/integration/test_review_chat_flow.py`,
+  `test_review_chat_e2e.py` (live).
+- **Demo (Chrome):** case 1 came in as High risk because Lumen had already been approved earlier
+  that day, so approving it with a note updated the existing record ("no changes"), showing D-P7e;
+  case 2 approval blocked, phone corrected, rejected; case 3 chat answered with §5, §4.3, §3, the
+  supplier record and two files cited. Open for Phase 8: chat answers show Markdown (`**bold**`)
+  as raw text.

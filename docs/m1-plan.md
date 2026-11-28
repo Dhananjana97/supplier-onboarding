@@ -188,7 +188,7 @@ comparison stays in code.
 agent with tools over the redacted LLM, confidence and routing in code, one LangSmith trace per request;
 embeddings switched to OpenAI (T91).
 
-### Phase 7 — Human review and chat
+### Phase 7 — Human review and chat ✅
 **Builds:** full case page (extracted fields with source quotes, check results, findings grouped
 by risk category, confidence + reasons, suggested queue, LangSmith link); approve / correct
 (save only, B35) / reject with note; decision log (who, when, why); approval adds the supplier
@@ -212,6 +212,9 @@ citations (T50); chat context and tool results are redacted before the LLM (T71)
 - [ ] Committed and pushed; phase marked ✅ here
 
 **Decisions needed first:** ~~D-P7a~~ resolved (B41).
+**Detailed plan and acceptance criteria:** [phases/phase-7-review-chat.md](phases/phase-7-review-chat.md).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Approve / correct / reject with rules and a decision
+log, approval adds or updates the supplier and its KB chunk, streamed case chat with checked citations.
 
 ### Phase 8 — UI and usability
 Added Sat 28 Nov at the user's request: the Phase 3 UI (7 Jinja templates, inline CSS in

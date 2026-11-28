@@ -3,6 +3,7 @@
 Callers name a *role* ("gate", "classify", "extract", "agent", "chat"), never a model.
 """
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Protocol, TypeVar
@@ -88,6 +89,7 @@ class AnthropicLLM:
         self._client = client
         self._create = client.messages.create
         self._parse = client.messages.parse
+        self._stream = self._stream_impl
         if traced:  # T5, D-P6j: trace create (text, tools) AND parse (structured) calls
             from langsmith import traceable
 
@@ -99,6 +101,9 @@ class AnthropicLLM:
             }
             self._create = traceable(name="anthropic.messages.create", **options)(self._create)
             self._parse = traceable(name="anthropic.messages.parse", **options)(self._parse)
+            self._stream = traceable(
+                name="anthropic.messages.stream", reduce_fn="".join, **options
+            )(self._stream)
 
     def _check(self, response: Any) -> None:
         if response.stop_reason == "refusal":
@@ -173,6 +178,30 @@ class AnthropicLLM:
             elif b.type == "tool_use":
                 content.append({"type": "tool_use", "id": b.id, "name": b.name, "input": b.input})
         return ToolTurn(response.stop_reason, content)
+
+    def stream(
+        self,
+        role: LLMRole,
+        messages: list[Message],
+        *,
+        system: str = "",
+        max_tokens: int = 4096,
+        tools: list[dict[str, Any]] | None = None,
+    ) -> Iterator[str]:
+        """Text deltas as they arrive (D-P7g). `tools` are only given so a conversation holding
+        earlier tool calls is valid; the model may not call them here (tool_choice none)."""
+        kwargs: dict[str, Any] = {"system": system} if system else {}
+        if tools:
+            kwargs |= {"tools": tools, "tool_choice": {"type": "none"}}
+        return self._stream(
+            model=self._settings.model_for(role), max_tokens=max_tokens, messages=messages, **kwargs
+        )
+
+    def _stream_impl(self, **kwargs: Any) -> Iterator[str]:
+        with self._client.messages.stream(**kwargs) as stream:
+            yield from stream.text_stream
+            final = stream.get_final_message()
+        self._check(final)
 
 
 @lru_cache

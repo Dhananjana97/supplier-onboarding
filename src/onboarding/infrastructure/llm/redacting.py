@@ -5,11 +5,13 @@ call the wrapped LLM → put the real IBANs back into the answer. Image blocks p
 unchanged (known gap: R49b, TQ12).
 """
 
+from collections.abc import Iterator
 from typing import Any
 
 from pydantic import BaseModel
 
 from onboarding.domain.redaction import contains_iban, redact, restore
+from onboarding.domain.stream_restore import StreamRestorer
 from onboarding.infrastructure.config import LLMRole
 from onboarding.infrastructure.llm.client import LLM, LLMError, Message, ToolTurn
 
@@ -115,3 +117,23 @@ class RedactingLLM:
         system, messages, mapping = self._prepare(system, messages)
         turn = self._inner.tools(role, messages, tools, system=system, max_tokens=max_tokens)
         return ToolTurn(turn.stop_reason, restore(turn.content, mapping))
+
+    def stream(
+        self,
+        role: LLMRole,
+        messages: list[Message],
+        *,
+        system: str = "",
+        max_tokens: int = 4096,
+        tools: list[dict[str, Any]] | None = None,
+    ) -> Iterator[str]:
+        """Streams with placeholders restored once complete (D-P7g)."""
+        system, messages, mapping = self._prepare(system, messages)
+        restorer = StreamRestorer(mapping)
+        for chunk in self._inner.stream(
+            role, messages, system=system, max_tokens=max_tokens, tools=tools
+        ):
+            if text := restorer.feed(chunk):
+                yield text
+        if tail := restorer.flush():
+            yield tail

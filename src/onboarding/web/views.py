@@ -1,12 +1,20 @@
 """Read models for the pages: plain dicts built from the database (sync, run in a threadpool)."""
 
+import html
+import re
 import uuid
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from onboarding.infrastructure.models import Decision, Email, OnboardingRequest, PipelineStep
+from onboarding.infrastructure.models import (
+    ChatMessage,
+    Decision,
+    Email,
+    OnboardingRequest,
+    PipelineStep,
+)
 
 STEP_LABELS = {
     "read_file": "File read",
@@ -161,12 +169,17 @@ def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | No
                     "status": d.status.value,
                     "fields": [
                         {
+                            "id": f.id,
                             "name": f.name,
                             "value": f.value,
                             "normalised": f.normalised_value,
                             "confidence": f.confidence,
                             "quote": f.source_quote,
                             "page": f.page_number,
+                            "corrected_value": f.corrected_value,
+                            "corrected_by": f.corrected_by,
+                            "corrected_at": f.corrected_at,
+                            "correction_note": f.correction_note,
                         }
                         for f in session.scalars(
                             select(ExtractedField)
@@ -193,6 +206,30 @@ def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | No
         "confidence_reasons": request.confidence_reasons or [],
         "trace_url": request.langsmith_trace_url,
         "routing_reasons": _routing_reasons(session, request_id),
+        "open": request.status.value in ("fast_track", "needs_attention", "high_risk"),
+        "approval": _approval(session, request),
+        "decisions": [
+            {"action": d.action.value, "officer": d.officer, "note": d.note, "at": d.created_at}
+            for d in session.scalars(
+                select(Decision)
+                .where(Decision.request_id == request_id)
+                .order_by(Decision.created_at)
+            )
+        ],
+        "chat": [
+            {
+                "role": m.role.value,
+                "html": render_answer(m.content, m.citations or []),
+                "unverified": m.unverified,
+                "trace_url": m.langsmith_trace_url,
+                "at": m.created_at,
+            }
+            for m in session.scalars(
+                select(ChatMessage)
+                .where(ChatMessage.request_id == request_id)
+                .order_by(ChatMessage.created_at)
+            )
+        ],
         "files": files,
         "findings": [
             {
@@ -224,3 +261,33 @@ def _routing_reasons(session: Session, request_id: uuid.UUID) -> list[str]:
         .order_by(PipelineStep.started_at.desc())
     )
     return (row.detail or {}).get("reasons", []) if row else []
+
+
+def _approval(session: Session, request: OnboardingRequest) -> dict[str, Any]:
+    from onboarding.application.review import approval_verdict
+
+    verdict = approval_verdict(session, request)
+    return {
+        "ok": verdict.ok,
+        "reason": verdict.reason,
+        "note_required": request.status.value == "high_risk",
+    }
+
+
+_MARKER = re.compile(r"\[\[(policy|supplier|document):([^\]]+)\]\]")
+
+
+def render_answer(content: str, citations: list[dict[str, str]]) -> str:
+    """Chat text → HTML: escaped, line breaks kept, citation markers as labelled badges (D-P7i)."""
+    labels = {(c["kind"], c["ref"]): c["label"] for c in citations}
+    out, last = [], 0
+    for m in _MARKER.finditer(content):
+        out.append(html.escape(content[last : m.start()]))
+        label = labels.get((m.group(1), m.group(2).strip()), m.group(2))
+        icon = {"policy": "📘", "supplier": "🏢", "document": "📄"}[m.group(1)]
+        out.append(
+            f'<span class="cite" title="{html.escape(m.group(1))}">{icon} {html.escape(label)}</span>'
+        )
+        last = m.end()
+    out.append(html.escape(content[last:]))
+    return "".join(out).replace("\n", "<br>")

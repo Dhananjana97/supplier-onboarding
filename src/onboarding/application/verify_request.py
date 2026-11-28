@@ -265,3 +265,26 @@ def verify_request(
         request = session.get(OnboardingRequest, request_id)
         request.status = decision.queue
         detail.update(queue=decision.queue.value, reasons=decision.reasons)
+
+
+def summary_for(session: Session, request_id: uuid.UUID) -> str:
+    """The Phase 6 case summary for a request, rebuilt from the database (used by the chat)."""
+    request = session.get(OnboardingRequest, request_id)
+    docs = _documents(session, request_id)
+    form = next((f for d, _, f in docs if d.doc_type is DocType.REGISTRATION_FORM), {})
+    ibans = [
+        _value(f, "iban")
+        for d, _, f in docs
+        if d.doc_type in (DocType.REGISTRATION_FORM, DocType.BANK_LETTER) and _value(f, "iban")
+    ]
+    known = [
+        KnownSupplier(
+            str(s.id), s.name, s.registration_number, s.vat_number, s.iban, s.status.value
+        )
+        for s in session.scalars(select(Supplier))
+    ]
+    identity = RequestIdentity(
+        _value(form, "company_name"), _value(form, "registration_number"),
+        _value(form, "vat_number"), ibans,
+    )  # fmt: skip
+    return case_summary(session, request, docs, find_duplicates(identity, known))

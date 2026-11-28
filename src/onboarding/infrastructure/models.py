@@ -5,7 +5,7 @@ status later needs no enum migration.
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -55,7 +55,11 @@ class _Entity(Base):
     __abstract__ = True
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # set in Python too, so rows created in one transaction keep their order (now() is per
+    # transaction in Postgres); the server default covers rows inserted outside the ORM
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC)
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
@@ -307,5 +311,7 @@ class ChatMessage(_Entity):
     role: Mapped[ChatRole] = mapped_column(_enum(ChatRole))
     content: Mapped[str] = mapped_column(Text)
     citations: Mapped[list[dict[str, Any]] | None] = mapped_column(JsonType)
+    unverified: Mapped[bool] = mapped_column(default=False, server_default="false")  # D-P7i
+    langsmith_trace_url: Mapped[str | None] = mapped_column(String(500))  # P4: one trace per answer
 
     request: Mapped[OnboardingRequest] = relationship(back_populates="chat_messages")

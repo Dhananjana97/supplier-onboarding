@@ -5,6 +5,7 @@
 <h2>{{ case.subject }}</h2>
 <p class="muted">From {{ case.sender }} · request <span class="badge s-{{ case.status }}">{{ case.status | replace('_', ' ') }}</span>
   · supplier category: <strong>{{ case.category | replace('_', ' ') if case.category else 'unknown' }}</strong></p>
+{% if error %}<div class="card" style="border-color:#fca5a5;background:#fef2f2"><strong class="bad">Not done:</strong> {{ error }}</div>{% endif %}
 
 {% if case.confidence is not none %}
 <div class="card">
@@ -17,17 +18,50 @@
 </div>
 {% endif %}
 
+<h3>Decision</h3>
+<div class="card" id="actions">
+  {% if case.open %}
+    <form method="post">
+      <label class="muted">Note{% if case.approval.note_required %} (required to approve a High-risk case — e.g. how the bank details were verified, Policy §4.3){% endif %}; always required to reject</label>
+      <textarea name="note" style="width:100%;min-height:3rem"></textarea>
+      {% if case.approval.ok %}
+        <button class="primary" type="submit" formaction="/requests/{{ case.id }}/approve">Approve supplier</button>
+      {% else %}
+        <button type="button" disabled title="{{ case.approval.reason }}">Approve supplier</button>
+        <span class="muted">{{ case.approval.reason }}</span>
+      {% endif %}
+      <button type="submit" formaction="/requests/{{ case.id }}/reject">Reject</button>
+    </form>
+  {% elif case.status in ('approved', 'rejected') %}
+    <p>This request is <strong>{{ case.status }}</strong>. Decisions are final (B20); the page is read-only except the chat.</p>
+  {% else %}
+    <p class="muted">The request is still being processed.</p>
+  {% endif %}
+  {% if case.decisions %}
+  <h4>Decision log</h4>
+  <table>
+    <thead><tr><th>When</th><th>Action</th><th>Officer</th><th>Why</th></tr></thead>
+    {% for d in case.decisions %}
+    <tr><td class="muted">{{ d.at.strftime('%d %b %H:%M') }}</td><td>{{ d.action | replace('_', ' ') }}</td><td>{{ d.officer }}</td><td>{{ d.note or '' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
 <h3>Findings</h3>
 {% if case.findings %}
-<table>
-  <thead><tr><th>Risk</th><th>Severity</th><th>Finding</th><th>Source</th></tr></thead>
-  {% for f in case.findings %}
-  <tr><td><span class="badge">{{ f.risk | replace('_', ' ') }}</span></td><td>{{ f.severity }}</td>
-    <td>{{ f.message }}
-      {% if f.citation_text %}<details><summary class="muted">{% if f.citation_kind == 'supplier' %}Supplier record{% elif f.citation_kind == 'document' %}Document {{ f.ref }}{% else %}Policy {{ f.ref }}{% endif %}</summary><pre class="card" style="white-space:pre-wrap;font-size:.8rem">{{ f.citation_text }}</pre></details>{% endif %}</td>
-    <td class="muted">{{ f.source }}{% if f.ref and not f.citation_text %} · {{ f.ref }}{% endif %}</td></tr>
+  {% for risk, items in case.findings | groupby('risk') %}
+  <h4><span class="badge">{{ risk | replace('_', ' ') }}</span></h4>
+  <table>
+    <thead><tr><th>Severity</th><th>Finding</th><th>Source</th></tr></thead>
+    {% for f in items %}
+    <tr><td>{{ f.severity }}</td>
+      <td>{{ f.message }}
+        {% if f.citation_text %}<details><summary class="muted">{% if f.citation_kind == 'supplier' %}Supplier record{% elif f.citation_kind == 'document' %}Document {{ f.ref }}{% else %}Policy {{ f.ref }}{% endif %}</summary><pre class="card" style="white-space:pre-wrap;font-size:.8rem">{{ f.citation_text }}</pre></details>{% endif %}</td>
+      <td class="muted">{{ f.source }}{% if f.ref and not f.citation_text %} · {{ f.ref }}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
   {% endfor %}
-</table>
 {% else %}<p class="muted">No findings.</p>{% endif %}
 
 <h3>Policy checks</h3>
@@ -42,9 +76,11 @@
 </table>
 {% else %}<p class="muted">Checks have not run yet.</p>{% endif %}
 
+<h3>Documents</h3>
+<p class="muted">Corrections are saved next to the original value; checks, confidence and the queue are not re-run after a correction (B35).</p>
 {% for file in case.files %}
 <div class="card">
-  <h3 style="margin-top:0">{{ file.filename }} <span class="badge s-{{ 'failed' if file.status in ('failed', 'unsupported') else 'onboarding' }}">{{ file.status }}</span></h3>
+  <h4 style="margin-top:0">{{ file.filename }} <span class="badge s-{{ 'failed' if file.status in ('failed', 'unsupported') else 'onboarding' }}">{{ file.status }}</span></h4>
   {% if file.error %}<p class="bad">{{ file.error }}</p>{% endif %}
   {% if file.pages %}
   <p class="muted">Pages:
@@ -55,7 +91,7 @@
   <h4>{{ d.doc_type | replace('_', ' ') | capitalize }} <span class="muted">p.{{ d.pages }} · {{ d.status }}</span></h4>
   {% if d.fields %}
   <table>
-    <thead><tr><th>Field</th><th>Value</th><th>Normalised</th><th>Conf.</th><th>Source quote</th><th>Page</th></tr></thead>
+    <thead><tr><th>Field</th><th>Value</th><th>Normalised</th><th>Conf.</th><th>Source quote</th><th>Page</th><th>Correction</th></tr></thead>
     {% for f in d.fields %}
     <tr>
       <td>{{ f.name }}</td>
@@ -64,6 +100,21 @@
       <td class="{{ 'bad' if f.confidence is not none and f.confidence < 0.6 and f.value is not none else '' }}">{{ '%.2f' % f.confidence if f.confidence is not none else '' }}</td>
       <td class="muted">{{ f.quote or '' }}</td>
       <td class="muted">{{ f.page or '' }}</td>
+      <td>
+        {% if f.corrected_value is not none %}
+          <strong>{{ f.corrected_value }}</strong>
+          <div class="muted">corrected by {{ f.corrected_by }}, {{ f.corrected_at.strftime('%d %b %H:%M') }}{% if f.correction_note %} — {{ f.correction_note }}{% endif %}</div>
+        {% endif %}
+        {% if case.open %}
+        <details><summary class="muted">correct</summary>
+          <form method="post" action="/requests/{{ case.id }}/fields/{{ f.id }}/correct">
+            <input name="value" placeholder="correct value" value="{{ f.corrected_value or f.value or '' }}" required>
+            <input name="note" placeholder="why (required)" required>
+            <button type="submit">Save</button>
+          </form>
+        </details>
+        {% endif %}
+      </td>
     </tr>
     {% endfor %}
   </table>
@@ -71,4 +122,60 @@
   {% endfor %}
 </div>
 {% endfor %}
+
+<h3>Case chat</h3>
+<div class="card" id="chat">
+  <div id="chat-log">
+    {% for m in case.chat %}
+    <div class="chat-msg chat-{{ m.role }}"><strong>{{ 'You' if m.role == 'officer' else 'Assistant' }}:</strong> {{ m.html | safe }}
+      {% if m.unverified %}<div class="bad">Contains an unverified claim (a citation could not be checked and was removed).</div>{% endif %}
+      {% if m.trace_url %}<a class="muted" href="{{ m.trace_url }}" target="_blank" rel="noopener">trace ↗</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <form id="chat-form">
+    <input name="question" id="chat-question" style="width:75%" placeholder="Ask about this case, e.g. Why is this High risk?" autocomplete="off">
+    <button class="primary" type="submit">Ask</button>
+  </form>
+</div>
+<style>
+  .chat-msg { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .chat-officer { color: #334e68; }
+  .cite { display: inline-block; font-size: .78rem; background: #eef2ff; color: #3730a3; border-radius: 6px; padding: 0 .35rem; margin: 0 .1rem; }
+  .chat-tools { font-size: .8rem; color: var(--muted); }
+</style>
+<script>
+  const log = document.getElementById("chat-log");
+  document.getElementById("chat-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-question");
+    const question = input.value.trim();
+    if (!question) return;
+    input.value = "";
+    log.insertAdjacentHTML("beforeend", `<div class="chat-msg chat-officer"><strong>You:</strong> ${question.replace(/</g, "&lt;")}</div>`);
+    const res = await fetch("/requests/{{ case.id }}/chat", { method: "POST", body: new URLSearchParams({ question }) });
+    const data = await res.json();
+    if (!res.ok) { log.insertAdjacentHTML("beforeend", `<div class="bad">${data.error}</div>`); return; }
+    const box = document.createElement("div");
+    box.className = "chat-msg chat-assistant";
+    box.innerHTML = '<strong>Assistant:</strong> <div class="chat-tools"></div><span class="chat-text"></span>';
+    log.appendChild(box);
+    const tools = box.querySelector(".chat-tools"), text = box.querySelector(".chat-text");
+    const source = new EventSource(`/requests/{{ case.id }}/chat/${data.message_id}/stream`);
+    source.addEventListener("tool", (ev) => {
+      const t = JSON.parse(ev.data);
+      tools.insertAdjacentHTML("beforeend", `<div>🔎 ${t.tool}: ${JSON.stringify(t.input.query || t.input)}</div>`);
+    });
+    source.addEventListener("text", (ev) => { text.textContent += JSON.parse(ev.data).text; });
+    source.addEventListener("done", (ev) => {
+      const d = JSON.parse(ev.data);
+      text.innerHTML = d.html + (d.unverified ? '<div class="bad">Contains an unverified claim (a citation could not be checked and was removed).</div>' : "");
+      source.close();
+    });
+    source.addEventListener("error", (ev) => {
+      if (ev.data) text.insertAdjacentHTML("beforeend", `<div class="bad">${JSON.parse(ev.data).error}</div>`);
+      source.close();
+    });
+  });
+</script>
 {% endblock %}

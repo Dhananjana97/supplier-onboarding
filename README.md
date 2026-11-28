@@ -3,11 +3,12 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–6 built: email intake with the onboarding gate, reading / classifying /
+> **Status:** M1 Phases 1–7 built: email intake with the onboarding gate, reading / classifying /
 > extracting every attachment (IBANs redacted before any Claude call), the knowledge base and seven
 > policy checks, duplicate and bank-change detection, a LangGraph verification agent with tools,
-> confidence in code and routing to Fast-track / Needs attention / High risk. Officer review and
-> chat come next.
+> confidence in code and routing to Fast-track / Needs attention / High risk, and officer review
+> (approve / correct / reject with a decision log) plus a streamed case chat with checked
+> citations. Styling (Phase 8) comes next.
 > Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
@@ -52,7 +53,10 @@ gate (rules, or Claude when unclear) → request created → attachments stored 
 pages classified, documents extracted → request assembled. *open case* shows the extracted fields
 with their source quotes, the policy check results, the findings with the policy section or
 supplier record they come from, the queue with its reasons, the confidence score with every
-penalty, and a link to the LangSmith trace of the whole run.
+penalty, and a link to the LangSmith trace of the whole run. From there the officer approves,
+corrects fields or rejects (with a note where required), and can ask the case chat questions such as
+"Why is this High risk?" — the answer streams in with citations to the policy, supplier records and
+files.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
 

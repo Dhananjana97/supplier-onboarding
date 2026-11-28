@@ -3,6 +3,10 @@
 **Purpose:** Flat Rock Technology "Agentic AI Engineer" test task (interview, not production).
 **Deadline:** Sun 29 Nov 2026, 12:00 (+0530). Plan written Fri 27 Nov, 10:30 → ~49 h left.
 **Status:** DRAFT — awaiting approval.
+**Current status (Sat 28 Nov, evening):** **M1 MVP complete** — all 9 phases signed off, M1 exit
+test passed live, pushed to GitHub with CI. **Not built yet:** M1.1, M2, M3, the required
+"extend with one tool" demo (parking lot) and Ship. Which of these come next, before the Sun 12:00
+deadline, is an open decision (see §7).
 
 ---
 
@@ -55,8 +59,8 @@ covers the assignment).
 
 Each milestone gets its own plan, split into phases. Each phase: plan → build → test → demo → done.
 
-### M1 — MVP (end-to-end, recordable)
-Detailed plan: [m1-plan.md](m1-plan.md) (9 phases; Phase 8 "UI and usability" added 28 Nov). Indicative phases below:
+### M1 — MVP (end-to-end, recordable) ✅
+**Status:** ✅ Complete — signed off Sat 28 Nov. Detailed plan and per-phase status: [m1-plan.md](m1-plan.md) (9 phases; Phase 8 "UI and usability" added 28 Nov, so accuracy became Phase 9). Indicative phases below (as first planned):
 1. **Foundations** — project skeleton, Docker Compose (app, Celery worker, RabbitMQ, Postgres/pgvector), config, LLM/embedding wrappers, LangSmith, sample data (policy, supplier list, documents).
 2. **Intake and live UI skeleton** — `.eml` drop folder, gate, onboarding request + attachment storage, inbox page, live pipeline view over SSE.
 3. **Parsing and extraction** — text PDF, XLSX, CSV, vision for PNG/JPG/scans; classification; schemas with value + confidence + source quote; normalisation; validate-and-retry; bad-file handling.
@@ -66,17 +70,19 @@ Detailed plan: [m1-plan.md](m1-plan.md) (9 phases; Phase 8 "UI and usability" ad
 7. **UI and usability** — app shell and design system, queues dashboard, clearer inbox and live view, case page and review UX (after review and chat, so nothing is restyled twice).
 8. **Accuracy and tests** — test set with known answers, per-field accuracy script, unit + pipeline tests.
 
-**Exit:** 3 emails with different attachments run live in the UI, land in different queues with cited reasons, a reviewer signs one off, each case has a LangSmith trace.
+**Exit:** 3 emails with different attachments run live in the UI, land in different queues with cited reasons, a reviewer signs one off, each case has a LangSmith trace. **Passed Sat 28 Nov** (cases 1–3 → Fast-track, Needs attention, High risk; case 1 approved; traces present).
 
-### M1.1 — Scale-out basics
-Celery + RabbitMQ are already in the MVP (T30, T31). M1.1 adds: separate `gate` and `extraction` queues with their own worker counts (T46); Message-ID dedupe (R5); burst test (R52).
+**Built beyond the first sketch:** per-field accuracy report (108/108 fields on the sample set, [accuracy-report.md](accuracy-report.md)); replay tests on recorded LLM responses (no API key); GitHub Actions CI; Message-ID dedupe in intake (listed under M1.1 below, already done). **Known open item:** the live test `test_review_chat_e2e` failed in the last full integration run, not yet diagnosed.
 
-### M2 — Hybrid OCR and reliable fan-out
+### M1.1 — Scale-out basics — not started
+Celery + RabbitMQ are already in the MVP (T30, T31). M1.1 adds: separate `gate` and `extraction` queues with their own worker counts (T46); Message-ID dedupe (R5) — **already built in M1** (intake skips a known Message-ID); burst test (R52).
+
+### M2 — Hybrid OCR and reliable fan-out — not started
 - **Hybrid OCR:** local OCR alongside LLM vision for scans/images; compare critical values (IBAN, VAT, dates, amounts); disagreement → low confidence → needs attention. Measure vision-only vs OCR+LLM vs hybrid on the accuracy test set.
 - **Per-file fan-out + join (T39):** replaces the MVP's one task per request (T43).
 - **Transactional outbox (T41):** replaces the MVP's "send right after commit" (T44).
 
-### M3 — Robustness and memory
+### M3 — Robustness and memory — not started
 - Feature-flagged **subprocess extraction**: timeout kills the subprocess and memory is reclaimed.
 - **Large files**: stream to temp files, process page batches, never load whole file into memory; size limits.
 - Retries with backoff, model fallback, "never lost" handling (failed cases → review).
@@ -84,12 +90,12 @@ Celery + RabbitMQ are already in the MVP (T30, T31). M1.1 adds: separate `gate` 
 - After a reviewer correction, re-run checks, agent, confidence and routing (R41a).
 - Mask IBANs / personal data in logs; per-case token and cost tracking.
 
-### Final — Ship
+### Final — Ship — not started
 README (architecture, decisions, trade-offs, limitations, roadmap), clean public GitHub repo, screen recording.
 
 ## 6. Parking lot (decide later)
 
-- "Extend with one tool" demo (VIES VAT validation or another tool) — **required by the assignment before recording**.
+- "Extend with one tool" demo (VIES VAT validation or another tool) — **required by the assignment before recording**. **Not built yet** (status 28 Nov).
 - IMAP polling for a real mailbox, if time allows (intake code keeps "get raw email" separate from "process raw email", so this adds one fetcher).
 - Drafted "missing information" email to supplier.
 - Other file types (e.g. DOCX), ISO certificate, compliance questionnaire.
@@ -98,12 +104,15 @@ README (architecture, decisions, trade-offs, limitations, roadmap), clean public
 
 ## 7. Time budget (rough, to be checked at each milestone)
 
-| Milestone | Target finish |
-|---|---|
-| M1 MVP | Fri 27 Nov, late night |
-| M1.1 Celery | Sat 28 Nov, morning |
-| M2 Hybrid OCR | Sat 28 Nov, afternoon |
-| M3 Robustness | Sat 28 Nov, night |
-| Ship (README + recording) | Sun 29 Nov, before 12:00 |
+| Milestone | Target finish | Actual (28 Nov) |
+|---|---|---|
+| M1 MVP | Fri 27 Nov, late night | ✅ Done Sat 28 Nov |
+| M1.1 Celery | Sat 28 Nov, morning | Not started |
+| M2 Hybrid OCR | Sat 28 Nov, afternoon | Not started |
+| M3 Robustness | Sat 28 Nov, night | Not started |
+| Ship (README + recording) | Sun 29 Nov, before 12:00 | Not started (README partly written in Phase 9) |
+
+M1 overran its target by about a day. **Open decision:** which of the tool demo, M1.1, M2 and M3
+fit before Ship; the rule below says later milestones are cut, not Ship.
 
 If a milestone overruns, later milestones are cut, not the Ship step.

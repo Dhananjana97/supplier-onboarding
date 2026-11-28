@@ -1,6 +1,8 @@
 # M1 — MVP Plan
 
-**Status:** DRAFT — awaiting approval.
+**Status:** ✅ **Complete** — all 9 phases signed off and pushed, Sat 28 Nov 2026. M1 exit test passed
+live (Phase 9). Open item: `test_review_chat_e2e` failed in the last full integration run, not yet
+diagnosed.
 **Written:** Fri 27 Nov 2026, 18:00 (+0530). Deadline Sun 29 Nov, 12:00 → ~42 h left.
 Related: [master-plan.md](master-plan.md) · [requirements.md](requirements.md) ·
 [architecture.md](architecture.md) · [technical-decisions.md](technical-decisions.md) ·
@@ -293,7 +295,7 @@ M1 exit test passed live. Open: `test_review_chat_e2e` failed in the last full i
 | D-P2a | 2 | ~~How sample documents are made~~ Resolved: T60 | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
 | D-P3a | 3 | ~~Where the drop-folder watcher runs~~ Resolved: T64 | Inside the app process · its own small service in Docker Compose |
 | D-P3b | 3 | ~~Watcher method~~ Resolved: T65 | `watchdog` file events · simple polling loop every ~1 s |
-| D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |
+| D-P4a | 4 | ~~Fields in each document schema~~ Resolved: T63 | Field list per type in `config/document_types/*.yaml` (T57 format) |
 | D-P4b | 4 | ~~Rendering of scanned pages for vision~~ Resolved: T73 | Resolution (DPI) and max pages per call |
 | D-P5a | 5 | ~~Retrieval~~ Resolved: T80 (hybrid, RRF) | Vector search only · hybrid (vector + keyword) for policy and supplier names |
 | D-P6a | 6 | ~~Confidence formula~~ Resolved: T88 | Weights of each signal, proposed at the start of Phase 6 |
@@ -318,6 +320,10 @@ M1 exit test passed live. Open: `test_review_chat_e2e` failed in the last full i
 | 9 Accuracy and tests | 2 h |
 | **Total** | **~26 h** |
 
+**Actual:** all 9 phases finished Sat 28 Nov 2026 (about a day later than the master plan's
+target of Fri night).
+
 Starting Fri 18:30, M1 would finish around **Sat afternoon / evening** with sleep, not Fri night
 as the master plan's time budget says. Ship needs ~3 h before Sun 12:00. The time budget in the
-master plan needs a decision (see the closing note to the user).
+master plan needs a decision (see the closing note to the user). *Update 28 Nov: M1 finished Sat;
+the master plan §7 now shows actual status and the open decision on what comes before Ship.*

@@ -5,6 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Where each LLM call is used. Each role has its own model setting (T53).
@@ -27,6 +28,19 @@ class Settings(BaseSettings):
     kb_policy_path: str = "sample_data/policy/supplier-onboarding-policy.md"  # D-P5e
     kb_suppliers_csv: str = "sample_data/suppliers.csv"  # D-P5e: first-load seed only
     watch_interval_seconds: float = 1.0  # D-P3b
+
+    # Gmail intake over IMAP (gmail-imap-intake plan, D-G1–D-G8). Off until user + password are set.
+    imap_host: str = "imap.gmail.com"
+    imap_port: int = 993
+    imap_user: str | None = None
+    imap_password: SecretStr | None = None  # Gmail App Password; never logged
+    imap_folder: str = "INBOX"  # D-G3
+    imap_poll_seconds: float = 15.0  # D-G4
+    imap_timeout_seconds: float = 30.0  # one slow network call can't hang the poller
+
+    @property
+    def imap_enabled(self) -> bool:
+        return bool(self.imap_user and self.imap_password and self.imap_password.get_secret_value())
 
     @property
     def inbox_dir(self) -> Path:

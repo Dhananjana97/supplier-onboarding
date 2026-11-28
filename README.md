@@ -3,14 +3,18 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–8 built: email intake with the onboarding gate, reading / classifying /
-> extracting every attachment (IBANs redacted before any Claude call), the knowledge base and seven
-> policy checks, duplicate and bank-change detection, a LangGraph verification agent with tools,
-> confidence in code and routing to Fast-track / Needs attention / High risk, and officer review
-> (approve / correct / reject with a decision log) plus a streamed case chat with checked
-> citations, in a calm "Ledger" UI: queues dashboard, live timeline, two-column case page with an
-> agent + RAG panel, and a system page showing queues and workers.
-> Plan: [docs/m1-plan.md](docs/m1-plan.md).
+> **Status:** M1 (MVP) complete — all 9 phases built: email intake with the onboarding gate,
+> reading / classifying / extracting every attachment (IBANs redacted before any Claude call), the
+> knowledge base and eight policy checks, duplicate and bank-change detection, a LangGraph
+> verification agent with tools, confidence in code and routing to Fast-track / Needs attention /
+> High risk, and officer review (approve / correct / reject with a decision log) plus a streamed
+> case chat with checked citations, in a calm "Ledger" UI: queues dashboard, live timeline,
+> two-column case page with an agent + RAG panel, and a system page showing queues and workers.
+> Phase 9 added a per-field accuracy report (108/108 fields on the sample set), replay tests on
+> recorded responses (no API key) and CI. Not built yet: the "extend with one tool" demo and the
+> later milestones (M1.1, M2, M3).
+> Plans: [docs/master-plan.md](docs/master-plan.md) · [docs/m1-plan.md](docs/m1-plan.md) ·
+> architecture: [docs/architecture.md](docs/architecture.md).
 
 ## How to run
 
@@ -43,8 +47,8 @@ Port 8010 can be changed with `APP_PORT` (for example `APP_PORT=8020 docker comp
 
 ### Send an email to the system
 
-Email arrives through a drop folder (no mailbox in the MVP): copy an `.eml` file into
-`data/inbox/`. The six sample emails are in `sample_data/emails/`:
+Email arrives through a drop folder: copy an `.eml` file into `data/inbox/`. A real Gmail inbox
+can feed the same folder (see [Connect a Gmail inbox](#connect-a-gmail-inbox-optional) below). The six sample emails are in `sample_data/emails/`:
 
 ```bash
 cp sample_data/emails/01-clean-it-services.eml data/inbox/
@@ -61,6 +65,31 @@ corrects fields or rejects (with a note where required), and can ask the case ch
 files.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
+
+### Connect a Gmail inbox (optional)
+
+The app can read a real Gmail inbox without being deployed: a `gmail` service **pulls** unread
+mail over IMAP every 15 seconds, so no public URL or webhook is needed. Each message is written
+to `data/inbox/` as an `.eml` file and marked read; from there it runs exactly like a dropped file.
+The app keeps its own copy of every email, so cases still open if the mail is later deleted in
+Gmail or the password is revoked.
+
+1. Create a **new Gmail account for the demo** (not your own: every email in it reaches the gate,
+   and only IBANs are redacted before an LLM call).
+2. Turn on **2-step verification**, then create an **App Password**
+   (Google Account → Security → App passwords).
+3. In `.env`, set `IMAP_USER` (the address) and `IMAP_PASSWORD` (the 16-character App Password).
+   `IMAP_POLL_SECONDS` changes the interval (default 15).
+4. Start the stack with the Gmail service:
+   ```bash
+   docker compose --profile gmail up -d --build
+   ```
+5. Send an email with attachments to that address. It shows up in the inbox page within one poll.
+   A first email from a new sender can land in **Spam**: mark it *Not spam* (only `INBOX` is read).
+
+Logs: `docker compose logs -f gmail`. A wrong password or no network is logged and retried with
+back-off (up to 5 minutes); the password is never logged. Check the login without touching any
+mail: `uv run pytest -m gmail`. Revoke the App Password when the demo is over.
 
 ## Tests
 

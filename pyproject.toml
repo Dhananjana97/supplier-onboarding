@@ -56,8 +56,11 @@ packages = ["src/onboarding"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["integration: needs the Docker Compose services running"]
-addopts = "-m 'not integration'"
+markers = [
+    "integration: needs the Docker Compose services running",
+    "gmail: live check against the real Gmail account (needs IMAP_USER / IMAP_PASSWORD)",
+]
+addopts = "-m 'not integration and not gmail'"
 
 [tool.ruff]
 line-length = 100

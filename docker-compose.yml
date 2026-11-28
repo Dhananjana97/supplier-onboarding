@@ -71,6 +71,16 @@ services:
       rabbitmq: { condition: service_healthy }
       app: { condition: service_started }   # app runs the migrations
 
+  gmail:   # Gmail poller (gmail-imap-intake plan, D-G6): opt-in, `docker compose --profile gmail up`
+    build: .
+    <<: *app-env
+    command: python -m onboarding.worker.gmail_poller
+    profiles: ["gmail"]
+    volumes:
+      - ./data:/app/data   # writes .eml files into data/inbox/; the intake watcher takes them in
+    depends_on:
+      intake: { condition: service_started }
+
   kb-load:   # one-shot (D-P5d): migrations, then load policy + supplier list into the KB; idempotent
     build: .
     <<: *app-env

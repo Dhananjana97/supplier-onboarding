@@ -1,6 +1,8 @@
 # Supplier Onboarding Agent — Architecture
 
 **Status:** Level 0 v2 (drop-folder intake, T27, T28) and Level 1 v2 approved Sat 28 Nov (D-P1e).
+**Updated Sat 28 Nov (after M1):** Level 1 and the workflow now show the system **as built in M1**
+(all 9 phases done). Level 0 is unchanged.
 Related: [master-plan.md](master-plan.md) · [technical-decisions.md](technical-decisions.md)
 
 ---
@@ -80,68 +82,74 @@ flowchart LR
 
 ## Level 1 — Containers (running parts)
 
-**Status:** DRAFT v2 — redrawn for the drop-folder intake (T27, T28), Celery + RabbitMQ in the
-MVP (T30, T31, T43, T44, T46) and the gate. Approved Sat 28 Nov (D-P1e).
+**Status:** v3 — **as built in M1** (28 Nov). v2 (drop-folder intake, Celery + RabbitMQ, gate) was
+approved Sat 28 Nov (D-P1e); v3 adds what M1 actually built: the knowledge-base loader as a
+one-shot Compose service, the officer pages, the streamed case chat, the agent's two tools, and the
+test / evaluation tooling that runs outside Compose (Phase 9).
 
 A *container* here means a separately running part (a process or a Docker service), not a code
 module. Level 1 shows what runs, what each part is responsible for, and how they talk.
 
-### M1 (MVP)
+### M1 (MVP, as built)
+
+Follow the numbers: **① an email arrives → ② it is queued → ③ the worker processes it → ④ the
+officer reviews it**. Everything in the top box runs locally in Docker Compose. Every part stores
+its data in Postgres and the file volume; every Claude call has its IBANs redacted first. Details
+of each part are in the responsibilities table below.
+
+```mermaid
+flowchart TB
+    dev["👤 Developer<br/>drops .eml files"]
+    officer["👤 Procurement officer<br/>(browser)"]
+
+    subgraph compose["Docker Compose — runs locally"]
+        direction LR
+        inbox[/"📂 data/inbox/"/] --> intake["① intake<br/>reads each new email"]
+        intake -- "new email" --> mq[["② rabbitmq<br/>task queue"]]
+        mq --> worker["③ worker<br/>gate → read → extract →<br/>checks → agent → route"]
+        app["④ app — officer UI<br/>queues · case page ·<br/>live view · chat"] -- "flagged email<br/>marked onboarding" --> mq
+        kb["🌱 kb-load<br/>loads policy + suppliers<br/>once at start-up"]
+    end
+
+    subgraph store["Storage"]
+        direction LR
+        db[("🐘 Postgres + pgvector<br/>cases · decisions ·<br/>policy + supplier search")]
+        files[("📁 File volume<br/>emails · attachments ·<br/>page images")]
+    end
+
+    subgraph cloud["Cloud services"]
+        direction LR
+        llm["🧠 Anthropic Claude<br/>reads, extracts, reasons"]
+        emb["🔢 OpenAI<br/>embeddings"]
+        ls["📈 LangSmith<br/>traces"]
+    end
+
+    dev --> inbox
+    officer <--> app
+    worker -- "read / write<br/>(intake, app, kb-load too)" --> store
+    worker -- "🛡️ IBANs redacted first<br/>(the app's chat too)" --> cloud
+```
+
+**Testing and evaluation** (Phase 9) run outside Compose, on the developer machine and in CI:
 
 ```mermaid
 flowchart LR
-    officer["👤 Procurement officer<br/>(browser)"]
-    dev["👤 Developer / demo<br/>copies .eml files"]
+    dev["👤 Developer"]
+    push["⬆️ git push"]
+    eval["📊 Eval CLI<br/>accuracy report"]
+    tests["🧪 pytest<br/>unit · replay · live"]
+    ci["⚙️ GitHub Actions<br/>lint + unit tests"]
+    rec[("🎞️ tests/recordings/<br/>saved Claude + OpenAI answers")]
+    evaldb[("🐘 onboarding_eval")]
+    testdb[("🐘 onboarding_test")]
 
-    subgraph compose["Docker Compose (local)"]
-        direction LR
-        inbox[/"📂 data/inbox/<br/>(mounted folder)"/]
-        watcher["👀 Intake watcher<br/>(own Compose service, T64)"]
-        subgraph app["🐍 App container (FastAPI)"]
-            direction TB
-            web["Web UI<br/>Jinja + HTMX pages<br/>+ officer actions"]
-            sse["Live updates<br/>SSE (polls steps table, T48)"]
-            chat["Case chat<br/>(streamed, T50)"]
-        end
-        mq[["🐇 RabbitMQ<br/>one queue (T46)"]]
-        worker["⚙️ Celery worker(s)<br/>process_email · process_request"]
-        db[("🐘 Postgres + pgvector<br/>emails, requests, attachments,<br/>pages, documents, fields, checks,<br/>findings, steps, decisions,<br/>suppliers · vectors")]
-        files[("📁 File volume (T49)<br/>raw .eml + attachments<br/>+ rendered page images")]
-        seed["🌱 Knowledge-base loader<br/>(one-off command)"]
-        redact{{"🛡️ RedactingLLM wrapper (T71, T72)<br/>IBANs in text → [IBAN_n] placeholders<br/>map kept in memory · blocks call if one remains"}}
-    end
-
-    llm["🧠 LLM provider<br/>(Anthropic)"]
-    embed["🔢 OpenAI embeddings"]
-    trace["📈 LangSmith"]
-
-    dev --> inbox
-    watcher -- "reads new .eml" --> inbox
-    watcher -- "email row" --> db
-    watcher -- "raw .eml" --> files
-    watcher -- "process_email(email_id)" --> mq
-
-    mq --> worker
-    worker -- "process_request(request_id)" --> mq
-    worker -- "rows + step records" --> db
-    worker -- "attachments, page images" --> files
-    worker --> redact
-    redact -- "redacted text,<br/>images (not redacted in M1, R49b)" --> llm
-    worker -- "queries (IBANs redacted, T72)" --> embed
-    worker -. traces .-> trace
-
-    officer -- "pages, approve / correct / reject,<br/>mark flagged email" --> web
-    officer -- "live pipeline view" --> sse
-    officer -- "questions" --> chat
-    web -- "read / write" --> db
-    web -- "mark onboarding →<br/>process_request" --> mq
-    sse -- "poll steps" --> db
-    chat --> redact
-    chat -- "policy + supplier search" --> db
-    chat -. traces .-> trace
-
-    seed -- "policy sections + supplier records,<br/>embedded" --> db
-    seed --> embed
+    dev --> eval
+    dev --> tests
+    push --> ci
+    eval --> evaldb
+    tests --> testdb
+    eval -- "record / replay" --> rec
+    tests -- "replay, no API key" --> rec
 ```
 
 ### Later milestones (only the changes)
@@ -157,13 +165,14 @@ flowchart LR
 
 | Container | Responsibility | Milestone |
 |---|---|---|
-| **Intake watcher** | Watches `data/inbox/`; parses each new `.eml`; skips a known Message-ID; saves the email row and the raw file; moves the file to `processed/` or `failed/`; sends `process_email` | M1 |
-| **App (FastAPI)** | UI pages, officer actions (approve / correct / reject, mark flagged email), SSE live view, case chat | M1 |
+| **intake** (watcher) | Watches `data/inbox/`; parses each new `.eml`; skips a known Message-ID; saves the email row and the raw file; moves the file to `processed/` or `failed/`; sends `process_email` | M1 |
+| **app** (FastAPI) | UI pages (queues dashboard, inbox with filters, live view with four-stage timeline, two-column case page with confidence ledger and agent panel, system page), officer actions (approve / correct / reject, mark flagged email), SSE live view, case chat | M1 |
 | **RabbitMQ** | Durable task queue for Celery (`acks_late`) | M1 |
-| **Celery worker(s)** | `process_email`: gate → request + attachments. `process_request`: read → classify → group → extract → assemble → checks → agent → confidence → routing. Every step written to the steps table | M1 |
+| **worker** (Celery) | `process_email`: gate (keyword rules, else LLM) → request + attachments. `process_request`: read → classify → group → extract → assemble → 8 checks → duplicate and bank-change detection in code → agent → confidence → routing. Every step written to the steps table | M1 |
 | **Postgres + pgvector** | Single source of truth, plus vectors for policy sections and supplier records | M1 |
 | **File volume** | Raw `.eml`, original attachments, rendered page images (for vision and evidence) | M1 |
-| **Knowledge-base loader** | One-off command: split the policy into sections, load the supplier list, embed both, store in pgvector | M1 |
+| **kb-load** (one-shot Compose service) | At start-up: migrate, split the policy into sections, load the supplier list (stable ids, T104), embed both, store in pgvector | M1 |
+| **Eval CLI + tests** (developer machine, not in Compose) | `python -m onboarding.eval accuracy` runs every sample email through the real pipeline in-process into `<db>_eval` and writes the accuracy report; `pytest -m integration` runs replay tests on recorded responses (no API key) and live tests against the running stack; GitHub Actions runs lint + unit tests | M1 (Phase 9) |
 | **Redaction** (code, not a container: `RedactingLLM` wraps the `LLM` interface) | Every text bound for the LLM — gate email body, page text, extraction input, agent tool results, chat context — has every IBAN-shaped string (valid checksum or not) replaced by `[IBAN_n]`; the map stays in memory for that call and code puts the real values back in the answer. A final check blocks the call if an IBAN-shaped string remains. Runs before the traced client call, so LangSmith sees placeholders; embedding queries use the same function (T71, T72, R49a). Gaps: images / scans (R49b), emails, phones, names (R49c) | M1 (IBANs in text) |
 
 ### Key flows
@@ -174,12 +183,18 @@ flowchart LR
 2. **Request runs** → each stage writes its result and a step record; the SSE endpoint polls the
    steps table and pushes new steps to open browsers.
 3. **Officer reviews** → pages read from Postgres; approve / correct / reject recorded as a
-   decision; approval adds the supplier to the supplier list (and its vector).
+   decision; approval adds the supplier to the supplier list (and its vector). Approval is
+   blocked while a mandatory document is missing (B18); reject, correct and approving a
+   High-risk case need a note (D-P7c); decisions are final (B20).
 4. **Flagged email** → officer marks it onboarding → request created → `process_request`.
 5. **Officer asks in chat** → the chat endpoint runs the agent with the same tools and streams
    the answer with citations.
 6. **Any LLM call** → goes through the `RedactingLLM` wrapper (T71, T72); IBANs never leave as
    plain text, and a call that still holds one is blocked. Images and scanned pages are the M1 gap (R49b).
+7. **Accuracy run / replay tests** (developer) → the eval CLI or pytest runs the same pipeline
+   in-process; `RecordingLLM` / `RecordingEmbedder` sit below `RedactingLLM` and record or replay
+   each response, keyed by a hash of the call, with the models pinned in
+   `tests/recordings/models.json` (T104, T108).
 
 ### Open architecture questions
 
@@ -189,14 +204,14 @@ flowchart LR
 | AQ2 | ~~Attachment storage~~ | Resolved by T49: local Docker volume behind a storage interface |
 | AQ3 | ~~Where chat runs~~ | Resolved by T50: in the app, streamed |
 
-**Note:** diagrams 1a and 1b above predate the drop-folder intake (T27, T28), Celery + RabbitMQ in the MVP (T30, T31) and the gate. They are to be redrawn.
+**Note:** the old diagrams 1a and 1b were replaced by v2 (28 Nov) and v3 above (as built).
 
 ---
 
 ## Workflow (end to end)
 
-**Status:** DRAFT. Items marked ❓ are still open (see the list at the end of this section).
-Level 1 diagrams above will be redrawn once the ❓ items are settled.
+**Status:** **As built in M1** (updated Sat 28 Nov). No open questions remain. Boxes marked
+"M2" / "M3" are later milestones, not built.
 
 ```mermaid
 flowchart TD
@@ -214,7 +229,7 @@ flowchart TD
     G2 -- "officer: not onboarding + note" --> G1
     G -- yes --> H["Create onboarding request (status: pending)"]
     H --> I["Store attachments in file storage<br/>skip inline images · detect real file type<br/>hash + size → attachment rows"]
-    I --> J[["start_request(request_id) → process_request (T38)<br/>MVP: sent right after commit (T44) · M2: outbox (T41)<br/>queue layout ❓TQ9"]]
+    I --> J[["start_request(request_id) → process_request (T38)<br/>MVP: sent right after commit (T44) · M2: outbox (T41)<br/>one queue in the MVP (T46)"]]
 
     J --> K["process_request (Celery worker)<br/>load request · status: pending → processing (atomic)<br/>MVP: files processed concurrently inside this task (T43)<br/>M2: one process_file task per attachment + join (T39)"]
     K --> L["For each file: read the attachment into pages (code)<br/>all readers output Markdown (T33)<br/>text PDF → pymupdf4llm · XLSX → openpyxl · CSV → csv<br/>PNG / JPG / scanned page → image for LLM vision<br/>other → unsupported"]
@@ -223,20 +238,22 @@ flowchart TD
     M --> M2["Group neighbouring same-type pages into documents (T35)<br/>merged PDF → several documents"]
     M2 --> N["Per document: extract with that type's schema<br/>value + confidence + source quote<br/>validate → retry failed fields once → normalise<br/>[IBAN_n] in values and quotes swapped back to real IBANs in code before validation (T72)"]
     N --> N1["When all files are done (MVP: inside the task · M2: join, T39)<br/>Assemble request (code)<br/>fill slots: registration · insurance · bank letter<br/>missing slot → finding · two of a type → flag (B33)<br/>no registration → category unknown, checks skipped (B34)<br/>unknown docs listed · split documents not merged (T36)"]
-    N1 --> O["Checks in code<br/>mandatory docs · IBAN · expiry · cross-document match"]
-    O --> P["Verification agent (LangGraph)<br/>tools: policy search, supplier lookup<br/>tool results redacted before the LLM (T71)<br/>bank-detail comparison stays in code<br/>cited findings + risk category"]
-    P --> Q["Confidence score in code (High ≥ 90)"]
+    N1 --> O["8 checks in code (Policy §3, §4)<br/>mandatory documents · IBAN checksum · insurance validity<br/>minimum cover · account holder match · form IBAN match<br/>insured name match · bank letter format (T97)<br/>pass / fail / skipped"]
+    O --> O2["Duplicate supplier and bank-change detection in code<br/>registration no. · VAT · fuzzy name vs supplier list (T85)<br/>IBAN differs from the record → bank change"]
+    O2 --> P["Verification agent (LangGraph)<br/>tools: search_policy, lookup_supplier (hybrid search, T80)<br/>tool results redacted before the LLM (T71)<br/>adds findings only; each must carry a valid citation,<br/>otherwise it is dropped"]
+    P --> Q["Confidence score in code (T88)<br/>100 − penalties: lowest critical-field confidence,<br/>failed / skipped checks, findings by severity<br/>High ≥ 90 (B26a, checked on the test set)"]
     Q --> R{"Routing rules in code"}
-    R -- "bank change · possible duplicate" --> R1["🔴 High risk"]
-    R -- "Low confidence or findings" --> R2["🟠 Needs attention"]
+    R -- "1st: bank change · possible duplicate<br/>(whatever the agent says)" --> R1["🔴 High risk"]
+    R -- "else: low confidence, failed check<br/>or high / medium finding" --> R2["🟠 Needs attention"]
     R -- "High confidence, no high / medium findings (D-P6i)" --> R3["🟢 Fast-track<br/>Verified – awaiting sign-off"]
 
     R1 --> S["👤 Officer reviews case page<br/>evidence · findings · chat"]
     R2 --> S
     R3 --> S
-    S -- approve --> T["Supplier added to supplier list"]
-    S -- correct --> N2["Fixed value saved, original kept (B35)<br/>MVP: nothing re-runs · M3: re-run checks + agent"]
-    S -- reject --> U["Request closed<br/>supplier must resubmit everything as a new request"]
+    S -- "approve<br/>(blocked if a mandatory document is missing, B18;<br/>High risk needs a note)" --> T["Supplier added to supplier list<br/>(and its search chunk)"]
+    S -- "correct (note required)" --> N2["Fixed value saved, original kept (B35)<br/>MVP: nothing re-runs · M3: re-run checks + agent"]
+    S -- "reject (note required)" --> U["Request closed<br/>supplier must resubmit everything as a new request"]
+    S -- "ask in chat" --> V["Case chat: streamed answer<br/>citations [[policy:§x]] [[supplier:id]] [[document:file]]<br/>checked in code; unverified ones removed"]
 ```
 
 Every step writes its result to the database and emits a step event for the live pipeline

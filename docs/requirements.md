@@ -11,7 +11,7 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 | ID | Requirement | Stories | Milestone |
 |---|---|---|---|
 | R1 | Receive an email with attachments as an `.eml` file | US-1 | M1 |
-| R6 | IMAP polling for a real mailbox, feeding the same email processing | US-1 | Later (if time allows) |
+| R6 | IMAP polling for a real mailbox, feeding the same email processing | US-1 | Built 28 Nov (Gmail over IMAP, T110) |
 | R2 | Each email creates one onboarding case, with the email and attachments stored | US-2 | M1 |
 | R3 | An email the gate calls *onboarding* but with no attachment becomes a case; a "no attachment" finding is added when the request is assembled (B40). An email with no attachment and no onboarding intent is *not onboarding* | US-11 | M1 |
 | R4 | Corrupt, password-protected or unsupported files are recorded with the reason; the case is never dropped | US-11 | M1 |

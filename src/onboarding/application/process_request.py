@@ -35,15 +35,15 @@ from onboarding.domain.rules.extraction.assembly import DocInfo, FileInfo, assem
 from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.domain.rules.verification.checks.base import PolicyRules
 from onboarding.domain.rules.verification.confidence import ConfidenceRules
-from onboarding.infrastructure.kb_sources import get_confidence_rules, get_policy_rules
-from onboarding.infrastructure.llm.embeddings import get_embedder
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Document,
     ExtractedField,
     Finding,
     OnboardingRequest,
 )
+from onboarding.infrastructure.kb_sources import get_confidence_rules, get_policy_rules
+from onboarding.infrastructure.llm.embeddings import get_embedder
 
 log = logging.getLogger(__name__)
 SessionFactory = Callable[[], Session]

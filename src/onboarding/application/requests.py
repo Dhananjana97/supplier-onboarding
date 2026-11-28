@@ -13,7 +13,7 @@ from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.rules.intake.email import ParsedEmail
 from onboarding.domain.rules.intake.file_type import MIME, detect_type
-from onboarding.infrastructure.models import Attachment, Email, OnboardingRequest
+from onboarding.infrastructure.database.models import Attachment, Email, OnboardingRequest
 from onboarding.infrastructure.storage import attachment_key
 
 

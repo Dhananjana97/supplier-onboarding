@@ -21,8 +21,8 @@ from onboarding.domain.enums import EmailStatus, StepStatus
 from onboarding.domain.exceptions import EmlError
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.infrastructure.database.models import Email
 from onboarding.infrastructure.eml_reader import fallback_message_id, parse_eml
-from onboarding.infrastructure.models import Email
 from onboarding.infrastructure.storage import email_key
 
 

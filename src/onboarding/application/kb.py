@@ -22,7 +22,7 @@ from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.redaction import contains_iban, redact
 from onboarding.domain.rules.verification.policy import split_policy
 from onboarding.domain.rules.verification.retrieval import query_terms, rrf_merge
-from onboarding.infrastructure.models import KbChunk, KbSource, Supplier
+from onboarding.infrastructure.database.models import KbChunk, KbSource, Supplier
 
 CANDIDATES = 20  # per side, before the merge
 

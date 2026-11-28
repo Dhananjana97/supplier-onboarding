@@ -10,7 +10,7 @@ from pathlib import Path
 
 from onboarding.application.intake import intake_file
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.db import sync_sessionmaker
+from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.infrastructure.queue.celery_dispatcher import CeleryDispatcher
 from onboarding.infrastructure.storage import LocalStorage
 

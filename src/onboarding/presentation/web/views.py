@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     ChatMessage,
     Decision,
     Email,
@@ -231,7 +231,7 @@ def all_steps(session: Session, email_id: uuid.UUID) -> list[PipelineStep]:
 
 def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | None:
     """Basic read-only case page (P6)."""
-    from onboarding.infrastructure.models import (
+    from onboarding.infrastructure.database.models import (
         Attachment,
         CheckResult,
         Document,

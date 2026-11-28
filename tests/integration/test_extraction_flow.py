@@ -15,10 +15,7 @@ from onboarding.application.process_request import process_request
 from onboarding.application.requests import claim_request
 from onboarding.domain.enums import AttachmentStatus, DocType, DocumentStatus, RequestStatus
 from onboarding.domain.redaction import contains_iban
-from onboarding.infrastructure.document_types import load_document_schemas
-from onboarding.infrastructure.gate_config import load_keywords
-from onboarding.infrastructure.llm.redacting import RedactingLLM
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Document,
     ExtractedField,
@@ -27,6 +24,9 @@ from onboarding.infrastructure.models import (
     Page,
     PipelineStep,
 )
+from onboarding.infrastructure.document_types import load_document_schemas
+from onboarding.infrastructure.gate_config import load_keywords
+from onboarding.infrastructure.llm.redacting import RedactingLLM
 from onboarding.infrastructure.storage import LocalStorage
 from tests.fakes import FakeEmbedder, FakeLLM
 from tests.integration.test_intake_flow import FakeDispatcher

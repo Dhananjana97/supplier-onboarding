@@ -18,7 +18,7 @@ from onboarding.domain.enums import ChatRole, KbKind
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.rules.review.chat_citations import check_citations
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     ChatMessage,
     Decision,

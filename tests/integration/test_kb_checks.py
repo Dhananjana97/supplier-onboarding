@@ -17,8 +17,14 @@ from onboarding.application.kb import (
 from onboarding.domain.enums import CheckOutcome, KbKind
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.config import Settings
+from onboarding.infrastructure.database.models import (
+    CheckResult,
+    Finding,
+    KbChunk,
+    PipelineStep,
+    Supplier,
+)
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
-from onboarding.infrastructure.models import CheckResult, Finding, KbChunk, PipelineStep, Supplier
 from tests.fakes import FakeEmbedder
 
 pytestmark = pytest.mark.integration

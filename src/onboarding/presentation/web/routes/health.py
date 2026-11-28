@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.db import database_ok
+from onboarding.infrastructure.database.connection import database_ok
 from onboarding.infrastructure.queue.celery_app import celery_app
 from onboarding.presentation.web.dependencies import templates
 

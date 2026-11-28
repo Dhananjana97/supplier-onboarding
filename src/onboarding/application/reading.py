@@ -13,7 +13,7 @@ from onboarding.domain.enums import AttachmentStatus
 from onboarding.domain.exceptions import ReadError
 from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.rules.intake.file_type import MIME, SUPPORTED, FileType
-from onboarding.infrastructure.models import Attachment, Page
+from onboarding.infrastructure.database.models import Attachment, Page
 from onboarding.infrastructure.readers import read_file
 
 _TYPE_BY_MIME = {mime: t for t, mime in MIME.items()}

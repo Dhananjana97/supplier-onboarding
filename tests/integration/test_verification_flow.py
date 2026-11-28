@@ -17,8 +17,8 @@ from onboarding.domain.enums import (
     RiskCategory,
 )
 from onboarding.domain.interfaces.llm import ToolTurn
+from onboarding.infrastructure.database.models import Finding, OnboardingRequest, PipelineStep
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
-from onboarding.infrastructure.models import Finding, OnboardingRequest, PipelineStep
 from tests.fakes import FakeEmbedder
 from tests.integration.test_extraction_flow import AnswerKeyLLM
 from tests.integration.test_kb_checks import _process

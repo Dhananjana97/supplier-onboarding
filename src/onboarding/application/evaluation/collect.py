@@ -9,7 +9,7 @@ from onboarding.application.evaluation.accuracy import CaseResult, FieldResult, 
 from onboarding.application.evaluation.runner import CaseRun
 from onboarding.domain.enums import DocType, DocumentStatus
 from onboarding.domain.rules.extraction.document_schema import DocumentSchema
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Document,
     Email,

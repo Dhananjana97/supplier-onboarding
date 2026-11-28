@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from onboarding.application.intake import intake_file
 from onboarding.domain.enums import EmailStatus
-from onboarding.infrastructure.models import Email
+from onboarding.infrastructure.database.models import Email
 from onboarding.infrastructure.storage import LocalStorage
 from onboarding.presentation.intake.gmail_poller import poll_once
 from onboarding.presentation.intake.watcher import StableFiles

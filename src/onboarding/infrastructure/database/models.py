@@ -34,7 +34,7 @@ from onboarding.domain.enums import (
     SupplierCategory,
     SupplierStatus,
 )
-from onboarding.infrastructure.db import Base
+from onboarding.infrastructure.database.connection import Base
 
 EMBEDDING_DIMENSIONS = 1536  # T91 (OpenAI text-embedding-3-small) — changing it needs a migration
 

@@ -11,8 +11,8 @@ from onboarding.application.steps import record_step
 from onboarding.domain.enums import DecisionAction, EmailStatus, GateMethod
 from onboarding.domain.interfaces.dispatcher import Dispatcher
 from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.infrastructure.database.models import Decision, Email
 from onboarding.infrastructure.eml_reader import parse_eml
-from onboarding.infrastructure.models import Decision, Email
 
 
 class NotFlagged(ValueError):

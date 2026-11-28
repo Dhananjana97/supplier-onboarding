@@ -16,14 +16,14 @@ from onboarding.domain.enums import (
     RequestStatus,
 )
 from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
-from onboarding.infrastructure.gate_config import load_keywords
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     Decision,
     Email,
     OnboardingRequest,
     PipelineStep,
 )
+from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
 from tests.fakes import FakeLLM
 

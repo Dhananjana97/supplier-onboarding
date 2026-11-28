@@ -18,7 +18,7 @@ from onboarding.domain.rules.extraction.extraction import (
     extraction_model,
     field_confidence,
 )
-from onboarding.infrastructure.models import Document, ExtractedField, Page
+from onboarding.infrastructure.database.models import Document, ExtractedField, Page
 
 MAX_PAGES = 10  # D-P4c2
 

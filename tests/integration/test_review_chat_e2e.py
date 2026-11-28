@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from onboarding.domain.enums import DecisionAction, RequestStatus
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     ChatMessage,
     Decision,
     Document,
@@ -53,7 +53,7 @@ def _remove_suppliers_created_by(engine, request_ids) -> None:
     every later run would flag case 1 as a duplicate. Remove the rows (and KB chunks) it created."""
     from sqlalchemy import delete
 
-    from onboarding.infrastructure.models import KbChunk
+    from onboarding.infrastructure.database.models import KbChunk
 
     if not request_ids:
         return

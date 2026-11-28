@@ -12,7 +12,7 @@ from onboarding.domain.enums import DocType, DocumentStatus
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.rules.extraction.grouping import ClassifiedPage, group_pages
-from onboarding.infrastructure.models import Attachment, Document, Page
+from onboarding.infrastructure.database.models import Attachment, Document, Page
 
 
 class PageLabel(BaseModel):

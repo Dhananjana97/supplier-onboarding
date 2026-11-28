@@ -14,9 +14,7 @@ from onboarding.application import chat, review
 from onboarding.application.kb import load_kb
 from onboarding.domain.enums import ChatRole, DecisionAction, KbKind, RequestStatus
 from onboarding.domain.interfaces.llm import ToolTurn
-from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
-from onboarding.infrastructure.llm.redacting import RedactingLLM
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     ChatMessage,
     Decision,
     Document,
@@ -25,6 +23,8 @@ from onboarding.infrastructure.models import (
     OnboardingRequest,
     Supplier,
 )
+from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
+from onboarding.infrastructure.llm.redacting import RedactingLLM
 from tests.fakes import FakeEmbedder
 from tests.integration.test_extraction_flow import AnswerKeyLLM
 from tests.integration.test_kb_checks import _process

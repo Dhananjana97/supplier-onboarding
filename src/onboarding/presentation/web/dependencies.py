@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session, sessionmaker
 
-from onboarding.infrastructure.db import sync_sessionmaker
+from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.presentation.web import views
 
 WEB_DIR = Path(__file__).parent

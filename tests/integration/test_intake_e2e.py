@@ -20,7 +20,12 @@ from sqlalchemy.orm import Session
 
 from onboarding.domain.enums import EmailStatus, RequestStatus
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.models import Attachment, Email, OnboardingRequest, PipelineStep
+from onboarding.infrastructure.database.models import (
+    Attachment,
+    Email,
+    OnboardingRequest,
+    PipelineStep,
+)
 
 pytestmark = [
     pytest.mark.integration,

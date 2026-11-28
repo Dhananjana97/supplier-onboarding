@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 from onboarding.application import gate, intake
 from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.config import get_settings
+from onboarding.infrastructure.database.models import Decision, OnboardingRequest
 from onboarding.infrastructure.gate_config import load_keywords
-from onboarding.infrastructure.models import Decision, OnboardingRequest
 from onboarding.infrastructure.storage import LocalStorage
 from onboarding.presentation.web import dependencies, views
 from onboarding.presentation.web import main as app_module

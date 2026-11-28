@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from onboarding.application import kb
 from onboarding.application.tools import Tool, ToolContext
-from onboarding.infrastructure.models import Supplier
+from onboarding.infrastructure.database.models import Supplier
 
 
 class LookupSupplierInput(BaseModel):

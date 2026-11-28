@@ -33,7 +33,7 @@ from onboarding.domain.rules.verification.duplicates import (
     find_duplicates,
 )
 from onboarding.domain.rules.verification.routing import RouteFinding, RouteSignals, route
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     CheckResult,
     Document,

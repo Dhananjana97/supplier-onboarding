@@ -5,9 +5,9 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from onboarding.infrastructure import models  # noqa: F401 - registers the tables on Base.metadata
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.db import Base
+from onboarding.infrastructure.database import models  # noqa: F401 - registers the tables on Base.metadata
+from onboarding.infrastructure.database.connection import Base
 
 config = context.config
 if config.config_file_name is not None:

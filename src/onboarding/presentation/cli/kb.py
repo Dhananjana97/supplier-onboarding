@@ -9,7 +9,7 @@ import json
 
 from onboarding.application.kb import load_kb
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.db import sync_sessionmaker
+from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.infrastructure.llm.embeddings import get_embedder
 

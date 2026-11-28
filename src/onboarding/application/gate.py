@@ -18,8 +18,8 @@ from onboarding.domain.rules.intake.gate import (
     apply_rules,
     email_status_for,
 )
+from onboarding.infrastructure.database.models import Email
 from onboarding.infrastructure.eml_reader import parse_eml
-from onboarding.infrastructure.models import Email
 
 BODY_LIMIT = 4000
 

@@ -6,7 +6,7 @@ import uuid
 from onboarding.application import gate
 from onboarding.application.process_request import process_request as run_request
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.db import sync_sessionmaker
+from onboarding.infrastructure.database.connection import sync_sessionmaker
 from onboarding.infrastructure.document_types import get_document_schemas
 from onboarding.infrastructure.gate_config import get_keywords
 from onboarding.infrastructure.llm.client import get_llm

@@ -8,7 +8,7 @@ import pytest
 
 from onboarding.domain import entities
 from onboarding.domain.enums import AttachmentStatus, EmailStatus, RequestStatus, StepStatus
-from onboarding.infrastructure import models
+from onboarding.infrastructure.database import models
 
 # Columns the database keeps for itself; entities don't carry them
 DB_ONLY = {"updated_at", "search"}

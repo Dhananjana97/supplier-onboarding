@@ -17,7 +17,7 @@ from onboarding.domain.enums import DocType
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
 from onboarding.domain.rules.extraction.document_schema import DocumentSchema
-from onboarding.infrastructure.models import OnboardingRequest
+from onboarding.infrastructure.database.models import OnboardingRequest
 from onboarding.infrastructure.storage import LocalStorage
 
 REFERENCE_DATE = date(2026, 11, 28)  # pinned "today" so checks and prompts are reproducible

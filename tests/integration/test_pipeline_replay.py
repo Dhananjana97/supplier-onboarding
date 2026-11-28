@@ -15,12 +15,12 @@ from onboarding.application.evaluation.runner import run_email
 from onboarding.application.kb import load_kb
 from onboarding.domain.redaction import contains_iban
 from onboarding.infrastructure.config import Settings
+from onboarding.infrastructure.database.models import Finding
 from onboarding.infrastructure.document_types import load_document_schemas
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
 from onboarding.infrastructure.llm.recording import RecordingEmbedder, RecordingLLM, pinned_models
 from onboarding.infrastructure.llm.redacting import RedactingLLM
-from onboarding.infrastructure.models import Finding
 
 pytestmark = pytest.mark.integration
 

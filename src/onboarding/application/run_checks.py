@@ -19,7 +19,7 @@ from onboarding.domain.rules.verification.checks.base import (
     FieldValue,
     PolicyRules,
 )
-from onboarding.infrastructure.models import (
+from onboarding.infrastructure.database.models import (
     Attachment,
     CheckResult,
     Document,

@@ -10,7 +10,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from onboarding.domain.enums import StepStatus
-from onboarding.infrastructure.models import PipelineStep
+from onboarding.infrastructure.database.models import PipelineStep
 
 
 def record_step(

@@ -1,26 +1,40 @@
-{% from "_macros.html" import badge %}
-<ol class="timeline">
+{% from "_macros.html" import badge, icon %}
+{% set done = stages | selectattr("status", "equalto", "done") | list | length %}
+{% set statuses = stages | map(attribute="status") | list %}
+<p class="pipeline-summary muted small">
+  {%- if "failed" in statuses %}Failed{% elif "running" in statuses %}Running{% elif done == stages | length %}Finished{% else %}Waiting{% endif %}
+  · {{ done }} of {{ stages | length }} stages done · {{ '%.1f' % (stages | sum(attribute="duration")) }} s</p>
+<ol class="stepper" aria-label="Pipeline stages">
   {% for stage in stages %}
   <li class="stage is-{{ stage.status }}">
-    <span class="stage-dot" aria-hidden="true"></span>
+    <div class="stage-rail">
+      <span class="stage-node" aria-hidden="true">
+        {%- if stage.status == "done" %}{{ icon('check') }}
+        {%- elif stage.status == "failed" %}{{ icon('x') }}
+        {%- elif stage.status == "running" %}<span class="stage-pulse"></span>
+        {%- else %}{{ loop.index }}{% endif -%}
+      </span>
+    </div>
     <div class="stage-head">
       <h3>{{ stage.title }}</h3>
       {{ badge(stage.status) }}
-      {% if stage.steps %}<span class="muted small">{{ '%.1f' % stage.duration }} s</span>{% endif %}
     </div>
     {% if stage.steps %}
+    <p class="muted small stage-meta">{{ stage.steps | length }} event{{ '' if stage.steps | length == 1 else 's' }} · {{ '%.1f' % stage.duration }} s</p>
     <ul class="steps">
       {% for step in stage.steps %}
-      <li class="step">
-        <div class="step-line"><span class="label">{{ step.label }}</span> {{ badge(step.status) }}
+      <li class="step is-{{ step.status }}">
+        <div class="step-line"><span class="label">{{ step.label }}</span>
+          {% if step.status != "done" %}{{ badge(step.status) }}{% endif %}
           <span class="time">{% if step.duration is not none %}{{ '%.1f' % step.duration }} s{% endif %}</span></div>
+        {% if step.detail and step.detail.file %}<div class="step-file muted small">{{ step.detail.file }}</div>{% endif %}
         {% if step.detail %}<details><summary>Details</summary><pre>{% for k, v in step.detail.items() %}{{ k }}: {{ v }}
 {% endfor %}</pre></details>{% endif %}
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="muted small">Not started.</p>
+    <p class="stage-empty muted small">Not started.</p>
     {% endif %}
   </li>
   {% endfor %}

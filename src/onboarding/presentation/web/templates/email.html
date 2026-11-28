@@ -6,10 +6,16 @@
 <div class="page-head"><h1>{{ email.subject }}</h1></div>
 <p class="muted">From {{ email.sender }} to {{ email.to or '—' }}, {{ email.received_at.strftime('%d %b %Y %H:%M') }}</p>
 <div class="panel" id="email-status">{% include "_email_status.html" %}</div>
+<section class="pipeline">
+  <h2>Pipeline</h2>
+  <div class="panel" id="timeline" aria-live="polite">{% include "_timeline.html" %}</div>
+</section>
 <div class="case">
   <section>
-    <h2>Pipeline</h2>
-    <div class="panel" id="timeline" aria-live="polite">{% include "_timeline.html" %}</div>
+    <div class="panel">
+      <h3>Email</h3>
+      <div class="email-body">{% for line in email.body.split('\n') %}{{ line }}<br>{% endfor %}</div>
+    </div>
   </section>
   <aside class="rail">
     <div class="panel">
@@ -24,10 +30,6 @@
       <table><tbody>{% for d in email.decisions %}<tr><td>{{ d.action | label }}</td><td>{{ d.officer }}</td><td class="muted">{{ d.note or '' }}</td></tr>{% endfor %}</tbody></table>
     </div>
     {% endif %}
-    <div class="panel">
-      <h3>Email</h3>
-      <div class="email-body">{% for line in email.body.split('\n') %}{{ line }}<br>{% endfor %}</div>
-    </div>
   </aside>
 </div>
 <script>

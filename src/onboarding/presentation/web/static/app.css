@@ -155,21 +155,38 @@ details > summary { cursor: pointer; color: var(--muted); font-size: var(--t-xs)
 .stat strong { display: block; font-size: var(--t-lg); }
 
 /* ── live timeline (D-P8h) ────────────────────────────────────────────────── */
-.timeline { list-style: none; margin: 0; padding: 0; }
-.stage { position: relative; padding: 0 0 var(--s4) var(--s5); border-left: 2px solid var(--rule); margin-left: 7px; }
-.stage:last-child { border-left-color: transparent; }
-.stage-dot { position: absolute; left: -9px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--rule-strong); }
-.stage.is-done .stage-dot { background: var(--ok-ink); border-color: var(--ok-ink); }
-.stage.is-running .stage-dot { background: var(--info-ink); border-color: var(--info-ink); }
-.stage.is-failed .stage-dot { background: var(--risk-ink); border-color: var(--risk-ink); }
-.stage-head { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+/* Stages run left to right on a rail; each stage's events run top to bottom under its node. */
+.pipeline { margin-bottom: var(--s5); }
+.pipeline-summary { margin: 0 0 var(--s4); }
+.stepper { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stage { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; padding-right: var(--s4); }
+.stage-rail { display: flex; align-items: center; margin-bottom: var(--s2); }
+.stage-rail::after { content: ""; flex: 1; height: 3px; margin: 0 calc(-1 * var(--s4)) 0 var(--s2); background: var(--rule); }
+.stage:last-child .stage-rail::after { display: none; }
+.stage.is-done .stage-rail::after { background: var(--ok-ink); }
+.stage-node { width: 30px; height: 30px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 2px solid var(--rule-strong); color: var(--muted); font-size: var(--t-sm); font-weight: 700; }
+.stage-node .icon { width: 16px; height: 16px; }
+.stage.is-done .stage-node { background: var(--ok-ink); border-color: var(--ok-ink); color: var(--surface); }
+.stage.is-running .stage-node { background: var(--info-ink); border-color: var(--info-ink); }
+.stage.is-failed .stage-node { background: var(--risk-ink); border-color: var(--risk-ink); color: var(--surface); }
+.stage-pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--surface); animation: stage-pulse 1.4s ease-in-out infinite; }
+@keyframes stage-pulse { 50% { opacity: 0.35; } }
+.stage-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .stage-head h3 { margin: 0; }
-.steps { list-style: none; margin: 0; padding: 0; }
-.step { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
-.step:first-child { border-top: 0; }
-.step-line { display: flex; gap: var(--s3); align-items: baseline; }
-.step-line .label { font-weight: 600; }
-.step-line .time { margin-left: auto; color: var(--muted); font-size: var(--t-xs); }
+.stage-meta, .stage-empty { margin: 0; }
+.stage-empty { padding: var(--s3); border: 1px dashed var(--rule-strong); border-radius: var(--radius-sm); }
+.steps { list-style: none; margin: var(--s2) 0 0 14px; padding: 0; border-left: 2px solid var(--rule); }
+.step { position: relative; padding: 6px 0 6px var(--s4); }
+.step::before { content: ""; position: absolute; left: -6px; top: 12px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+  background: var(--ok-ink); border: 2px solid var(--ok-ink); }
+.step.is-started::before { background: var(--surface); border-color: var(--info-ink); }
+.step.is-failed::before { background: var(--risk-ink); border-color: var(--risk-ink); }
+.step-line { display: flex; gap: var(--s2); align-items: baseline; }
+.step-line .label { font-weight: 600; flex: 1; min-width: 0; }
+.step-line .badge { flex-shrink: 0; }
+.step-line .time { flex-shrink: 0; color: var(--muted); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.step-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .step pre { margin: var(--s1) 0 0; font: inherit; font-size: var(--t-xs); color: var(--muted); white-space: pre-wrap; word-break: break-word; }
 
 /* ── case page (D-P8c) ────────────────────────────────────────────────────── */
@@ -234,4 +251,7 @@ details > summary { cursor: pointer; color: var(--muted); font-size: var(--t-xs)
   .case { grid-template-columns: 1fr; }
   .rail { position: static; max-height: none; }
   .queues { grid-template-columns: 1fr; }
+  .stepper { grid-template-columns: 1fr; gap: var(--s5); }
+  .stage { padding-right: 0; }
+  .stage-rail::after { display: none; }
 }

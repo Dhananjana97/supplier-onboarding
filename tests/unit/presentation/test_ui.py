@@ -114,6 +114,30 @@ def test_timeline_groups_steps_into_four_stages():
     assert view_helpers.timeline([_step("routing", "failed")])[3]["status"] == "failed"
 
 
+def test_timeline_renders_stages_across_with_their_events_under_each():
+    stages = view_helpers.timeline(
+        [_step("received"), _step("gate"), _step("read_file", "started", None)]
+    )
+    html = templates.get_template("_timeline.html").render(stages=stages)
+    order = [html.index(f"<h3>{t}</h3>") for t in ("Intake", "Reading", "Verification", "Decision")]
+    assert order == sorted(order) and html.count('class="stage is-') == 4
+    assert 'class="stage is-done"' in html and 'class="stage is-running"' in html
+    # events sit inside their own stage, before the next stage starts
+    assert html.index("received") < html.index("<h3>Reading</h3>") < html.index("read_file")
+    assert 'class="step is-started"' in html and html.count("Not started.") == 2
+    assert "Running · 1 of 4 stages done · 2.0 s" in " ".join(html.split())
+
+
+def test_timeline_shows_the_file_name_under_per_file_events():
+    read = {**_step("read_file"), "detail": {"file": "bank_letter.pdf", "type": "pdf"}}
+    html = templates.get_template("_timeline.html").render(stages=view_helpers.timeline([read]))
+    assert '<div class="step-file muted small">bank_letter.pdf</div>' in html
+    plain = templates.get_template("_timeline.html").render(
+        stages=view_helpers.timeline([_step("received")])
+    )
+    assert "step-file" not in plain
+
+
 # ── rendering from plain data ───────────────────────────────────────────────────
 
 NOW = datetime(2026, 11, 28, 10, 0, tzinfo=UTC)

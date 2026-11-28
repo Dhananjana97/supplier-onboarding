@@ -1,0 +1,6 @@
+# Numbers from the Supplier Onboarding Policy used by the checks (P3). Change here, not in code.
+currency: EUR
+minimum_cover:            # §4.2, per claim
+  on_site_contractors: 2500000
+  default: 1000000        # all other categories
+insurance_valid_days_ahead: 30   # §4.1: valid today and at least this many days after it

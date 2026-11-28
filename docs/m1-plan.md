@@ -130,7 +130,7 @@ images / scans not covered in M1, R49b; other personal data R49c).
 **Status:** ✅ Complete — signed off Sat 28 Nov. Readers, classification, extraction with validation
 and retry, normalisation, assembly, IBAN redaction (T72), basic case page; 108/108 sample fields.
 
-### Phase 5 — Knowledge base and checks
+### Phase 5 — Knowledge base and checks ✅
 **Builds:** knowledge-base loader: policy split by section + supplier records, embedded with
 Voyage, stored in pgvector; deterministic checks in code: mandatory documents for the category,
 IBAN checksum, insurance valid today and 30 days ahead, minimum cover for the category,
@@ -152,7 +152,10 @@ the category is unknown (B34).
 - [ ] Demo shown and approved
 - [ ] Committed and pushed; phase marked ✅ here
 
-**Decisions needed first:** D-P5a.
+**Decisions needed first:** ~~D-P5a~~ resolved (T80).
+**Detailed plan and acceptance criteria:** [phases/phase-5-kb-checks.md](phases/phase-5-kb-checks.md).
+**Status:** ✅ Complete — signed off Sat 28 Nov. KB loader + one-shot kb-load service, hybrid search
+(vector + full-text, RRF), seven policy checks with cited findings, shown on the case page.
 
 ### Phase 6 — Verification agent, confidence and routing
 **Builds:** tool registry (T14); tools `search_policy` and `lookup_supplier`; LangGraph
@@ -278,7 +281,7 @@ README draft of how to run.
 | D-P3b | 3 | ~~Watcher method~~ Resolved: T65 | `watchdog` file events · simple polling loop every ~1 s |
 | D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |
 | D-P4b | 4 | ~~Rendering of scanned pages for vision~~ Resolved: T73 | Resolution (DPI) and max pages per call |
-| D-P5a | 5 | Retrieval | Vector search only · hybrid (vector + keyword) for policy and supplier names |
+| D-P5a | 5 | ~~Retrieval~~ Resolved: T80 (hybrid, RRF) | Vector search only · hybrid (vector + keyword) for policy and supplier names |
 | D-P6a | 6 | Confidence formula | Weights of each signal, proposed at the start of Phase 6 |
 | D-P6b | 6 | Duplicate-supplier matching | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
 | D-P7a | 7 | ~~Who the officer is (for the decision log)~~ Resolved: B41 (fixed demo user) | No login, officer name chosen on the page · fixed demo user · simple login |

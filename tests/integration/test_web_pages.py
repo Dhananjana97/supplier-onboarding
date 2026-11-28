@@ -133,7 +133,8 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
     page = web["client"].get(f"/requests/{request_id}")
     assert page.status_code == 200
     for text in ("Hollandia Packaging B.V.", "HL-GL-2025-097215", "NL79NHVB0738291046",
-                 "could not be read", "not a supported type", "raw materials", "Source quote"):  # fmt: skip
+                 "could not be read", "not a supported type", "raw materials", "Source quote",
+                 "Policy checks", "mandatory documents"):  # fmt: skip
         assert text in page.text, text
     assert web["client"].get("/requests/00000000-0000-0000-0000-000000000000").status_code == 404
     assert f"/requests/{request_id}" in web["client"].get("/inbox/rows").text

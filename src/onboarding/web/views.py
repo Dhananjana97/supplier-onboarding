@@ -14,6 +14,7 @@ STEP_LABELS = {
     "group": "Documents found",
     "extract": "Fields extracted",
     "assemble_request": "Request assembled",
+    "checks": "Policy checks run",
     "received": "Email received and saved",
     "gate": "Is it an onboarding request?",
     "officer_decision": "Officer decision",
@@ -105,7 +106,14 @@ def all_steps(session: Session, email_id: uuid.UUID) -> list[PipelineStep]:
 
 def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | None:
     """Basic read-only case page (P6)."""
-    from onboarding.infrastructure.models import Attachment, Document, ExtractedField, Finding, Page
+    from onboarding.infrastructure.models import (
+        Attachment,
+        CheckResult,
+        Document,
+        ExtractedField,
+        Finding,
+        Page,
+    )
 
     request = session.get(OnboardingRequest, request_id)
     if request is None:
@@ -182,7 +190,17 @@ def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | No
                 "message": f.message,
                 "source": f.source.value,
                 "ref": f.citation_ref,
+                "citation_kind": f.citation_kind.value if f.citation_kind else None,
+                "citation_text": f.citation_text,
             }
             for f in findings
+        ],
+        "checks": [
+            {"name": c.check_name, "outcome": c.outcome.value, "detail": c.detail}
+            for c in session.scalars(
+                select(CheckResult)
+                .where(CheckResult.request_id == request_id)
+                .order_by(CheckResult.created_at)
+            )
         ],
     }

@@ -3,9 +3,10 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–4 built: the running stack, sample data, email intake with the
-> onboarding gate, inbox and live view, and reading / classifying / extracting every attachment
-> (IBANs are redacted before any Claude call). Policy checks come next.
+> **Status:** M1 Phases 1–5 built: the running stack, sample data, email intake with the
+> onboarding gate, inbox and live view, reading / classifying / extracting every attachment (IBANs
+> are redacted before any Claude call), the knowledge base (policy + supplier list, hybrid search)
+> and seven policy checks with cited findings. The verification agent and routing come next.
 > Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
@@ -22,7 +23,9 @@ scored and routed onboarding request for an officer to sign off.
    ```bash
    docker compose up -d --build
    ```
-   The app runs database migrations on start.
+   The app runs database migrations on start, and the one-shot `kb-load` service loads the
+   policy and the supplier list into the knowledge base (needs `VOYAGE_API_KEY`; safe to re-run:
+   `docker compose run --rm kb-load`).
 
 | What | Where |
 |---|---|
@@ -46,7 +49,8 @@ cp sample_data/emails/01-clean-it-services.eml data/inbox/
 Within a few seconds it appears in the inbox. Open it to watch the pipeline live: received →
 gate (rules, or Claude when unclear) → request created → attachments stored → each file read,
 pages classified, documents extracted → request assembled. *open case* shows the extracted fields
-with their source quotes and the findings.
+with their source quotes, the policy check results and the findings with the policy section
+they come from.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
 

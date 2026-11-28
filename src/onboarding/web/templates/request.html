@@ -9,12 +9,27 @@
 <h3>Findings</h3>
 {% if case.findings %}
 <table>
-  <thead><tr><th>Risk</th><th>Severity</th><th>Finding</th><th>Where</th></tr></thead>
+  <thead><tr><th>Risk</th><th>Severity</th><th>Finding</th><th>Source</th></tr></thead>
   {% for f in case.findings %}
-  <tr><td><span class="badge">{{ f.risk | replace('_', ' ') }}</span></td><td>{{ f.severity }}</td><td>{{ f.message }}</td><td class="muted">{{ f.ref or '' }}</td></tr>
+  <tr><td><span class="badge">{{ f.risk | replace('_', ' ') }}</span></td><td>{{ f.severity }}</td>
+    <td>{{ f.message }}
+      {% if f.citation_text %}<details><summary class="muted">Policy {{ f.ref }}</summary><pre class="card" style="white-space:pre-wrap;font-size:.8rem">{{ f.citation_text }}</pre></details>{% endif %}</td>
+    <td class="muted">{{ f.source }}{% if f.ref and not f.citation_text %} · {{ f.ref }}{% endif %}</td></tr>
   {% endfor %}
 </table>
-{% else %}<p class="muted">No findings from assembly. (Policy checks come in Phase 5.)</p>{% endif %}
+{% else %}<p class="muted">No findings.</p>{% endif %}
+
+<h3>Policy checks</h3>
+{% if case.checks %}
+<table>
+  <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+  {% for c in case.checks %}
+  <tr><td>{{ c.name | replace('_', ' ') }}</td>
+    <td><span class="badge s-{{ {'pass': 'onboarding', 'fail': 'failed', 'skipped': 'not_onboarding'}[c.outcome] }}">{{ c.outcome }}</span></td>
+    <td class="muted">{{ c.detail }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Checks have not run yet.</p>{% endif %}
 
 {% for file in case.files %}
 <div class="card">

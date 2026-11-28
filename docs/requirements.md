@@ -44,10 +44,10 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 ## 4. Checks (plain code)
 | ID | Requirement | Stories | Milestone |
 |---|---|---|---|
-| R22 | All mandatory documents for the supplier's category are present | US-6 | M1 |
+| R22 | All mandatory documents are present (all three for every category, B36) | US-6 | M1 |
 | R23 | IBAN checksum is valid | US-16 | M1 |
 | R24 | Insurance is valid today and at least 30 days ahead | US-6 | M1 |
-| R25 | Company name, registration number and account holder match across documents | US-16 | M1 |
+| R25 | Company name matches across documents: account holder on the bank letter and insured name on the certificate equal the registration form's company name (registration number is matched against the supplier list in Phase 6, D-P5g) | US-16 | M1 |
 
 ## 5. Knowledge base and verification agent
 | ID | Requirement | Stories | Milestone |
@@ -92,6 +92,9 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 | R47 | A test set with known answers, and a script that reports per-field extraction accuracy | US-15 | M1 |
 | R48 | Token use and cost are recorded per case | US-14 | M3 |
 | R49 | IBANs and personal data are masked in logs | US-16 | M3 |
+| R49a | IBANs in text content are redacted by regex before any LLM call, embedding query or trace; a call still holding an IBAN is blocked (T71, T72) | US-16 | M1 |
+| R49c | Other personal data in text (email addresses, phone numbers, names) is not sent to the LLM (T72 gap) | US-16 | Later |
+| R49b | Sensitive data in images and scanned PDFs is not sent to the LLM (T71 gap, TQ12) | US-16 | Later |
 
 ## 9. Reliability and scale
 | ID | Requirement | Stories | Milestone |

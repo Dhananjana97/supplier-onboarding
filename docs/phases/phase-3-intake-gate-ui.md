@@ -131,3 +131,10 @@ docker-compose.yml           # + intake service (if D-P3a = A); shared data/ + s
   `data/inbox/` with Message-IDs ending `.e2e-<run>@…`, so those emails appear in the dev inbox.
 - **Tests:** `tests/test_intake_units.py` (reader, file types, gate rule, storage, watcher),
   `tests/integration/test_intake_flow.py` (use cases), `test_web_pages.py`, `test_intake_e2e.py`.
+
+## Privacy impact (T71, added 28 Nov after the build)
+
+The LLM gate (D-P3e) sends the email subject and body to the LLM **without redaction**: T71 / B42
+(no sensitive data to the LLM) was decided after Phase 3 was built. Once the redaction step exists
+(Phase 4: the `RedactingLLM` wrapper, T72), the gate gets it automatically once `get_llm()` returns
+the wrapper. Not changed in Phase 3 code.

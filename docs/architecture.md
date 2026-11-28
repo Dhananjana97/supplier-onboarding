@@ -35,7 +35,7 @@ flowchart LR
     manager -- "onboarding policy, supplier list" --> system
     system -- "audit trail of every case and decision" --> manager
 
-    system -- "document text / images, prompts, tool results" --> llm
+    system -- "document text / images, prompts, tool results<br/>(IBANs redacted from text, T71, T72)" --> llm
     llm -- "extracted fields, findings, answers" --> system
 
     system -- "policy sections, supplier records, queries" --> embed
@@ -53,9 +53,9 @@ flowchart LR
 | **Procurement manager** | Person | The Supplier Onboarding Policy and the existing supplier list | Audit trail of every case and decision |
 | **Drop folder** (`data/inbox/`) | Folder outside the system, mounted into it | Each supplier email as an `.eml` file (with its attachments); stands in for a mailbox in the MVP (T27, T28) | The file is moved to `processed/` or `failed/` after reading |
 | **Developer / demo** | Person (MVP only) | Copies the sample `.eml` files into the drop folder | — |
-| **LLM provider** | External service (Anthropic, swappable) | Classification, extraction, vision reading, verification reasoning, chat answers | Document text or images, prompts, tool results |
-| **Embedding provider** | External service (Voyage AI) | Vectors for policy sections, supplier records and queries | Text to embed |
-| **Tracing** | External service (LangSmith) | Trace views for the developer and the demo | Every LLM call and agent run |
+| **LLM provider** | External service (Anthropic, swappable) | Classification, extraction, vision reading, verification reasoning, chat answers | Document text or images, prompts, tool results — IBANs redacted from text first (T71, T72); images / scans (R49b) and other personal data (R49c) not yet |
+| **Embedding provider** | External service (Voyage AI) | Vectors for policy sections, supplier records and queries | Text to embed — supplier records without bank details (D-P5c) |
+| **Tracing** | External service (LangSmith) | Trace views for the developer and the demo | Every LLM call and agent run, with IBANs already replaced by placeholders (T72) |
 
 ## Boundaries and notes
 
@@ -63,8 +63,11 @@ flowchart LR
   and vector store. All run locally with Docker Compose (T21).
 - **Outside the box:** the people, the drop folder and the three cloud services.
 - **Data leaving the company:** document content goes to the LLM and embedding providers, and
-  traces go to LangSmith. Fine for fictional demo data; in production this would need a data
-  processing agreement and possibly masking (M3).
+  traces go to LangSmith. Sensitive data (bank details, personal data) must not be sent to the
+  LLM (T71, B42): in M1, IBANs in text are redacted by regex inside the LLM wrapper, which blocks
+  any call still holding one; traces and embedding queries see only placeholders (T72, R49a).
+  Known gaps until a later phase: images and scanned PDFs (R49b, TQ12) and other personal data
+  such as emails, phones and names (R49c). Masking in logs stays M3 (R49).
 - **Email intake is a drop folder** (T27, T28, resolves TQ1): there is no mailbox integration in
   the MVP. The supplier's email reaches the system as an `.eml` file in `data/inbox/`; in the demo
   the developer copies the sample files there (dotted line: the supplier never touches the
@@ -105,6 +108,7 @@ flowchart LR
         db[("🐘 Postgres + pgvector<br/>emails, requests, attachments,<br/>pages, documents, fields, checks,<br/>findings, steps, decisions,<br/>suppliers · vectors")]
         files[("📁 File volume (T49)<br/>raw .eml + attachments<br/>+ rendered page images")]
         seed["🌱 Knowledge-base loader<br/>(one-off command)"]
+        redact{{"🛡️ RedactingLLM wrapper (T71, T72)<br/>IBANs in text → [IBAN_n] placeholders<br/>map kept in memory · blocks call if one remains"}}
     end
 
     llm["🧠 LLM provider<br/>(Anthropic)"]
@@ -121,8 +125,9 @@ flowchart LR
     worker -- "process_request(request_id)" --> mq
     worker -- "rows + step records" --> db
     worker -- "attachments, page images" --> files
-    worker --> llm
-    worker --> embed
+    worker --> redact
+    redact -- "redacted text,<br/>images (not redacted in M1, R49b)" --> llm
+    worker -- "queries (IBANs redacted, T72)" --> embed
     worker -. traces .-> trace
 
     officer -- "pages, approve / correct / reject,<br/>mark flagged email" --> web
@@ -131,7 +136,7 @@ flowchart LR
     web -- "read / write" --> db
     web -- "mark onboarding →<br/>process_request" --> mq
     sse -- "poll steps" --> db
-    chat --> llm
+    chat --> redact
     chat -- "policy + supplier search" --> db
     chat -. traces .-> trace
 
@@ -146,6 +151,7 @@ flowchart LR
 | M1.1 | Separate `gate` and `extraction` queues, each with its own worker count (T46) |
 | M2 | `process_file` tasks per attachment + join (T39); outbox table + relay as a Celery beat task (T41, T47); local OCR inside the worker |
 | M3 | Stale-work recovery job (T42) as a Celery beat task |
+| Later (R49b, TQ12) | Redaction also covers images and scanned PDFs (e.g. local OCR finds sensitive values and blacks them out before vision); milestone to be chosen |
 
 ### Responsibilities
 
@@ -158,6 +164,7 @@ flowchart LR
 | **Postgres + pgvector** | Single source of truth, plus vectors for policy sections and supplier records | M1 |
 | **File volume** | Raw `.eml`, original attachments, rendered page images (for vision and evidence) | M1 |
 | **Knowledge-base loader** | One-off command: split the policy into sections, load the supplier list, embed both, store in pgvector | M1 |
+| **Redaction** (code, not a container: `RedactingLLM` wraps the `LLM` interface) | Every text bound for the LLM — gate email body, page text, extraction input, agent tool results, chat context — has every IBAN-shaped string (valid checksum or not) replaced by `[IBAN_n]`; the map stays in memory for that call and code puts the real values back in the answer. A final check blocks the call if an IBAN-shaped string remains. Runs before the traced client call, so LangSmith sees placeholders; embedding queries use the same function (T71, T72, R49a). Gaps: images / scans (R49b), emails, phones, names (R49c) | M1 (IBANs in text) |
 
 ### Key flows
 
@@ -171,6 +178,8 @@ flowchart LR
 4. **Flagged email** → officer marks it onboarding → request created → `process_request`.
 5. **Officer asks in chat** → the chat endpoint runs the agent with the same tools and streams
    the answer with citations.
+6. **Any LLM call** → goes through the `RedactingLLM` wrapper (T71, T72); IBANs never leave as
+   plain text, and a call that still holds one is blocked. Images and scanned pages are the M1 gap (R49b).
 
 ### Open architecture questions
 
@@ -198,7 +207,7 @@ flowchart TD
     D --> E[["MVP: send process_email(email_id) to RabbitMQ right after commit (T44)<br/>M2: outbox row in the same transaction → relay (T41)"]]
 
     E --> F["Gate consumer (Celery worker)<br/>load email from DB"]
-    F --> G{"Onboarding request?<br/>rules first, LLM only if unclear"}
+    F --> G{"Onboarding request?<br/>rules first, LLM only if unclear<br/>(email body redacted first, T71)"}
     G -- no --> G1["Email status: not onboarding<br/>+ reason (B31)"]
     G -- unsure --> G2["Email status: flagged + reason (B32)<br/>stops here until the officer decides"]
     G2 -- "officer: onboarding<br/>(creates request, then start_request)" --> H
@@ -209,12 +218,13 @@ flowchart TD
 
     J --> K["process_request (Celery worker)<br/>load request · status: pending → processing (atomic)<br/>MVP: files processed concurrently inside this task (T43)<br/>M2: one process_file task per attachment + join (T39)"]
     K --> L["For each file: read the attachment into pages (code)<br/>all readers output Markdown (T33)<br/>text PDF → pymupdf4llm · XLSX → openpyxl · CSV → csv<br/>PNG / JPG / scanned page → image for LLM vision<br/>other → unsupported"]
-    L --> M["Classify each page (separate LLM call, T34)<br/>registration · insurance · bank letter · unknown<br/>+ confidence + reason"]
+    L --> L2["🛡️ From here on every LLM call goes through the RedactingLLM wrapper (T71, T72)<br/>IBANs in text → [IBAN_n], blocked if one remains<br/>images / scanned pages: not redacted in M1 (R49b, TQ12)"]
+    L2 --> M["Classify each page (separate LLM call, T34)<br/>registration · insurance · bank letter · unknown<br/>+ confidence + reason"]
     M --> M2["Group neighbouring same-type pages into documents (T35)<br/>merged PDF → several documents"]
-    M2 --> N["Per document: extract with that type's schema<br/>value + confidence + source quote<br/>validate → retry failed fields once → normalise"]
+    M2 --> N["Per document: extract with that type's schema<br/>value + confidence + source quote<br/>validate → retry failed fields once → normalise<br/>[IBAN_n] in values and quotes swapped back to real IBANs in code before validation (T72)"]
     N --> N1["When all files are done (MVP: inside the task · M2: join, T39)<br/>Assemble request (code)<br/>fill slots: registration · insurance · bank letter<br/>missing slot → finding · two of a type → flag (B33)<br/>no registration → category unknown, checks skipped (B34)<br/>unknown docs listed · split documents not merged (T36)"]
     N1 --> O["Checks in code<br/>mandatory docs · IBAN · expiry · cross-document match"]
-    O --> P["Verification agent (LangGraph)<br/>tools: policy search, supplier lookup<br/>cited findings + risk category"]
+    O --> P["Verification agent (LangGraph)<br/>tools: policy search, supplier lookup<br/>tool results redacted before the LLM (T71)<br/>bank-detail comparison stays in code<br/>cited findings + risk category"]
     P --> Q["Confidence score in code (High ≥ 90)"]
     Q --> R{"Routing rules in code"}
     R -- "bank change · possible duplicate" --> R1["🔴 High risk"]
@@ -230,7 +240,8 @@ flowchart TD
 ```
 
 Every step writes its result to the database and emits a step event for the live pipeline
-view (SSE). Every LLM call and agent run is traced in LangSmith.
+view (SSE). Every LLM call and agent run is traced in LangSmith. Every text sent to the LLM is
+redacted first (T71, R49a); images and scanned pages are not redacted in M1 (R49b, TQ12).
 
 ### Statuses
 

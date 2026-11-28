@@ -194,7 +194,7 @@ def test_bad_files_are_marked_and_the_request_still_completes(run):
         s.step
         for s in session.scalars(select(PipelineStep).where(PipelineStep.request_id == request_id))
     ]
-    assert steps[-1] == "assemble_request" and steps.count("read_file") == 5
+    assert steps[-2:] == ["assemble_request", "checks"] and steps.count("read_file") == 5
 
 
 def test_image_pages_are_stored_and_sent_as_images(run):

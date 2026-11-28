@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     document_types_dir: str = "config/document_types"  # T57
     gate_config: str = "config/gate.yaml"  # P5
     officer_name: str = "Demo Officer"  # D-P3i: fixed demo user, no login
+    policy_rules: str = "config/policy_rules.yaml"  # P3 (Phase 5)
+    kb_policy_path: str = "sample_data/policy/supplier-onboarding-policy.md"  # D-P5e
+    kb_suppliers_csv: str = "sample_data/suppliers.csv"  # D-P5e: first-load seed only
     watch_interval_seconds: float = 1.0  # D-P3b
 
     @property

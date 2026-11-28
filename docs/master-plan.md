@@ -56,14 +56,15 @@ covers the assignment).
 Each milestone gets its own plan, split into phases. Each phase: plan → build → test → demo → done.
 
 ### M1 — MVP (end-to-end, recordable)
-Detailed plan: [m1-plan.md](m1-plan.md) (8 phases). Indicative phases below:
+Detailed plan: [m1-plan.md](m1-plan.md) (9 phases; Phase 8 "UI and usability" added 28 Nov). Indicative phases below:
 1. **Foundations** — project skeleton, Docker Compose (app, Celery worker, RabbitMQ, Postgres/pgvector), config, LLM/embedding wrappers, LangSmith, sample data (policy, supplier list, documents).
 2. **Intake and live UI skeleton** — `.eml` drop folder, gate, onboarding request + attachment storage, inbox page, live pipeline view over SSE.
 3. **Parsing and extraction** — text PDF, XLSX, CSV, vision for PNG/JPG/scans; classification; schemas with value + confidence + source quote; normalisation; validate-and-retry; bad-file handling.
 4. **Knowledge base and checks** — policy + supplier list in pgvector; deterministic checks (mandatory docs, IBAN, expiry, cross-document consistency).
 5. **Verification agent and routing** — LangGraph agent with tools, cited findings, routing rules enforced in code, queues.
 6. **Human review and chat** — case page with evidence, approve / correct / reject, decision log, case chat.
-7. **Accuracy and tests** — test set with known answers, per-field accuracy script, unit + pipeline tests.
+7. **UI and usability** — app shell and design system, queues dashboard, clearer inbox and live view, case page and review UX (after review and chat, so nothing is restyled twice).
+8. **Accuracy and tests** — test set with known answers, per-field accuracy script, unit + pipeline tests.
 
 **Exit:** 3 emails with different attachments run live in the UI, land in different queues with cited reasons, a reviewer signs one off, each case has a LangSmith trace.
 
@@ -92,6 +93,8 @@ README (architecture, decisions, trade-offs, limitations, roadmap), clean public
 - IMAP polling for a real mailbox, if time allows (intake code keeps "get raw email" separate from "process raw email", so this adds one fetcher).
 - Drafted "missing information" email to supplier.
 - Other file types (e.g. DOCX), ISO certificate, compliance questionnaire.
+- **Sensitive data in images and scanned PDFs (R49b, TQ12):** M1 redacts only text content by regex (T71); bank details or personal data inside images/scans still reach LLM vision until this is built. Candidate home: M2 with hybrid OCR.
+- **Other personal data in text (R49c):** M1 redacts IBANs only (T72); email addresses, phone numbers and names still reach the LLM. Names need more than regex (e.g. a local NER model).
 
 ## 7. Time budget (rough, to be checked at each milestone)
 

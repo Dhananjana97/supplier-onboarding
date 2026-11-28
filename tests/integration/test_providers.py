@@ -34,5 +34,12 @@ def test_anthropic_structured_call():
 
 @pytest.mark.skipif(not settings.voyage_api_key, reason="VOYAGE_API_KEY not set")
 def test_voyage_embedding_has_configured_dimensions():
-    vector = VoyageEmbedder(settings).embed_query("supplier liability insurance minimum")
+    import voyageai.error
+
+    try:
+        vector = VoyageEmbedder(settings).embed_query("supplier liability insurance minimum")
+    except voyageai.error.RateLimitError:
+        pytest.skip(
+            "Voyage rate limit (account without payment method: 3 requests / 10K tokens a minute)"
+        )
     assert len(vector) == settings.embedding_dimensions

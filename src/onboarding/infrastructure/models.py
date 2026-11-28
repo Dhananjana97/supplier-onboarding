@@ -10,8 +10,8 @@ from enum import StrEnum
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, DateTime, Enum, ForeignKey, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import JSON, Computed, DateTime, Enum, ForeignKey, Index, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from onboarding.domain.enums import (
@@ -279,6 +279,23 @@ class KbChunk(_Entity):
     title: Mapped[str | None] = mapped_column(String(300))
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    # D-P5a/a3: full-text side of the hybrid search, `simple` config (exact tokens)
+    search: Mapped[str | None] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('simple', coalesce(title, '') || ' ' || text)", persisted=True),
+    )
+
+    __table_args__ = (Index("ix_kb_chunk_search", "search", postgresql_using="gin"),)
+
+
+class KbSource(Base):
+    """What was last loaded into the knowledge base, per kind (D-P5d: skip when unchanged)."""
+
+    __tablename__ = "kb_source"
+
+    kind: Mapped[KbKind] = mapped_column(_enum(KbKind), primary_key=True)
+    sha256: Mapped[str] = mapped_column(String(64))
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class ChatMessage(_Entity):

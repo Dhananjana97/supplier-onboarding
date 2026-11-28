@@ -70,5 +70,15 @@ services:
       rabbitmq: { condition: service_healthy }
       app: { condition: service_started }   # app runs the migrations
 
+  kb-load:   # one-shot (D-P5d): migrations, then load policy + supplier list into the KB; idempotent
+    build: .
+    <<: *app-env
+    command: sh -c "alembic upgrade head && python -m onboarding.kb load"
+    restart: "no"
+    volumes:
+      - ./sample_data:/app/sample_data:ro   # KB source files (D-P5e), read only
+    depends_on:
+      db: { condition: service_healthy }
+
 volumes:
   pgdata:

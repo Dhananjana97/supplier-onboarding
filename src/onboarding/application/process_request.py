@@ -1,12 +1,12 @@
-"""process_request (replaces the Phase 3 stub): claim → every attachment read, classified,
-grouped and extracted, files in parallel threads (D-P4j) → assembly (D-P4k). A file that fails
-counts as done (T45). The request stays *processing* until Phase 5/6 add checks and routing
-(D-P4l)."""
+"""process_request: claim → every attachment read, classified, grouped and extracted, files in
+parallel threads (D-P4j) → assembly (D-P4k) → deterministic checks (Phase 5). A file that fails
+counts as done (T45). The request stays *processing* until Phase 6 routes it (D-P4l)."""
 
 import logging
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,8 +15,10 @@ from onboarding.application.classify import classify_pages
 from onboarding.application.extract import MAX_PAGES, extract_document
 from onboarding.application.reading import read_attachment
 from onboarding.application.requests import claim_request
+from onboarding.application.run_checks import run_checks
 from onboarding.application.steps import step
 from onboarding.domain.assembly import DocInfo, FileInfo, assemble
+from onboarding.domain.checks.base import PolicyRules
 from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import (
     AttachmentStatus,
@@ -25,6 +27,7 @@ from onboarding.domain.enums import (
     DocumentStatus,
     FindingSource,
 )
+from onboarding.infrastructure.kb_sources import get_policy_rules
 from onboarding.infrastructure.llm.client import LLM
 from onboarding.infrastructure.models import (
     Attachment,
@@ -127,7 +130,7 @@ def _assemble(session: Session, request: OnboardingRequest, schemas) -> None:
             result.supplier_category.value if result.supplier_category else None
         )
         detail["findings"] = [f.message for f in result.findings]
-        detail["note"] = "Checks, agent and routing come in Phases 5–6"
+        detail["note"] = "Checks follow; agent and routing come in Phase 6"
 
 
 def process_request(
@@ -138,8 +141,11 @@ def process_request(
     llm: LLM,
     schemas: dict[DocType, DocumentSchema],
     max_workers: int = 4,
+    rules: PolicyRules | None = None,
+    today: date | None = None,
 ) -> bool:
-    """Returns False when the request was already claimed (a repeated message)."""
+    """Returns False when the request was already claimed (a repeated message).
+    After assembly the deterministic checks run (Phase 5); `today` is fixed by tests."""
     with session_factory() as session:
         if not claim_request(session, request_id):
             return False
@@ -166,4 +172,6 @@ def process_request(
 
     with session_factory() as session:
         _assemble(session, session.get(OnboardingRequest, request_id), schemas)
+    with session_factory() as session:
+        run_checks(session, request_id, rules or get_policy_rules(), today)
     return True

@@ -1,7 +1,7 @@
 # Gmail intake over IMAP
 
 **Status:** APPROVED Sat 28 Nov 2026 — decisions D-G1–D-G8 settled and proposals P1–P5 approved
-by the user (below). **Built Sat 28 Nov on `main` (not committed).** Live check passed; waiting on the demo
+by the user (below). **Built Sat 28 Nov on `main`; committed and pushed (18700aa).** Live check passed; waiting on the demo
 sign-off.
 Requested by the user on 28 Nov: connect the app to a real Gmail inbox **without deploying it**.
 Options compared in chat (IMAP + App Password · Gmail API with OAuth · Gmail `watch` + Pub/Sub ·
@@ -48,7 +48,7 @@ production path.
 - [x] Decisions logged (T110, T111; T27 amended; R6 status updated)
 - [x] README section: how to create the Gmail account, App Password and `.env` values
 - [ ] Demo shown and approved
-- [ ] Committed (only when asked)
+- [x] Committed and pushed to `main` (18700aa, Sat 28 Nov)
 
 ## Decisions settled (Sat 28 Nov)
 

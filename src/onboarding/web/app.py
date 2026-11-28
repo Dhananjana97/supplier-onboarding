@@ -144,3 +144,13 @@ def mark_not_onboarding(email_id: uuid.UUID, note: str = Form("")) -> RedirectRe
         except flagged.NotFlagged as e:
             raise HTTPException(409, str(e)) from e
     return RedirectResponse(f"/emails/{email_id}", status_code=303)
+
+
+@app.get("/requests/{request_id}", response_class=HTMLResponse)
+def request_page(request: Request, request_id: uuid.UUID) -> HTMLResponse:
+    """Basic read-only case page (P6); the full review page comes in Phase 7."""
+    with sync_sessionmaker()() as session:
+        case = views.request_view(session, request_id)
+    if case is None:
+        raise HTTPException(404, "request not found")
+    return templates.TemplateResponse(request, "request.html", {"case": case})

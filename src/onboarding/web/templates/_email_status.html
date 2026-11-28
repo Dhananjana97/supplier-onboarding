@@ -1,7 +1,7 @@
 <span class="badge s-{{ email.status }}">{{ email.status | replace('_', ' ') }}</span>
 {% if email.gate_method %}<span class="muted">decided by {{ email.gate_method }}</span>{% endif %}
 {% if email.reason %}<p>{{ email.reason }}</p>{% endif %}
-{% if email.request %}<p>Onboarding request: <span class="badge s-{{ email.request.status }}">{{ email.request.status | replace('_', ' ') }}</span></p>{% endif %}
+{% if email.request %}<p>Onboarding request: <span class="badge s-{{ email.request.status }}">{{ email.request.status | replace('_', ' ') }}</span> · <a href="/requests/{{ email.request.id }}">open case</a></p>{% endif %}
 {% if email.status == 'flagged' %}
 <div class="actions card">
   <strong>This email needs your decision.</strong>

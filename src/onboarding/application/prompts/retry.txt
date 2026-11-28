@@ -1,0 +1,6 @@
+Some of the fields you extracted from this document did not pass validation. Look at the
+document again and answer only the fields listed below. For each, give the value exactly as
+written, the exact source_quote, the page number and a confidence. If the field is really not in
+the document, return value null. Never invent a value and never "fix" what is written.
+
+Fields to check again, with the problem found:

@@ -9,6 +9,11 @@ from sqlalchemy.orm import Session
 from onboarding.infrastructure.models import Decision, Email, OnboardingRequest, PipelineStep
 
 STEP_LABELS = {
+    "read_file": "File read",
+    "classify": "Pages classified",
+    "group": "Documents found",
+    "extract": "Fields extracted",
+    "assemble_request": "Request assembled",
     "received": "Email received and saved",
     "gate": "Is it an onboarding request?",
     "officer_decision": "Officer decision",
@@ -35,6 +40,7 @@ def inbox_rows(session: Session, limit: int = 200) -> list[dict[str, Any]]:
             "reason": e.status_reason,
             "gate_method": e.gate_method.value if e.gate_method else None,
             "request_status": r.status.value if r else None,
+            "request_id": r.id if r else None,
         }
         for e, r in rows
     ]
@@ -95,3 +101,88 @@ def all_steps(session: Session, email_id: uuid.UUID) -> list[PipelineStep]:
             .order_by(PipelineStep.started_at)
         ).all()
     )
+
+
+def request_view(session: Session, request_id: uuid.UUID) -> dict[str, Any] | None:
+    """Basic read-only case page (P6)."""
+    from onboarding.infrastructure.models import Attachment, Document, ExtractedField, Finding, Page
+
+    request = session.get(OnboardingRequest, request_id)
+    if request is None:
+        return None
+    email = session.get(Email, request.email_id)
+    attachments = session.scalars(
+        select(Attachment)
+        .where(Attachment.request_id == request_id)
+        .order_by(Attachment.created_at)
+    ).all()
+    files = []
+    for a in attachments:
+        pages = session.scalars(
+            select(Page).where(Page.attachment_id == a.id).order_by(Page.page_number)
+        ).all()
+        docs = session.scalars(
+            select(Document).where(Document.attachment_id == a.id).order_by(Document.first_page)
+        ).all()
+        files.append({
+            "filename": a.filename,
+            "type": a.content_type.split("/")[-1].split(".")[-1],
+            "status": a.status.value,
+            "error": a.error,
+            "pages": [
+                {
+                    "number": p.page_number,
+                    "kind": "image" if p.image_path else "text",
+                    "doc_type": p.doc_type.value if p.doc_type else None,
+                    "confidence": p.classification_confidence,
+                    "reason": p.classification_reason,
+                }
+                for p in pages
+            ],
+            "documents": [
+                {
+                    "doc_type": d.doc_type.value,
+                    "pages": f"{d.first_page}" if d.first_page == d.last_page
+                    else f"{d.first_page}–{d.last_page}",
+                    "status": d.status.value,
+                    "fields": [
+                        {
+                            "name": f.name,
+                            "value": f.value,
+                            "normalised": f.normalised_value,
+                            "confidence": f.confidence,
+                            "quote": f.source_quote,
+                            "page": f.page_number,
+                        }
+                        for f in session.scalars(
+                            select(ExtractedField)
+                            .where(ExtractedField.document_id == d.id)
+                            .order_by(ExtractedField.created_at)
+                        )
+                    ],
+                }
+                for d in docs
+            ],
+        })  # fmt: skip
+    findings = session.scalars(
+        select(Finding).where(Finding.request_id == request_id).order_by(Finding.created_at)
+    ).all()
+    return {
+        "id": request.id,
+        "email_id": email.id,
+        "subject": email.subject or "(no subject)",
+        "sender": email.from_address,
+        "status": request.status.value,
+        "category": request.supplier_category.value if request.supplier_category else None,
+        "files": files,
+        "findings": [
+            {
+                "risk": f.risk_category.value,
+                "severity": f.severity.value,
+                "message": f.message,
+                "source": f.source.value,
+                "ref": f.citation_ref,
+            }
+            for f in findings
+        ],
+    }

@@ -46,7 +46,7 @@ cases:
             value: +31 30 712 4408
           iban:
             shown: NL61 NHVB 0417 2905 31
-            value: NL61 NHVB 0417 2905 31
+            value: NL61NHVB0417290531
           signed_date:
             shown: 20-11-2026
             value: '2026-11-20'
@@ -92,7 +92,7 @@ cases:
             value: Lumen Data Systems B.V.
           iban:
             shown: NL61 NHVB 0417 2905 31
-            value: NL61 NHVB 0417 2905 31
+            value: NL61NHVB0417290531
           bic:
             shown: NHVBNL2A
             value: NHVBNL2A
@@ -228,7 +228,7 @@ cases:
           contact_phone: null
           iban:
             shown: NL52 GRBK 0551 0273 84
-            value: NL52 GRBK 0551 0273 84
+            value: NL52GRBK0551027384
           signed_date:
             shown: 22 November 2026
             value: '2026-11-22'
@@ -244,7 +244,7 @@ cases:
             value: Van der Molen Logistiek B.V.
           iban:
             shown: NL52 GRBK 0551 0273 84
-            value: NL52 GRBK 0551 0273 84
+            value: NL52GRBK0551027384
           bic:
             shown: GRBKNL2R
             value: GRBKNL2R
@@ -308,7 +308,7 @@ cases:
             value: +31 548 61 2290
           iban:
             shown: NL79 NHVB 0738 2910 46
-            value: NL79 NHVB 0738 2910 46
+            value: NL79NHVB0738291046
           signed_date:
             shown: 24-11-2026
             value: '2026-11-24'
@@ -354,7 +354,7 @@ cases:
             value: Hollandia Packaging B.V.
           iban:
             shown: NL79 NHVB 0738 2910 46
-            value: NL79 NHVB 0738 2910 46
+            value: NL79NHVB0738291046
           bic:
             shown: NHVBNL2A
             value: NHVBNL2A
@@ -414,7 +414,7 @@ cases:
             value: +32 3 248 71 15
           iban:
             shown: BE42 7310 0452 8154
-            value: BE42 7310 0452 8154
+            value: BE42731004528154
           signed_date:
             shown: 25.11.2026
             value: '2026-11-25'
@@ -457,7 +457,7 @@ cases:
             value: Scheldt Steel Supply BV
           iban:
             shown: BE42 7310 0452 8154
-            value: BE42 7310 0452 8154
+            value: BE42731004528154
           bic:
             shown: AMBKBEBB
             value: AMBKBEBB

@@ -14,7 +14,6 @@ from onboarding.domain.enums import (
     EmailStatus,
     GateMethod,
     RequestStatus,
-    StepStatus,
 )
 from onboarding.domain.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.gate_config import load_keywords
@@ -207,14 +206,13 @@ def test_llm_failure_marks_the_email_failed(env):
     assert ("gate", "failed") in _steps(env, email_id)
 
 
-def test_process_request_claims_once(env):
+def test_request_is_claimed_once(env):
     email_id = _intake(env, _drop(env, "06-merged-pdf")).email_id
     _gate(env, email_id)
     request_id = env["dispatcher"].requests[0]
-    assert requests.process_request(env["session"], request_id) is True
-    assert requests.process_request(env["session"], request_id) is False  # second message no-op
+    assert requests.claim_request(env["session"], request_id) is True
+    assert requests.claim_request(env["session"], request_id) is False  # second message no-op
     assert env["session"].get(OnboardingRequest, request_id).status is RequestStatus.PROCESSING
-    assert _steps(env, email_id)[-1] == ("process_request", StepStatus.DONE.value)
 
 
 # ── flagged emails ──────────────────────────────────────────────────────────────

@@ -3,9 +3,11 @@
 import logging
 import uuid
 
-from onboarding.application import gate, requests
+from onboarding.application import gate
+from onboarding.application.process_request import process_request as run_request
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.db import sync_sessionmaker
+from onboarding.infrastructure.document_types import get_document_schemas
 from onboarding.infrastructure.gate_config import get_keywords
 from onboarding.infrastructure.llm.client import get_llm
 from onboarding.infrastructure.storage import LocalStorage
@@ -38,7 +40,12 @@ def process_email(email_id: str) -> str | None:
 
 @celery_app.task(name="onboarding.process_request")
 def process_request(request_id: str) -> bool:
-    with sync_sessionmaker()() as session:
-        claimed = requests.process_request(session, uuid.UUID(request_id))
+    claimed = run_request(
+        uuid.UUID(request_id),
+        session_factory=sync_sessionmaker(),
+        storage=LocalStorage(get_settings().storage_dir),
+        llm=get_llm(),
+        schemas=get_document_schemas(),
+    )
     log.info("request %s %s", request_id, "processed" if claimed else "already claimed, skipped")
     return claimed

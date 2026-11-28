@@ -101,7 +101,10 @@ class AnthropicLLM:
 
 @lru_cache
 def get_llm() -> LLM:
+    """The LLM every use case gets: the provider client wrapped in IBAN redaction (T72)."""
+    from onboarding.infrastructure.llm.redacting import RedactingLLM
+
     settings = get_settings()
     if settings.llm_provider == "anthropic":
-        return AnthropicLLM(settings)
+        return RedactingLLM(AnthropicLLM(settings))
     raise ValueError(f"unknown LLM provider: {settings.llm_provider}")

@@ -96,9 +96,9 @@ def test_every_sample_email_lands_with_the_right_status():
                         select(Attachment.filename).where(Attachment.request_id == request.id)
                     ).all()
                     assert sorted(files) == sorted(f["file"] for f in expected["files"])
-                    assert steps == [
+                    # Phase 4 processing continues after these (see test_extraction_e2e.py)
+                    assert steps[:4] == [
                         "received", "gate", "request_created", "attachments_stored",
-                        "process_request",
                     ]  # fmt: skip
                 else:
                     assert _request(session, email) is None
@@ -123,6 +123,6 @@ def test_inbox_and_stream_show_a_new_email():
         for line in r.iter_lines():
             if line.startswith("event:"):
                 events.append(line.split(":", 1)[1].strip())
-            if events.count("step") >= 5 and "email" in events:
+            if events.count("step") >= 4 and "email" in events:
                 break
-    assert events.count("step") >= 5 and "email" in events
+    assert events.count("step") >= 4 and "email" in events

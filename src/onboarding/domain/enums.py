@@ -55,6 +55,7 @@ class DocumentStatus(StrEnum):
     PENDING = "pending"
     EXTRACTED = "extracted"
     FAILED = "failed"
+    SKIPPED = "skipped"  # D-P4e: unknown document, listed but not extracted
 
 
 class SupplierCategory(StrEnum):  # B3

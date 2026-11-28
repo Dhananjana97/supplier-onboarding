@@ -6,7 +6,7 @@
   <td><span class="badge s-{{ r.status }}">{{ r.status | replace('_', ' ') }}</span>
     {% if r.gate_method %}<span class="muted">· {{ r.gate_method }}</span>{% endif %}
     {% if r.reason %}<div class="muted">{{ r.reason }}</div>{% endif %}</td>
-  <td>{% if r.request_status %}<span class="badge s-{{ r.request_status }}">{{ r.request_status | replace('_', ' ') }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+  <td>{% if r.request_status %}<a href="/requests/{{ r.request_id }}"><span class="badge s-{{ r.request_status }}">{{ r.request_status | replace('_', ' ') }}</span></a>{% else %}<span class="muted">—</span>{% endif %}</td>
 </tr>
 {% else %}
 <tr><td colspan="5" class="muted">No emails yet.</td></tr>

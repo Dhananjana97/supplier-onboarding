@@ -3,8 +3,9 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phases 1–3 built: the running stack, sample data, and email intake with the
-> onboarding gate, inbox and live pipeline view. Reading and extracting documents comes next.
+> **Status:** M1 Phases 1–4 built: the running stack, sample data, email intake with the
+> onboarding gate, inbox and live view, and reading / classifying / extracting every attachment
+> (IBANs are redacted before any Claude call). Policy checks come next.
 > Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
@@ -43,7 +44,9 @@ cp sample_data/emails/01-clean-it-services.eml data/inbox/
 ```
 
 Within a few seconds it appears in the inbox. Open it to watch the pipeline live: received →
-gate (rules, or Claude when unclear) → request created → attachments stored → processing.
+gate (rules, or Claude when unclear) → request created → attachments stored → each file read,
+pages classified, documents extracted → request assembled. *open case* shows the extracted fields
+with their source quotes and the findings.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
 

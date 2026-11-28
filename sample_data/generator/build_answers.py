@@ -6,11 +6,18 @@ from typing import Any
 
 import yaml
 
-from onboarding.domain.document_schema import DocumentSchema
+from onboarding.domain.document_schema import DocumentSchema, FieldType
 from onboarding.domain.enums import DocType
 from sample_data.generator.facts import CaseFacts, Facts
 
 FILE_STATUS = {"corrupt_pdf": "failed", "docx": "unsupported"}
+COMPACT = {FieldType.IBAN, FieldType.BIC}  # normalised without spaces, upper case (D-P4i)
+
+
+def _value(field_type: FieldType, shown: str, value: Any) -> Any:
+    if field_type in COMPACT and isinstance(value, str):
+        return "".join(value.split()).upper()
+    return value
 
 
 def case_answers(
@@ -35,7 +42,10 @@ def case_answers(
                 "last_page": last,
                 "fields": {
                     f.name: (
-                        {"shown": doc.fields[f.name].shown, "value": doc.fields[f.name].value}
+                        {
+                            "shown": doc.fields[f.name].shown,
+                            "value": _value(f.type, doc.fields[f.name].shown, doc.fields[f.name].value),
+                        }
                         if f.name in doc.fields else None
                     )
                     for f in schemas[doc.doc_type].fields

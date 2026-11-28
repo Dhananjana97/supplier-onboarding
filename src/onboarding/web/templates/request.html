@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Case · {{ case.subject }}{% endblock %}
+{% block content %}
+<p><a href="/">← Inbox</a> · <a href="/emails/{{ case.email_id }}">live view</a></p>
+<h2>{{ case.subject }}</h2>
+<p class="muted">From {{ case.sender }} · request <span class="badge s-{{ case.status }}">{{ case.status | replace('_', ' ') }}</span>
+  · supplier category: <strong>{{ case.category | replace('_', ' ') if case.category else 'unknown' }}</strong></p>
+
+<h3>Findings</h3>
+{% if case.findings %}
+<table>
+  <thead><tr><th>Risk</th><th>Severity</th><th>Finding</th><th>Where</th></tr></thead>
+  {% for f in case.findings %}
+  <tr><td><span class="badge">{{ f.risk | replace('_', ' ') }}</span></td><td>{{ f.severity }}</td><td>{{ f.message }}</td><td class="muted">{{ f.ref or '' }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No findings from assembly. (Policy checks come in Phase 5.)</p>{% endif %}
+
+{% for file in case.files %}
+<div class="card">
+  <h3 style="margin-top:0">{{ file.filename }} <span class="badge s-{{ 'failed' if file.status in ('failed', 'unsupported') else 'onboarding' }}">{{ file.status }}</span></h3>
+  {% if file.error %}<p class="bad">{{ file.error }}</p>{% endif %}
+  {% if file.pages %}
+  <p class="muted">Pages:
+    {% for p in file.pages %}p.{{ p.number }} ({{ p.kind }}) → <strong>{{ (p.doc_type or '?') | replace('_', ' ') }}</strong>
+      {% if p.confidence is not none %}{{ '%.2f' % p.confidence }}{% endif %}<span title="{{ p.reason }}"> ⓘ</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% for d in file.documents %}
+  <h4>{{ d.doc_type | replace('_', ' ') | capitalize }} <span class="muted">p.{{ d.pages }} · {{ d.status }}</span></h4>
+  {% if d.fields %}
+  <table>
+    <thead><tr><th>Field</th><th>Value</th><th>Normalised</th><th>Conf.</th><th>Source quote</th><th>Page</th></tr></thead>
+    {% for f in d.fields %}
+    <tr>
+      <td>{{ f.name }}</td>
+      <td>{% if f.value is none %}<span class="muted">not found</span>{% else %}{{ f.value }}{% endif %}</td>
+      <td class="muted">{{ f.normalised if f.normalised is not none else '' }}</td>
+      <td class="{{ 'bad' if f.confidence is not none and f.confidence < 0.6 and f.value is not none else '' }}">{{ '%.2f' % f.confidence if f.confidence is not none else '' }}</td>
+      <td class="muted">{{ f.quote or '' }}</td>
+      <td class="muted">{{ f.page or '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

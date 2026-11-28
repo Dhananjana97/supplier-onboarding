@@ -1,5 +1,5 @@
-"""Onboarding requests: creation with attachment rows, the single way in (`start_request`, T38),
-and the Phase 3 stub of `process_request` (T43)."""
+"""Onboarding requests: creation with attachment rows, the single way in (`start_request`, T38)
+and the atomic claim. Processing itself is in process_request.py (Phase 4)."""
 
 import hashlib
 import uuid
@@ -67,16 +67,3 @@ def claim_request(session: Session, request_id: uuid.UUID) -> bool:
     )
     session.commit()
     return result.rowcount == 1
-
-
-def process_request(session: Session, request_id: uuid.UUID) -> bool:
-    """Phase 3 stub: claims the request and records the step. Reading, classification and
-    extraction come in Phase 4. Returns False when the request was already claimed."""
-    if not claim_request(session, request_id):
-        return False
-    request = session.get(OnboardingRequest, request_id)
-    with step(
-        session, email_id=request.email_id, request_id=request_id, name="process_request"
-    ) as detail:
-        detail["note"] = "Stub — reading, classification and extraction come in Phase 4"
-    return True

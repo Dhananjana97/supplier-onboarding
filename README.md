@@ -3,18 +3,40 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 (MVP) complete — all 9 phases built: email intake with the onboarding gate,
-> reading / classifying / extracting every attachment (IBANs redacted before any Claude call), the
-> knowledge base and eight policy checks, duplicate and bank-change detection, a LangGraph
-> verification agent with tools, confidence in code and routing to Fast-track / Needs attention /
-> High risk, and officer review (approve / correct / reject with a decision log) plus a streamed
-> case chat with checked citations, in a calm "Ledger" UI: queues dashboard, live timeline,
-> two-column case page with an agent + RAG panel, and a system page showing queues and workers.
-> Phase 9 added a per-field accuracy report (108/108 fields on the sample set), replay tests on
-> recorded responses (no API key) and CI. Not built yet: the "extend with one tool" demo and the
-> later milestones (M1.1, M2, M3).
-> Plans: [docs/master-plan.md](docs/master-plan.md) · [docs/m1-plan.md](docs/m1-plan.md) ·
-> architecture: [docs/architecture.md](docs/architecture.md).
+## Architecture
+
+An email goes through five stages. **AI is used only where it adds value:** plain code for
+everything deterministic, a single LLM call where the task is fixed, and an agent only where the
+next step depends on what it finds.
+
+```mermaid
+flowchart LR
+    mail["📧 Email<br/>drop folder or Gmail (IMAP)"] --> gate["1 · Gate<br/>keyword rules,<br/>LLM only if unclear"]
+    gate --> read["2 · Read + extract<br/>parse files (code) · classify pages (LLM)<br/>extract per document type (LLM)<br/>validate → retry once (code)"]
+    read --> checks["3 · Checks (code)<br/>8 policy checks · duplicate +<br/>bank-change detection"]
+    checks --> agent["4 · Verification agent<br/>LangGraph + tools over the<br/>knowledge base (RAG)"]
+    agent --> route["5 · Confidence + routing (code)<br/>🟢 Fast-track · 🟠 Needs attention<br/>🔴 High risk"]
+    route --> officer["👤 Officer<br/>approve · correct · reject<br/>case chat"]
+```
+
+| Running part | Job |
+|---|---|
+| `intake` / `gmail` | Read each new email, save it with its raw file, skip a known Message-ID, queue it |
+| `rabbitmq` + `worker` (Celery) | Run the gate and the whole pipeline; scale by adding workers |
+| `app` (FastAPI + HTMX + SSE) | Queues dashboard, inbox, live pipeline view, case page, review actions, streamed chat |
+| Postgres + pgvector | All case data, plus the knowledge base: policy sections and supplier records (hybrid vector + full-text search) |
+| `kb-load` | Loads the policy and supplier list into the knowledge base at start-up |
+| Claude · OpenAI · LangSmith | LLM (provider and model set by config) · embeddings · one trace per case |
+
+**What the knowledge base adds.** The agent searches the onboarding policy and the existing
+supplier list. It finds suppliers already on file under a similar name, and the policy sections
+that apply to anything unusual. Every finding it reports must cite a policy section, a supplier
+record or a file in the case. Code checks each citation and drops findings whose source does not
+exist. The case chat uses the same tools and the same citation check.
+
+**Code layout.** Four layers, with dependencies pointing inwards (domain ← application ←
+infrastructure / presentation), enforced by a test. See [Project layout](#project-layout) and the
+full diagrams, workflow and statuses in [docs/architecture.md](docs/architecture.md).
 
 ## How to run
 

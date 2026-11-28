@@ -136,17 +136,32 @@ uv run python -m onboarding.presentation.cli.eval accuracy --replay tests/record
 
 ## Project layout
 
+Four layers, dependencies pointing inwards (details in [architecture.md](docs/architecture.md#code-layers-t112t118)):
+
 ```
 src/onboarding/
-  domain/          pure business rules and status values (no I/O)
-  application/     use cases
-  infrastructure/  config, database (SQLAlchemy models), LLM and embedding clients
-  web/             FastAPI app (thin)
-  worker/          Celery app and tasks (thin)
-migrations/        Alembic migrations
-tests/             unit tests; tests/integration/ needs the stack
+  domain/          entities, business rules by stage, interfaces — pure Python, no I/O
+  application/     use cases, the verification agent and its tools, read-model contracts
+  infrastructure/  adapters: database (repositories, unit of work, queries), LLM, readers, queue
+  presentation/    entry points: web app, Celery tasks, intake watcher + Gmail poller, CLIs;
+                   bootstrap.py wires adapters to use cases
+alembic/           database migrations
+config/            policy numbers, confidence penalties, gate keywords, document types (YAML)
+tests/unit/        by layer, no services (in-memory fakes in tests/fakes/)
+tests/integration/ real database, recorded-response replay, live stack
 docs/              requirements, decisions, architecture and plans
 ```
+
+| Part | Command |
+|---|---|
+| Web app | `uvicorn onboarding.presentation.web.main:app` |
+| Worker | `celery -A onboarding.infrastructure.queue.celery_app worker` |
+| Drop-folder intake | `python -m onboarding.presentation.intake.watcher` |
+| Gmail intake | `python -m onboarding.presentation.intake.gmail_poller` |
+| Load the knowledge base | `python -m onboarding.presentation.cli.kb load` |
+| Accuracy report | `python -m onboarding.presentation.cli.eval accuracy [--record DIR \| --replay DIR]` |
+
+Docker Compose runs all of these for you; the commands are for running a part on its own.
 
 ## Docs
 

@@ -16,7 +16,7 @@ RUN uv sync --frozen --no-default-groups --no-install-project
 
 COPY src ./src
 COPY alembic.ini ./
-COPY migrations ./migrations
+COPY alembic ./alembic
 COPY config ./config
 RUN uv sync --frozen --no-default-groups
 

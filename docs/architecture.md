@@ -172,7 +172,7 @@ flowchart LR
 | **Postgres + pgvector** | Single source of truth, plus vectors for policy sections and supplier records | M1 |
 | **File volume** | Raw `.eml`, original attachments, rendered page images (for vision and evidence) | M1 |
 | **kb-load** (one-shot Compose service) | At start-up: migrate, split the policy into sections, load the supplier list (stable ids, T104), embed both, store in pgvector | M1 |
-| **Eval CLI + tests** (developer machine, not in Compose) | `python -m onboarding.eval accuracy` runs every sample email through the real pipeline in-process into `<db>_eval` and writes the accuracy report; `pytest -m integration` runs replay tests on recorded responses (no API key) and live tests against the running stack; GitHub Actions runs lint + unit tests | M1 (Phase 9) |
+| **Eval CLI + tests** (developer machine, not in Compose) | `python -m onboarding.presentation.cli.eval accuracy` runs every sample email through the real pipeline in-process into `<db>_eval` and writes the accuracy report; `pytest -m integration` runs replay tests on recorded responses (no API key) and live tests against the running stack; GitHub Actions runs lint + unit tests | M1 (Phase 9) |
 | **Redaction** (code, not a container: `RedactingLLM` wraps the `LLM` interface) | Every text bound for the LLM — gate email body, page text, extraction input, agent tool results, chat context — has every IBAN-shaped string (valid checksum or not) replaced by `[IBAN_n]`; the map stays in memory for that call and code puts the real values back in the answer. A final check blocks the call if an IBAN-shaped string remains. Runs before the traced client call, so LangSmith sees placeholders; embedding queries use the same function (T71, T72, R49a). Gaps: images / scans (R49b), emails, phones, names (R49c) | M1 (IBANs in text) |
 
 ### Key flows
@@ -274,20 +274,43 @@ Settled: G1 → B31 · G2, G2a → B32 · Q3 → T29 · Q4 → T30 (Celery worke
 
 No open workflow questions remain.
 
-## Code layers (T55)
+## Code layers (T112–T118)
+
+**Updated Sat 28 Nov** after the clean-architecture refactor
+([plan](phases/refactor-clean-architecture.md)); replaces T55.
 
 ```
 src/onboarding/
-  domain/          enums, value objects, business rules — pure Python, no I/O
-  application/     use cases: intake, gate, process_request, review, chat
-  infrastructure/  config, database (ORM models, sessions), LLM, embeddings, storage, readers
-  web/             FastAPI routes + templates (thin)
-  worker/          Celery tasks (thin: call application)
+  domain/                 1. pure Python, no I/O
+    entities/             case objects as dataclasses (email, request, document, verification, …)
+    rules/<stage>/        business rules: intake · extraction · verification (checks, duplicates,
+                          bank change, confidence, routing) · review
+    interfaces/           contracts the outer layers implement: repositories, unit of work, LLM,
+                          embedder, storage, readers, dispatcher, mailbox
+    exceptions.py         errors an adapter raises and a use case catches
+  application/            2. use cases — orchestrate domain rules through the interfaces
+    use_cases/            intake, gate, create request, process request (+ stages/), review,
+                          flagged email, chat, load knowledge base
+    agent/                LangGraph tool loop, tool registry (one module per tool), prompts
+    queries/              read-model contracts (pages, KB search) and the hybrid search
+    evaluation/           accuracy method and in-process runner
+  infrastructure/         3. adapters
+    database/             connection, ORM models, mappers, repositories, unit of work, queries/
+    llm/                  Anthropic client, RedactingLLM, recording, OpenAI embedder
+    readers/ queue/ storage.py mailbox/ config.py health.py evaluation_setup.py …
+  presentation/           4. every way in
+    bootstrap.py          composition root: the only module that builds adapters
+    web/                  FastAPI app, routes, view helpers, templates, static
+    worker/ intake/ cli/  Celery tasks · drop-folder watcher + Gmail poller · kb / eval commands
+alembic/                  migrations
 ```
 
-Dependencies point inwards: `web/` and `worker/` → `application/` → `domain/` (+ `infrastructure/`).
-`domain/` imports nothing from the other layers or from database, LLM, broker or web libraries —
-enforced by `tests/test_architecture.py`.
+Dependencies point inwards: **presentation → application → domain**, and infrastructure
+implements the interfaces in `domain/interfaces/` (and the read-model contracts in
+`application/queries/`). `domain/` imports nothing outside itself; `application/` imports only
+`domain/`; only `presentation/bootstrap.py` builds adapters — all enforced by
+`tests/unit/test_architecture.py`. A use case opens its own unit of work and commits it (T114);
+repositories return entities and save only on `update()` (T113); pages read through queries (T115).
 
 ## Next levels
 

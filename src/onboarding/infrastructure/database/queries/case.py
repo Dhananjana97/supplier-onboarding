@@ -120,7 +120,9 @@ class SqlCaseQueries(SqlQueries):
                 select(Document).where(Document.attachment_id == a.id).order_by(Document.first_page)
             ).all()
             files.append({
+                "id": a.id,
                 "filename": a.filename,
+                "content_type": a.content_type,
                 "type": a.content_type.split("/")[-1].split(".")[-1],
                 "status": a.status.value,
                 "error": a.error,

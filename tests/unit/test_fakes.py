@@ -102,3 +102,12 @@ def test_memory_uow_rollback_duplicates_and_claim():
         assert uow.requests.claim(request.id) is True
     with pytest.raises(RuntimeError):
         uow.commit()  # outside `with`
+
+
+def test_memory_storage_missing_key_raises_file_not_found():
+    import pytest
+
+    from tests.fakes import MemoryStorage
+
+    with pytest.raises(FileNotFoundError):
+        MemoryStorage().read("nothing")

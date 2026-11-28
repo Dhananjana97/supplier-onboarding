@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% from "_macros.html" import icon, attachment_link %}
 {% block title %}{{ email.subject }}{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="/inbox">Inbox</a></p>
@@ -21,7 +21,7 @@
     <div class="panel">
       <h3>{{ icon('file-text') }} Attachments</h3>
       {% if email.attachments %}
-      <table><tbody>{% for a in email.attachments %}<tr><td>{{ a.filename }}</td><td class="num muted small">{{ (a.size / 1024) | round(1) }} KB</td></tr>{% endfor %}</tbody></table>
+      <table><tbody>{% for a in email.attachments %}<tr><td>{{ attachment_link(email.id, a.id, a.filename, a.type, a.status) }}</td><td class="num muted small">{{ (a.size / 1024) | round(1) }} KB</td></tr>{% endfor %}</tbody></table>
       {% else %}<p class="muted">None stored.</p>{% endif %}
     </div>
     {% if email.decisions %}

@@ -65,12 +65,28 @@ def test_email_view_and_steps(case, sessions):
     assert [s["status"] for s in stages] == ["done", "done", "done", "done"]
 
 
+def test_attachment_lookup_is_scoped_to_its_email(case, sessions):
+    import uuid
+
+    email_id = SqlCaseQueries(sessions).case(case)["email_id"]
+    queries = SqlEmailLiveQueries(sessions)
+    listed = queries.email(email_id)["attachments"]
+    assert all(a["id"] and a["status"] for a in listed)
+    pdf = next(a for a in listed if a["filename"] == "Registration_VanDerMolen.pdf")
+    file = queries.attachment(email_id, pdf["id"])
+    assert file["filename"] == "Registration_VanDerMolen.pdf"
+    assert file["content_type"] == "application/pdf" and file["storage_path"].startswith(str(case))
+    assert queries.attachment(uuid.uuid4(), pdf["id"]) is None  # another email
+    assert queries.attachment(email_id, uuid.uuid4()) is None
+
+
 def test_case_data_and_page(case, sessions):
     data = SqlCaseQueries(sessions).case(case)
     assert data["status"] == "high_risk" and data["routing_reasons"]
     assert {f["filename"] for f in data["files"]} == {
         "Registration_VanDerMolen.pdf", "bank_letter.jpg"
     }  # fmt: skip
+    assert all(f["id"] and f["content_type"] for f in data["files"])
     fields = [f for file in data["files"] for d in file["documents"] for f in d["fields"]]
     assert any(f["name"] == "iban" and f["value"] for f in fields)
     assert {c["name"] for c in data["checks"]} >= {"mandatory_documents", "iban_checksum"}

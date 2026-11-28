@@ -4,6 +4,7 @@ import uuid
 from typing import Protocol
 
 from onboarding.application.queries.dtos import (
+    AttachmentFile,
     CaseData,
     ChunkText,
     EmailView,
@@ -53,6 +54,10 @@ class EmailLiveQueries(Protocol):
 
     def steps(self, email_id: uuid.UUID) -> list[StepRow]:
         """In start order."""
+        ...
+
+    def attachment(self, email_id: uuid.UUID, attachment_id: uuid.UUID) -> AttachmentFile | None:
+        """The attachment, only if it belongs to this email's request; otherwise None."""
         ...
 
 

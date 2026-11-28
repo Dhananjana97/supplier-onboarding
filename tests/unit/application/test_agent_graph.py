@@ -2,7 +2,13 @@
 
 import pytest
 
-from onboarding.application.agent.graph import MAX_TURNS, AgentFailed, run_agent
+from onboarding.application.agent.graph import (
+    MAX_TURNS,
+    AgentFailed,
+    run_agent,
+    run_tool_loop,
+    stream_tool_loop,
+)
 from onboarding.application.agent.tools import Tool, ToolContext
 from onboarding.domain.interfaces.llm import ToolTurn
 
@@ -71,3 +77,55 @@ def test_llm_error_is_an_agent_failure():
 
     with pytest.raises(AgentFailed, match="overloaded"):
         run_agent("case", Broken(), _echo_tool(), ToolContext(None, None, None))
+
+
+# ── streaming (the chat shows each search as it runs) ─────────────────────────
+
+
+def _drain(loop):
+    entries = []
+    while True:
+        try:
+            entries.append(next(loop))
+        except StopIteration as stop:
+            return entries, stop.value
+
+
+def _end():
+    return ToolTurn("end_turn", [{"type": "text", "text": "done"}])
+
+
+def test_stream_yields_each_search_before_the_next_model_turn():
+    spy = ToolSpy([_call(1), _call(2), _end()])
+    loop = stream_tool_loop([{"role": "user", "content": "q"}], "", spy, _echo_tool(),
+                            ToolContext(None, None, None))  # fmt: skip
+    first = next(loop)
+    assert first["tool"] == "search_policy" and first["results"][0]["ref"] == "§5"
+    assert len(spy.seen) == 1  # the second model turn has not run yet
+    second = next(loop)
+    assert second["tool"] == "search_policy" and len(spy.seen) == 2
+
+
+def test_stream_returns_the_same_final_state_as_run_tool_loop():
+    messages = [{"role": "user", "content": "q"}]
+    turns = [_call(1), _call(2), _end()]
+    entries, streamed = _drain(stream_tool_loop(
+        messages, "", ToolSpy(turns), _echo_tool(), ToolContext(None, None, None)
+    ))  # fmt: skip
+    state = run_tool_loop(messages, "", ToolSpy(turns), _echo_tool(), ToolContext(None, None, None))
+    assert entries == streamed["tool_log"] == state["tool_log"] and len(entries) == 2
+    assert streamed["turns"] == state["turns"] == 3
+    assert streamed["messages"] == state["messages"]
+
+
+def test_stream_raises_agent_failed_on_the_turn_limit_and_on_llm_errors():
+    spy = ToolSpy([_call(i) for i in range(MAX_TURNS + 1)])
+    with pytest.raises(AgentFailed, match="6 model turns"):
+        _drain(stream_tool_loop([], "", spy, _echo_tool(), ToolContext(None, None, None)))
+
+    class Broken:
+        def tools(self, *a, **k):
+            raise RuntimeError("overloaded")
+
+    with pytest.raises(AgentFailed, match="overloaded"):
+        _drain(stream_tool_loop([], "", Broken(), _echo_tool(), ToolContext(None, None, None)))

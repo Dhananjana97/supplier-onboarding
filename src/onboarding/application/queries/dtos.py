@@ -76,7 +76,7 @@ class EmailView(TypedDict):
     reason: str | None
     gate_method: str | None
     request: dict[str, Any] | None  # {"id", "status"}
-    attachments: list[dict[str, Any]]  # {"filename", "type", "size"}
+    attachments: list[dict[str, Any]]  # {"id", "filename", "type", "size", "status"}
     decisions: list[DecisionRow]
 
 
@@ -118,8 +118,19 @@ class PageRow(TypedDict):
     reason: str | None
 
 
-class FileRow(TypedDict):
+class AttachmentFile(TypedDict):
+    """What a download needs: the stored file and how to name and serve it."""
+
     filename: str
+    content_type: str
+    storage_path: str
+    status: str
+
+
+class FileRow(TypedDict):
+    id: uuid.UUID
+    filename: str
+    content_type: str
     type: str
     status: str
     error: str | None

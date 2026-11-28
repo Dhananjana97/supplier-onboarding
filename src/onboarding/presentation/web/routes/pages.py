@@ -1,17 +1,21 @@
-"""GET pages: queues dashboard, inbox, email live view, case page, top-bar counts.
+"""GET pages: queues dashboard, inbox, email live view, attachment downloads, case page, top-bar
+counts.
 
 Pages read through the read-model queries (D-R3) in a threadpool (`def` endpoints).
 """
 
+import logging
 import uuid
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from onboarding.application.use_cases import review_case
 from onboarding.presentation.web import dependencies, view_helpers
 from onboarding.presentation.web.dependencies import templates
+from onboarding.presentation.web.downloads import content_disposition, opens_inline
 
+log = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -71,6 +75,30 @@ def email_page(request: Request, email_id: uuid.UUID) -> HTMLResponse:
         request,
         "email.html",
         {"email": email, "stages": view_helpers.timeline(steps), "nav": "inbox"},
+    )
+
+
+@router.get("/emails/{email_id}/attachments/{attachment_id}")
+def attachment_download(email_id: uuid.UUID, attachment_id: uuid.UUID) -> Response:
+    """One attachment of this email, found by id (never by a name or path from the request).
+    PDF and images open in the browser; everything else downloads."""
+    file = dependencies.email_queries().attachment(email_id, attachment_id)
+    if file is None:
+        raise HTTPException(404, "attachment not found")
+    try:
+        data = dependencies.storage().read(file["storage_path"])
+    except FileNotFoundError:
+        log.warning("attachment %s has no stored file", attachment_id)
+        raise HTTPException(404, "attachment file missing") from None
+    inline = opens_inline(file["content_type"], file["status"])
+    return Response(
+        content=data,
+        media_type=file["content_type"],
+        headers={
+            "Content-Disposition": content_disposition(file["filename"], inline=inline),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
     )
 
 

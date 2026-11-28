@@ -12,7 +12,7 @@ from onboarding.application.use_cases import gate_email as gate
 from onboarding.application.use_cases import intake_email as intake
 from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.config import get_settings
-from onboarding.infrastructure.database.models import Decision, OnboardingRequest
+from onboarding.infrastructure.database.models import Attachment, Decision, OnboardingRequest
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage
@@ -91,6 +91,39 @@ def test_email_page_shows_steps_attachments_and_stream_script(web):
         assert text in page.text
 
 
+def test_email_attachments_can_be_opened_and_downloaded(web):
+    email_id = web["drop"]("06-merged-pdf")
+    other_email = web["drop"]("01-clean-it-services")
+    files = {
+        a.filename: a
+        for a in web["session"].scalars(
+            select(Attachment)
+            .join(OnboardingRequest, Attachment.request_id == OnboardingRequest.id)
+            .where(OnboardingRequest.email_id == email_id)
+        )
+    }
+    pdf, csv = files["Scheldt_Steel_onboarding.pdf"], files["bank_details_export.csv"]
+    client = web["client"]
+    page = client.get(f"/emails/{email_id}").text
+    assert f"/emails/{email_id}/attachments/{pdf.id}" in page
+    assert f"/emails/{email_id}/attachments/{csv.id}" in page
+
+    r = client.get(f"/emails/{email_id}/attachments/{pdf.id}")
+    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    assert len(r.content) == pdf.size_bytes
+    assert r.headers["content-type"] == "application/pdf"
+    assert r.headers["content-disposition"].startswith(
+        'inline; filename="Scheldt_Steel_onboarding.pdf"'
+    )
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["cache-control"] == "private, no-store"
+
+    r = client.get(f"/emails/{email_id}/attachments/{csv.id}")
+    assert r.status_code == 200 and r.headers["content-disposition"].startswith("attachment;")
+
+    assert client.get(f"/emails/{other_email}/attachments/{pdf.id}").status_code == 404
+
+
 def test_flagged_email_shows_buttons_and_can_be_marked(web):
     email_id = web["drop"]("04-not-onboarding", GateAnswer.UNSURE)
     page = web["client"].get(f"/emails/{email_id}").text
@@ -147,6 +180,7 @@ def test_case_page_shows_files_documents_fields_and_findings(web):
                  "could not be read", "not a supported type", "Raw materials", "Source",
                  "Policy checks", "Mandatory documents"):  # fmt: skip
         assert text in page.text, text
+    assert f"/emails/{email_id}/attachments/" in page.text
     assert web["client"].get("/requests/00000000-0000-0000-0000-000000000000").status_code == 404
     assert f"/requests/{request_id}" in web["client"].get("/inbox/rows").text
 

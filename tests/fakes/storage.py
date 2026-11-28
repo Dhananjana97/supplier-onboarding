@@ -10,4 +10,6 @@ class MemoryStorage:
         return key
 
     def read(self, key: str) -> bytes:
+        if key not in self.files:
+            raise FileNotFoundError(key)
         return self.files[key]

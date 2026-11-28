@@ -14,3 +14,8 @@ def test_local_storage_round_trip_and_paths(tmp_path):
     assert email_key("e1") == "emails/e1.eml"
     with pytest.raises(ValueError):
         storage.save("../outside.txt", b"x")
+
+
+def test_missing_key_raises_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        LocalStorage(tmp_path).read("req/nothing.pdf")

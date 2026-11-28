@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from onboarding.application.agent.graph import AgentFailed, run_tool_loop
+from onboarding.application.agent.graph import AgentFailed, stream_tool_loop
 from onboarding.application.agent.prompts import prompt
 from onboarding.application.agent.tools import ToolContext, all_tools
 from onboarding.application.queries.interfaces import KnowledgeSearch
@@ -118,15 +118,20 @@ def _answer(
     messages = _history(uow, request_id, question)
 
     with _trace(request_id) as trace_url:
+        loop = stream_tool_loop(
+            messages, system, llm, tools, ToolContext(uow, embedder, search), role="chat"
+        )
         try:
-            state = run_tool_loop(
-                messages, system, llm, tools, ToolContext(uow, embedder, search), role="chat"
-            )
+            while True:  # each search reaches the officer as soon as it has run
+                try:
+                    entry = next(loop)
+                except StopIteration as stop:
+                    state = stop.value
+                    break
+                yield {"type": "tool", **entry}
         except AgentFailed as e:
             yield {"type": "error", "error": f"The assistant could not answer: {e}"}
             return
-        for entry in state["tool_log"]:
-            yield {"type": "tool", **entry}
         convo = state["messages"]
         if convo and convo[-1]["role"] == "assistant":
             convo = convo[:-1]  # the final answer is generated again, streamed

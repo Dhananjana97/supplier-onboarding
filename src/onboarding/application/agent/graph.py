@@ -3,6 +3,7 @@ loop, at most MAX_TURNS model turns — over the redacted `LLM.tools()` call, th
 structured answer (AgentAnswer). Tool errors go back to the model as tool results."""
 
 import json
+from collections.abc import Generator
 from dataclasses import dataclass, field
 from typing import Any, TypedDict
 
@@ -53,8 +54,27 @@ def run_tool_loop(
     context: ToolContext,
     role: str = "agent",
 ) -> AgentState:
+    """The shared graph run to the end; returns the final state. Raises AgentFailed."""
+    loop = stream_tool_loop(messages, system, llm, tools, context, role)
+    while True:
+        try:
+            next(loop)
+        except StopIteration as stop:
+            return stop.value
+
+
+def stream_tool_loop(
+    messages: list[dict[str, Any]],
+    system: str,
+    llm: LLM,
+    tools: dict[str, Tool],
+    context: ToolContext,
+    role: str = "agent",
+) -> Generator[dict[str, Any], None, AgentState]:
     """The shared graph (P4: one graph, two prompts): model node → tool node → loop, at most
-    MAX_TURNS model turns. Raises AgentFailed on an error or the turn limit."""
+    MAX_TURNS model turns. Yields each tool-log entry as soon as its tool node finishes (the
+    chat shows searches live), then returns the final state. Raises AgentFailed on an error or
+    the turn limit."""
     definitions = [t.definition() for t in tools.values()]
 
     def model_node(state: AgentState) -> AgentState:
@@ -101,8 +121,13 @@ def run_tool_loop(
     graph.add_conditional_edges("model", after_model, {"tools": "tools", "done": END, "limit": END})
     graph.add_edge("tools", "model")
     start: AgentState = {"messages": messages, "turns": 0, "tool_log": [], "over_limit": False}
+    state, shown = start, 0
     try:
-        state = graph.compile().invoke(start, {"recursion_limit": MAX_TURNS * 2 + 2})
+        for state in graph.compile().stream(
+            start, {"recursion_limit": MAX_TURNS * 2 + 2}, stream_mode="values"
+        ):
+            new, shown = state["tool_log"][shown:], len(state["tool_log"])
+            yield from new
     except Exception as e:
         raise AgentFailed(f"{type(e).__name__}: {e}") from e
     if state["over_limit"]:

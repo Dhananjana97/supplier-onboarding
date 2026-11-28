@@ -16,15 +16,18 @@ from onboarding.application.queries.interfaces import (
     InboxQueries,
     KnowledgeSearch,
 )
+from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.domain.interfaces.unit_of_work import UnitOfWork
 from onboarding.presentation import bootstrap
 from onboarding.presentation.web import view_helpers
+from onboarding.presentation.web.downloads import opens_inline
 
 WEB_DIR = Path(__file__).parent
 
 templates = Jinja2Templates(directory=WEB_DIR / "templates")
 templates.env.filters["tone"] = view_helpers.tone
 templates.env.filters["label"] = view_helpers.label
+templates.env.globals["opens_inline"] = opens_inline
 
 
 def session_factory() -> bootstrap.SessionFactory:
@@ -53,6 +56,10 @@ def email_queries() -> EmailLiveQueries:
 
 def case_queries() -> CaseQueries:
     return bootstrap.case_queries(session_factory())
+
+
+def storage() -> FileStorage:
+    return bootstrap.storage()
 
 
 def dispatcher():

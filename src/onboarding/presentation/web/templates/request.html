@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, badge %}
+{% from "_macros.html" import icon, badge, attachment_link %}
 {% block title %}{{ case.subject }}{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="/">Queues</a> / <a href="/emails/{{ case.email_id }}">Live view</a></p>
@@ -21,7 +21,7 @@
       {% for file in case.files %}
       <div class="panel doc">
         <div class="doc-head">
-          <h3>{{ icon('file-text') }} {{ file.filename }}</h3>
+          <h3>{{ icon('file-text') }} {{ attachment_link(case.email_id, file.id, file.filename, file.content_type, file.status) }}</h3>
           {{ badge(file.status) }}
         </div>
         {% if file.error %}<p class="error">{{ file.error }}</p>{% endif %}
@@ -55,22 +55,25 @@
 
     <section class="section" id="chat">
       <h2>{{ icon('message-square') }} Ask about this case</h2>
-      <div class="panel">
-        <div class="chat-log" id="chat-log">
+      <div class="panel chat">
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite">
           {% for m in case.chat %}
-          <div class="chat-msg chat-{{ m.role }}"><span class="chat-who">{{ 'You' if m.role == 'officer' else 'Assistant' }}</span>{{ m.html | safe }}
-            {% if m.unverified %}<p class="error small">Contains an unverified claim: a citation could not be checked and was removed.</p>{% endif %}
-            {% if m.trace_url %}<a class="small" href="{{ m.trace_url }}" target="_blank" rel="noopener">Trace</a>{% endif %}
+          <div class="chat-row chat-{{ m.role }}">
+            <div class="chat-bubble"><span class="visually-hidden">{{ 'You' if m.role == 'officer' else 'Assistant' }}:</span>{{ m.html | safe }}
+              {% if m.unverified %}<p class="error small">Contains an unverified claim: a citation could not be checked and was removed.</p>{% endif %}
+            </div>
+            <div class="chat-meta"><time datetime="{{ m.at.isoformat() }}">{{ m.at.strftime('%H:%M') }}</time>{% if m.trace_url %} · <a href="{{ m.trace_url }}" target="_blank" rel="noopener">Trace</a>{% endif %}</div>
           </div>
           {% else %}
-          <p class="muted" id="chat-empty">Ask a question, for example “Why is this High risk?”. Answers cite the policy, supplier records and files.</p>
+          <p class="muted chat-empty" id="chat-empty">Ask a question, for example “Why is this High risk?”. Answers cite the policy, supplier records and files.</p>
           {% endfor %}
         </div>
         <form class="chat-form" id="chat-form">
           <label class="visually-hidden" for="chat-question">Question</label>
-          <input id="chat-question" name="question" placeholder="Why is this High risk?" autocomplete="off">
-          <button class="btn btn-primary" type="submit">Ask</button>
+          <textarea id="chat-question" name="question" rows="1" placeholder="Why is this High risk?" autocomplete="off"></textarea>
+          <button class="btn btn-primary" type="submit" id="chat-send">Ask</button>
         </form>
+        <p class="muted small chat-hint">Enter to send, Shift+Enter for a new line.</p>
       </div>
     </section>
   </div>
@@ -147,41 +150,91 @@
 
 <script>
   const log = document.getElementById("chat-log");
-  document.getElementById("chat-form").addEventListener("submit", async (e) => {
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("chat-question");
+  const send = document.getElementById("chat-send");
+  const UNVERIFIED = '<p class="error small">Contains an unverified claim: a citation could not be checked and was removed.</p>';
+  const hhmm = (d) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+
+  // saved messages: show the time in the officer's own time zone, like the live ones
+  log.querySelectorAll("time[datetime]").forEach((t) => { t.textContent = hhmm(new Date(t.dateTime)); });
+  const toBottom = () => { log.scrollTop = log.scrollHeight; };
+  toBottom();
+
+  const grow = () => {  // fit the text; border-box, so add the borders scrollHeight leaves out
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+    input.style.overflowY = input.scrollHeight > input.clientHeight ? "auto" : "hidden";  // past the max height
+  };
+  input.addEventListener("input", grow);
+  grow();
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  const lock = (on) => { input.disabled = on; send.disabled = on; if (!on) input.focus(); };
+
+  function row(role, label) {
+    const r = document.createElement("div");
+    r.className = `chat-row chat-${role}`;
+    r.innerHTML = `<div class="chat-bubble"><span class="visually-hidden">${label}:</span></div><div class="chat-meta"><time></time></div>`;
+    r.querySelector("time").textContent = hhmm(new Date());
+    log.appendChild(r);
+    toBottom();
+    return r.querySelector(".chat-bubble");
+  }
+  function fail(bubble, message) {
+    const p = document.createElement("p");
+    p.className = "error small";
+    p.textContent = message;
+    bubble.appendChild(p);
+    toBottom();
+  }
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const input = document.getElementById("chat-question");
     const question = input.value.trim();
-    if (!question) return;
-    input.value = "";
+    if (!question || input.disabled) return;
+    input.value = ""; grow(); lock(true);
     document.getElementById("chat-empty")?.remove();
-    const mine = document.createElement("div");
-    mine.className = "chat-msg chat-officer";
-    mine.innerHTML = '<span class="chat-who">You</span>';
-    mine.append(question);
-    log.appendChild(mine);
-    const res = await fetch("/requests/{{ case.id }}/chat", { method: "POST", body: new URLSearchParams({ question }) });
-    const data = await res.json();
-    if (!res.ok) { mine.insertAdjacentHTML("beforeend", '<p class="error small"></p>'); mine.lastChild.textContent = data.error; return; }
-    const box = document.createElement("div");
-    box.className = "chat-msg chat-assistant";
-    box.innerHTML = '<span class="chat-who">Assistant</span><div class="chat-tools"></div><div class="chat-text" aria-live="polite"></div>';
-    log.appendChild(box);
-    const tools = box.querySelector(".chat-tools"), text = box.querySelector(".chat-text");
+    const mine = document.createElement("span");
+    mine.className = "chat-plain";
+    mine.textContent = question;
+    row("officer", "You").appendChild(mine);
+    const box = row("assistant", "Assistant");
+    box.insertAdjacentHTML("beforeend",
+      '<div class="chat-tools"></div><div class="chat-typing" aria-label="Assistant is working"><span></span><span></span><span></span></div><div class="chat-text"></div>');
+    const tools = box.querySelector(".chat-tools"), typing = box.querySelector(".chat-typing"), text = box.querySelector(".chat-text");
+    const finish = (message) => { typing.remove(); if (message) fail(box, message); lock(false); };
+
+    let data;
+    try {
+      const res = await fetch("/requests/{{ case.id }}/chat", { method: "POST", body: new URLSearchParams({ question }) });
+      data = await res.json();
+      if (!res.ok) return finish(data.error || "The question could not be sent.");
+    } catch { return finish("The question could not be sent. Check the connection and try again."); }
+
     const source = new EventSource(`/requests/{{ case.id }}/chat/${data.message_id}/stream`);
     source.addEventListener("tool", (ev) => {
       const t = JSON.parse(ev.data), line = document.createElement("div");
       line.textContent = `${t.tool === "lookup_supplier" ? "Supplier search" : "Policy search"}: ${t.input.query || ""}`;
       tools.appendChild(line);
+      toBottom();
     });
-    source.addEventListener("text", (ev) => { text.textContent += JSON.parse(ev.data).text; });
+    source.addEventListener("text", (ev) => {
+      typing.remove();
+      text.textContent += JSON.parse(ev.data).text;
+      toBottom();
+    });
     source.addEventListener("done", (ev) => {
       const d = JSON.parse(ev.data);
-      text.innerHTML = d.html + (d.unverified ? '<p class="error small">Contains an unverified claim: a citation could not be checked and was removed.</p>' : "");
       source.close();
+      text.innerHTML = d.html + (d.unverified ? UNVERIFIED : "");
+      finish();
+      toBottom();
     });
     source.addEventListener("error", (ev) => {
-      if (ev.data) { const p = document.createElement("p"); p.className = "error small"; p.textContent = JSON.parse(ev.data).error; text.appendChild(p); }
       source.close();
+      finish(ev.data ? JSON.parse(ev.data).error : "The answer stopped: the connection was lost.");
     });
   });
 </script>

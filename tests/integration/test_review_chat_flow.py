@@ -257,6 +257,21 @@ def test_chat_streams_restores_ibans_and_checks_citations(kb, tmp_path):
     )
 
 
+def test_chat_streams_each_search_while_the_agent_is_still_working(kb, tmp_path):
+    llm = ChatLLM("03-existing-supplier-new-iban")
+    request_id = _process(kb, tmp_path, "03-existing-supplier-new-iban", lambda c: llm)
+    message_id = chat.ask(_uow(kb), request_id, "Why is this High risk?")
+    events = chat.answer(
+        _uow(kb), request_id, message_id,
+        llm=RedactingLLM(llm), embedder=FakeEmbedder(), search=_search(kb),
+    )  # fmt: skip
+    first = next(events)
+    assert first["type"] == "tool" and first["input"] == {"query": "bank change"}
+    assert llm.chat_turn == 1  # shown before the model's next turn, not after the loop
+    rest = list(events)
+    assert llm.chat_turn == 2 and rest[-1]["type"] == "done"
+
+
 def test_chat_history_is_capped_and_roles_alternate(kb, tmp_path):
     request_id = _process(kb, tmp_path, "01-clean-it-services", AnswerKeyLLM)
     for i in range(14):

@@ -1,6 +1,7 @@
 # Refactor — clean architecture with repositories
 
-**Status:** APPROVED Sat 28 Nov — folder architecture approved by the user; work started on branch
+**Status:** DONE Sat 28 Nov — steps 1–9 complete on the branch; merge to `main` waits for the user.
+Folder architecture approved by the user Sat 28 Nov; work on branch
 `refactor/clean-architecture` (created Sat 28 Nov, 18:00). Decisions D-R1–D-R6 settled Sat 28 Nov
 (below). Baseline before any move: 324 unit + 81 integration tests green.
 Requested by the user on 28 Nov: follow the *idea* of a clean-architecture layout (domain →
@@ -238,17 +239,17 @@ Each step ends green (`uv run pytest`) before the next starts.
 | 6 | Read-model queries for the pages and the eval collector; `view_helpers.py` | ✅ 28 Nov — `InboxQueries`, `DashboardQueries`, `EmailLiveQueries`, `CaseQueries` (interfaces + TypedDicts in `application/queries/`, SQL in `infrastructure/database/queries/`); `views.py` → `view_helpers.py` (labels, tones, timeline, chat HTML, page assembly); approval verdict via the new `review_case.approval_status` use case; eval collector on the repositories (D-R16). Architecture test has no exceptions left. Every page rendered byte-identical before/after on the live stack except one: the email page now lists attachments in arrival order (was database row order). `SystemQueries` not created: the system page reads no tables. 342 unit + 100 integration green, replay 108/108 |
 | 7 | `tests/unit/<layer>/`, `tests/fakes/` with in-memory repositories; unit tests for intake, review, routing path; architecture test for all four layers | ✅ 28 Nov — 19 unit-test files → 43 files under `tests/unit/{domain,application,infrastructure,presentation,tooling}/` (mixed files split per test, D-R17; whole files copied as they were); same 342 tests (names checked against HEAD), only the `# ── section ──` headers of the old mixed files dropped (each section is now a file). `tests/fakes/` package: FakeLLM, FakeEmbedder, FakeDispatcher, MemoryStorage, FakeMailbox, in-memory repositories + `InMemoryUnitOfWork` (D-R6), with tests that it behaves like the SQL one. New use-case unit tests: intake (3), review (7), routing path (3). Architecture test: four layers + composition-root rule (D-R19). 360 unit + 100 integration green |
 | 8 | Rename `migrations/` → `alembic/`; docs: architecture.md "Code layers", T rows for D-R1–D-R6, README project layout and commands | ✅ 28 Nov — `alembic/` (alembic.ini, Dockerfile updated; the `alembic` library still imports from site-packages); T112–T118 in technical-decisions.md cover D-R1–D-R19, T55 marked superseded; architecture.md "Code layers" rewritten; README layout + command table. Not run per step (user, 28 Nov): the full check is step 9. **Open for the user:** `application/` still imports `langsmith` for the run traces (move behind a `Tracer` interface, or keep) |
-| 9 | Full suite, replay tests, accuracy replay unchanged, live demo; merge to `main` on your approval | ⏳ |
+| 9 | Full suite, replay tests, accuracy replay unchanged, live demo; merge to `main` on your approval | ✅ 28 Nov (merge waits for approval) — rebuilt stack healthy; lint clean; 360 unit + 100 integration green (7 replay tests); `eval accuracy --replay` 108/108, totals and every case identical to the committed report except timings; live on the stack (`test_verification_e2e`, Claude + OpenAI): 01 Fast-track (100), 02 Needs attention (15), 03 High risk (0), 05 Needs attention (20), 06 Needs attention (55; 75 on replay — live model variance, same queue) |
 
 ## Acceptance criteria
 
-- [ ] `application/` imports no SQLAlchemy, Celery or provider SDK; `domain/` imports nothing outside itself; only `presentation/bootstrap.py` builds concrete adapters — enforced by the architecture test
-- [ ] Every entry point lives under `presentation/`; Compose, Dockerfile, CI and README use the new commands
-- [ ] Fake in-memory repositories exist and the key use cases (intake, review, routing path) have unit tests with them
-- [ ] `uv run pytest` green; `uv run pytest -m integration` green (incl. the 7 replay tests, recordings unchanged)
-- [ ] `python -m onboarding.presentation.cli.eval accuracy --replay tests/recordings` gives the same 108/108
-- [ ] The 3 demo cases run live and route as before
-- [ ] Decisions logged (T rows); architecture.md "Code layers" updated
+- [x] `application/` imports no SQLAlchemy, Celery or provider SDK; `domain/` imports nothing outside itself; only `presentation/bootstrap.py` builds concrete adapters — enforced by the architecture test
+- [x] Every entry point lives under `presentation/`; Compose, Dockerfile, CI and README use the new commands
+- [x] Fake in-memory repositories exist and the key use cases (intake, review, routing path) have unit tests with them
+- [x] `uv run pytest` green; `uv run pytest -m integration` green (incl. the 7 replay tests, recordings unchanged)
+- [x] `python -m onboarding.presentation.cli.eval accuracy --replay tests/recordings` gives the same 108/108
+- [x] The 3 demo cases run live and route as before
+- [x] Decisions logged (T rows); architecture.md "Code layers" updated
 - [ ] Demo shown and approved; merged to `main` and pushed
 
 ## Estimate and risk

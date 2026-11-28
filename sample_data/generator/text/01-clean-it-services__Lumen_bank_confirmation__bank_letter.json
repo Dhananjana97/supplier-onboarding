@@ -1,0 +1,68 @@
+{
+  "key": "38f2661f84c30843",
+  "content": {
+    "title": "Bank Confirmation Letter",
+    "blocks": [
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date of letter",
+        "value": "18 November 2026"
+      },
+      {
+        "kind": "paragraph",
+        "text": "To whom it may concern,",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby confirm that the account described below is held with our bank and is currently active. The details of the account are as follows.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Account holder",
+        "value": "Lumen Data Systems B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN",
+        "value": "NL61 NHVB 0417 2905 31"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "BIC / SWIFT code",
+        "value": "NHVBNL2A"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Bank",
+        "value": "Noordhaven Bank N.V."
+      },
+      {
+        "kind": "paragraph",
+        "text": "This confirmation is issued at the request of the account holder and is provided for general information purposes only.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Yours faithfully,",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Noordhaven Bank N.V.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

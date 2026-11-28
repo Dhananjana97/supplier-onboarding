@@ -1,0 +1,31 @@
+name,registration_number,vat_number,country,category,iban,account_holder,status,onboarded_on
+Aalster Freight B.V.,70394381,NL891306859B01,NL,logistics,NL57ZDBK0830910561,Aalster Freight B.V.,inactive,2022-07-20
+Amstel Castings B.V.,21173925,NL847785027B01,NL,raw_materials,NL62ZDBK0529418757,Amstel Castings B.V.,active,2024-01-21
+Brabant Timber B.V.,27263364,NL843600516B01,NL,raw_materials,NL83GRBK0933057252,Brabant Timber B.V.,active,2025-09-04
+Delfts Software B.V.,21536836,NL812778502B01,NL,it_services,NL04ZDBK0489941092,Delfts Software B.V.,active,2019-04-17
+Dommel Cleaning B.V.,60699766,NL834684737B01,NL,on_site_contractors,NL47GRBK0774505095,Dommel Cleaning B.V.,active,2020-06-29
+Dommel Packaging B.V.,68055754,NL830158683B01,NL,raw_materials,NL17GRBK0776811616,Dommel Packaging B.V.,active,2025-11-12
+Eemland Cleaning B.V.,20282137,NL891895743B01,NL,on_site_contractors,NL25GRBK0668526298,Eemland Cleaning B.V.,active,2025-11-16
+Friese Facility Services B.V.,62852271,NL800963914B01,NL,on_site_contractors,NL68GRBK0750032490,Friese Facility Services B.V.,active,2022-07-11
+Gelder Warehousing B.V.,17907981,NL804776611B01,NL,logistics,NL98ZDBK0942240021,Gelder Warehousing B.V.,active,2022-10-30
+Hanze Cleaning B.V.,30829790,NL828342488B01,NL,on_site_contractors,NL23NHVB0939867657,Hanze Cleaning B.V.,active,2020-09-17
+Hanze IT Solutions B.V.,35959144,NL857023954B01,NL,it_services,NL91NHVB0254687921,Hanze IT Solutions B.V.,active,2020-01-17
+IJssel Facility Services B.V.,50837634,NL883447234B01,NL,on_site_contractors,NL14ZDBK0791562703,IJssel Facility Services B.V.,active,2020-12-13
+Kennemer Castings B.V.,40284293,NL873569498B01,NL,raw_materials,NL40ZDBK0387747161,Kennemer Castings B.V.,active,2023-04-19
+Linge Transport B.V.,98698096,NL829545732B01,NL,logistics,NL03NHVB0685336234,Linge Transport B.V.,active,2020-05-04
+Lingewaard Logistics B.V.,32188225,NL811590662B01,NL,logistics,NL31ZDBK0456918799,Lingewaard Logistics B.V.,active,2024-12-24
+Lingewaard Networks B.V.,77257537,NL877832586B01,NL,it_services,NL23GRBK0629787929,Lingewaard Networks B.V.,active,2019-01-30
+Maas Cleaning B.V.,91598307,NL853498234B01,NL,on_site_contractors,NL59GRBK0151174537,Maas Cleaning B.V.,active,2022-02-24
+Noorder Transport B.V.,92857018,NL804990690B01,NL,logistics,NL18NHVB0967265979,Noorder Transport B.V.,active,2019-08-21
+Oostland Installations B.V.,56772255,NL865272570B01,NL,on_site_contractors,NL06GRBK0871702161,Oostland Installations B.V.,active,2019-09-25
+Peel Logistics B.V.,38109582,NL808301005B01,NL,logistics,NL84NHVB0346335393,Peel Logistics B.V.,active,2018-12-15
+Rijnmond Castings B.V.,18808736,NL823955893B01,NL,raw_materials,NL57NHVB0166973955,Rijnmond Castings B.V.,active,2023-11-20
+Schelde Networks B.V.,91330968,NL829325537B01,NL,it_services,NL19GRBK0677942778,Schelde Networks B.V.,inactive,2024-07-01
+Twente Alloys B.V.,16383507,NL875446711B01,NL,raw_materials,NL40GRBK0931757547,Twente Alloys B.V.,active,2022-10-30
+Vandermolen Logistics B.V.,60318274,NL853920176B01,NL,logistics,NL47GRBK0918273645,Vandermolen Logistics B.V.,active,2021-04-12
+Vecht Networks B.V.,11454956,NL810360739B01,NL,it_services,NL74ZDBK0573814568,Vecht Networks B.V.,active,2019-10-14
+Veluwe Systems B.V.,34885015,NL808375379B01,NL,it_services,NL22GRBK0631007528,Veluwe Systems B.V.,active,2024-12-25
+Waddenzee Couriers B.V.,18416655,NL862199647B01,NL,logistics,NL72GRBK0654599065,Waddenzee Couriers B.V.,active,2022-07-20
+Waddenzee Polymers B.V.,97988554,NL855190422B01,NL,raw_materials,NL26GRBK0551020189,Waddenzee Polymers B.V.,active,2024-11-18
+Zaan Packaging B.V.,84733540,NL849634020B01,NL,raw_materials,NL29GRBK0977032398,Zaan Packaging B.V.,active,2019-11-06
+Zeeland Networks B.V.,68413752,NL814400239B01,NL,it_services,NL05NHVB0170205282,Zeeland Networks B.V.,active,2020-05-03

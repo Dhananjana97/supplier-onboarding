@@ -1,0 +1,68 @@
+{
+  "key": "b624567f49068460",
+  "content": {
+    "title": "Certificate of Insurance",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Certificate of Liability Insurance",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby certify that the company named below holds the insurance cover described in this certificate, subject to the terms and conditions of the policy.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured company",
+        "value": "Scheldt Steel Supply BV"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insurer",
+        "value": "Meridian Assurances SA"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Policy number",
+        "value": "MA-RC-77310482"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Type of cover",
+        "value": "Civil liability (RC exploitation)"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured amount per claim",
+        "value": "EUR 1,250,000"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid from",
+        "value": "15 February 2026"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid until",
+        "value": "14 February 2029"
+      },
+      {
+        "kind": "paragraph",
+        "text": "This certificate is issued for information purposes only. It does not amend, extend or alter the terms, conditions or exclusions of the policy, which remain in force as written.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

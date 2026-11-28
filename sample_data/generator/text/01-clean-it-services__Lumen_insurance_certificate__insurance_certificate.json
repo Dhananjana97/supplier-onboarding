@@ -1,0 +1,68 @@
+{
+  "key": "bf52ac8836ec7f4f",
+  "content": {
+    "title": "Certificate of Insurance",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Confirmation of Liability Cover",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby certify that the insured named below holds a valid insurance policy with us, covering the risks and amounts stated in this certificate.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured company",
+        "value": "Lumen Data Systems B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insurer",
+        "value": "Harbourline Insurance N.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Policy number",
+        "value": "HL-GL-2026-118734"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Type of cover",
+        "value": "General liability"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured amount per claim",
+        "value": "EUR 2,000,000"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid from",
+        "value": "1 January 2026"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid until",
+        "value": "31 December 2028"
+      },
+      {
+        "kind": "paragraph",
+        "text": "This certificate is issued for information purposes and confers no rights beyond those set out in the policy. All cover is subject to the terms, conditions and exclusions of the policy.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

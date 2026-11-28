@@ -1,0 +1,92 @@
+{
+  "key": "78c0f2054253d6ca",
+  "content": {
+    "title": "Supplier Registration Form",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Company Details",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Please complete the details below to register as a supplier.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Legal name of the company",
+        "value": "Hollandia Packaging B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Chamber of commerce / company registration number",
+        "value": "52984106"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "VAT identification number",
+        "value": "NL851047392B01"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Country of registration",
+        "value": "Netherlands"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Registered office address",
+        "value": "Kartonweg 3, 7442 PB Nijverdal"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Goods or services provided",
+        "value": "Raw materials (packaging)"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact person",
+        "value": "Lars Hoekstra"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact email address",
+        "value": "l.hoekstra@hollandia-packaging.example"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact phone number",
+        "value": "+31 548 61 2290"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN for payments",
+        "value": "NL79 NHVB 0738 2910 46"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date signed",
+        "value": "24-11-2026"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I declare that the information provided on this form is true and complete to the best of my knowledge.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

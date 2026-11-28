@@ -1,6 +1,7 @@
 # M1 · Phase 2 — Sample data
 
-**Status:** APPROVED Sat 28 Nov 2026, including proposals P1–P7 and the knock-on doc changes. Not started.
+**Status:** ✅ Complete — signed off Sat 28 Nov 2026. Plan approved Sat 28 Nov 2026, including
+proposals P1–P7 and the knock-on doc changes. Tasks 1–9 done; exit test passes.
 Part of [m1-plan.md](../m1-plan.md). Decisions: [technical-decisions.md](../technical-decisions.md) ·
 [business-assumptions.md](../business-assumptions.md).
 
@@ -19,21 +20,21 @@ files, extraction, RAG validation, confidence routing, human review).
 Phase 2 is complete when every box is ticked.
 
 **Exit test**
-- [ ] `uv run python -m sample_data.generator` has been run once and its output is committed
-- [ ] Every sample file opens with a standard library (PDF, XLSX, CSV, PNG, JPG) — except the
+- [x] `uv run python -m sample_data.generator` has been run once and its output is committed
+- [x] Every sample file opens with a standard library (PDF, XLSX, CSV, PNG, JPG) — except the
   intentionally corrupt PDF, which must fail to open
-- [ ] Every `.eml` parses with Python's `email` package and has exactly the expected attachments
-- [ ] Every field value in `answers.yaml` appears in its document (text check for PDF / XLSX / CSV;
+- [x] Every `.eml` parses with Python's `email` package and has exactly the expected attachments
+- [x] Every field value in `answers.yaml` appears in its document (text check for PDF / XLSX / CSV;
   checked on the generated text before rendering for scans and photos)
-- [ ] `answers.yaml` covers every document in every case
-- [ ] `src/onboarding` never imports `sample_data` (architecture test)
-- [ ] `uv run pytest` and `uv run pytest -m integration` are green
+- [x] `answers.yaml` covers every document in every case
+- [x] `src/onboarding` never imports `sample_data` (architecture test)
+- [x] `uv run pytest` and `uv run pytest -m integration` are green
 
 **Sign-off**
-- [ ] Generated files reviewed by eye (task 7)
-- [ ] Decision-log rows added and knock-on doc changes made (task 9)
-- [ ] Demo shown and approved
-- [ ] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
+- [x] Generated files reviewed by eye (task 7) — previews checked; two fixes made (see below)
+- [x] Decision-log rows added (T60–T63, B36–B38) and knock-on doc changes made (task 9)
+- [x] Demo shown and approved (Sat 28 Nov)
+- [x] Committed and pushed; phase marked ✅ in [m1-plan.md](../m1-plan.md)
 
 ## Decisions settled for this phase
 
@@ -66,7 +67,7 @@ confidence + source quote (R18).
 
 **Registration form:** `company_name` (req, crit) · `trading_name` · `registration_number` (req,
 crit) · `vat_number` (req, crit) · `country` ISO-2 (req, crit) · `registered_address` (req) ·
-`supplier_category` raw_materials | logistics | it_services | onsite_contractor (req, crit) ·
+`supplier_category` raw_materials | logistics | it_services | on_site_contractors (req, crit) ·
 `contact_name` (req) · `contact_email` (req) · `contact_phone` · `iban` (crit) · `signed_date`.
 
 **Insurance certificate:** `insured_name` (req, crit) · `insurer_name` (req) · `policy_number`
@@ -119,7 +120,7 @@ sample_data/
     __main__.py                   # runs all steps
     facts.yaml                    # ground truth: suppliers, cases, documents, formats, quirks
     write_text.py                 # Claude writes wording from facts; verifies every value is present
-    render_pdf.py · render_xlsx.py · render_csv.py · render_image.py · render_docx.py
+    render_pdf.py · render_image.py · render_office.py (XLSX, CSV, .docx)
     build_eml.py · build_answers.py · build_kb.py
     text/                         # Claude-written wording, committed (rendering is re-runnable without the API)
   policy/supplier-onboarding-policy.md
@@ -133,16 +134,31 @@ sample_data/
 
 | # | Task | Files | Tests | Status |
 |---|---|---|---|---|
-| 1 | Document-type YAML files with the D-P4a field list | `config/document_types/*.yaml` | unit: each file loads; field names unique; required/critical flags present | ⏳ |
-| 2 | Facts file: 6 cases, their suppliers, documents, formats, deliberate quirks (low cover, missing letter, name variant, new IBAN, corrupt file); valid IBAN checksums | `sample_data/generator/facts.yaml` | unit: every IBAN checksum valid; every document's fields match its YAML schema | ⏳ |
-| 3 | Policy text (P3) and supplier list (P2) | `sample_data/policy/…md`, `sample_data/suppliers.csv`, `build_kb.py` | unit: policy has every § cited by later phases; case-3 supplier present with old IBAN; case 1/2/5/6 suppliers absent | ⏳ |
-| 4 | Claude wording step + verification (every fact value present; retry otherwise); output saved to `text/` | `write_text.py`, `text/*.json` | unit (fake LLM): missing value triggers retry; verified text saved | ⏳ |
-| 5 | Renderers: text PDF, scanned PDF, XLSX, CSV, PNG/JPG photo (P6), merged PDF, corrupt PDF, .docx | `render_*.py` | unit: each output opens (corrupt one must fail); text formats contain every fact value | ⏳ |
-| 6 | `.eml` builder (sender, subject, body, Message-ID, attachments) and answers builder | `build_eml.py`, `build_answers.py` | unit: every `.eml` parses with the right attachment names/types; answers cover every document | ⏳ |
-| 7 | Run the generator once; review the files by eye; commit | `sample_data/**` | full exit test above | ⏳ |
-| 8 | Architecture test: `src/onboarding` never imports `sample_data` | `tests/test_architecture.py` | unit | ⏳ |
-| 9 | Doc updates after approval (knock-on changes above, decision-log rows) | `docs/*.md` | — | ⏳ |
+| 1 | Document-type YAML files with the D-P4a field list | `config/document_types/*.yaml` | unit: each file loads; field names unique; required/critical flags present | ✅ |
+| 2 | Facts file: 6 cases, their suppliers, documents, formats, deliberate quirks (low cover, missing letter, name variant, new IBAN, corrupt file); valid IBAN checksums | `sample_data/generator/facts.yaml` | unit: every IBAN checksum valid; every document's fields match its YAML schema | ✅ |
+| 3 | Policy text (P3) and supplier list (P2) | `sample_data/policy/…md`, `sample_data/suppliers.csv`, `build_kb.py` | unit: policy has every § cited by later phases; case-3 supplier present with old IBAN; case 1/2/5/6 suppliers absent | ✅ |
+| 4 | Claude wording step + verification (every fact value present; retry otherwise); output saved to `text/` | `write_text.py`, `text/*.json` | unit (fake LLM): missing value triggers retry; verified text saved | ✅ |
+| 5 | Renderers: text PDF, scanned PDF, XLSX, CSV, PNG/JPG photo (P6), merged PDF, corrupt PDF, .docx | `render_*.py` | unit: each output opens (corrupt one must fail); text formats contain every fact value | ✅ |
+| 6 | `.eml` builder (sender, subject, body, Message-ID, attachments) and answers builder | `build_eml.py`, `build_answers.py` | unit: every `.eml` parses with the right attachment names/types; answers cover every document | ✅ |
+| 7 | Run the generator once; review the files by eye; commit | `sample_data/**` | full exit test above | ✅ |
+| 8 | Architecture test: `src/onboarding` never imports `sample_data` | `tests/test_architecture.py` | unit | ✅ |
+| 9 | Doc updates after approval (knock-on changes above, decision-log rows) | `docs/*.md` | — | ✅ |
 
 ## Estimate
 
 ~2.5 h (as in the M1 plan). Tasks 1–3 and 8 do not depend on Phase 1 finishing and can start now.
+
+## Build notes (Sat 28 Nov)
+
+- **Review fixes:** the first generation leaked the scenario into the documents (a bank letter
+  said the holder "may be known to you under a slightly different name"; the merged form said
+  the certificate follows) because the prompt carried the case summary. The prompt now gives no
+  scenario context and forbids hints; long labels no longer overlap values on scans and photos.
+- **Category value:** `on_site_contractors` (the domain value), not `onsite_contractor`.
+- **Risk categories:** dropping Geopolitical (B37) also removed it from the `RiskCategory` enum;
+  stored as text, so no migration.
+- **Dependencies:** PyYAML is a main dependency (T63); the generator libraries are in the
+  `samples` group, installed locally by default and left out of the app image (T62).
+- **Tests:** `tests/test_document_schema.py` (10), `tests/test_sample_generator.py` (22, fake
+  Claude client), `tests/test_sample_data.py` (exit test on the committed files, 21),
+  architecture rule `src/onboarding` never imports `sample_data`.

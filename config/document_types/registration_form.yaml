@@ -1,0 +1,60 @@
+# Supplier registration form (D-P4a field list, T57).
+# required = missing → "missing value" finding, never guessed.
+# critical = used by a check or routing rule; low confidence lowers the case confidence (T23).
+doc_type: registration_form
+title: Supplier registration form
+description: >-
+  The supplier's own form with company details, category, contact person and (optionally)
+  bank details.
+fields:
+  - name: company_name
+    type: text
+    description: Legal name of the company
+    required: true
+    critical: true
+  - name: trading_name
+    type: text
+    description: Trading name, if different from the legal name
+  - name: registration_number
+    type: text
+    description: Chamber of commerce / company registration number
+    required: true
+    critical: true
+  - name: vat_number
+    type: text
+    description: VAT identification number
+    required: true
+    critical: true
+  - name: country
+    type: country
+    description: Country of registration (ISO 3166-1 alpha-2)
+    required: true
+    critical: true
+  - name: registered_address
+    type: text
+    description: Registered office address
+    required: true
+  - name: supplier_category
+    type: choice
+    description: What the supplier provides
+    required: true
+    critical: true
+    choices: [raw_materials, logistics, it_services, on_site_contractors]
+  - name: contact_name
+    type: text
+    description: Name of the contact person
+    required: true
+  - name: contact_email
+    type: email
+    description: Email address of the contact person
+    required: true
+  - name: contact_phone
+    type: phone
+    description: Phone number of the contact person
+  - name: iban
+    type: iban
+    description: IBAN for payments, if given on the form
+    critical: true
+  - name: signed_date
+    type: date
+    description: Date the form was signed

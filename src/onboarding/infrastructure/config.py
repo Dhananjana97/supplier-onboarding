@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://onboarding:onboarding@localhost:5433/onboarding"
     broker_url: str = "amqp://guest:guest@localhost:5672//"
     data_dir: str = "data"
+    document_types_dir: str = "config/document_types"  # T57
 
     # LLM provider and models (T3, T53) — change provider or model here, never in code
     llm_provider: Literal["anthropic"] = "anthropic"

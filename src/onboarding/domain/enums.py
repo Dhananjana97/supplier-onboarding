@@ -81,10 +81,9 @@ class FindingSource(StrEnum):
     ASSEMBLY = "assembly"
 
 
-class RiskCategory(StrEnum):  # B18b
+class RiskCategory(StrEnum):  # B18b (geopolitical dropped, B37)
     COMPLIANCE = "compliance"
     FINANCIAL_FRAUD = "financial_fraud"
-    GEOPOLITICAL = "geopolitical"
     DUPLICATE_SUPPLIER = "duplicate_supplier"
     DATA_QUALITY = "data_quality"
 

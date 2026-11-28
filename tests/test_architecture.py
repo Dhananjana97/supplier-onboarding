@@ -37,6 +37,8 @@ DOMAIN_FORBIDDEN = {
     "onboarding.worker",
 }
 APPLICATION_FORBIDDEN = {"onboarding.web", "onboarding.worker", "fastapi", "starlette", "celery"}
+# The sample-data generator is a dev tool: the system never depends on it (Phase 2)
+SYSTEM_FORBIDDEN = {"sample_data"}
 
 
 def _imports(path: Path) -> set[str]:
@@ -64,6 +66,16 @@ def _violations(layer: str, forbidden: set[str]) -> list[str]:
 )
 def test_layer_imports(layer, forbidden):
     assert _violations(layer, forbidden) == []
+
+
+def test_system_never_imports_sample_data():
+    found = [
+        f"{path.relative_to(SRC)} imports {name}"
+        for path in sorted(SRC.rglob("*.py"))
+        for name in _imports(path)
+        if any(name == f or name.startswith(f + ".") for f in SYSTEM_FORBIDDEN)
+    ]
+    assert found == []
 
 
 def test_checker_catches_a_forbidden_import(tmp_path, monkeypatch):

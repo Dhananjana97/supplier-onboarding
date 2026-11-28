@@ -36,7 +36,7 @@ LangSmith project `supplier-onboarding`.
 - **Unit tests** — `uv run pytest` — no services needed; LLM / Voyage replaced by fakes.
 - **Integration tests** — `docker compose up -d --build` then `uv run pytest -m integration` —
   against the real Postgres, RabbitMQ and worker; live API tests skip when a key is missing.
-- Both suites run after **every** change before moving on.
+- Both suites run **at the end of each phase**, before the demo and sign-off (tests are still written with the code).
 
 ## Tasks
 
@@ -72,7 +72,7 @@ architecture status table.
 | **document** | `request_id` FK, `attachment_id` FK, `doc_type`, `first_page`, `last_page`, `classification_confidence`, `status` | Neighbouring same-type pages grouped (T35) |
 | **extracted_field** | `document_id` FK, `name`, `value` (text), `normalised_value` (JSON), `confidence`, `source_quote`, `page_number`, `corrected_value`, `corrected_by`, `corrected_at`, `correction_note` | Original kept next to the correction (B35) |
 | **check_result** | `request_id` FK, `check_name`, `outcome` (pass · fail · skipped), `detail` | Deterministic checks (Phase 5) |
-| **finding** | `request_id` FK, `source` (check · agent · assembly), `risk_category` (compliance · financial_fraud · geopolitical · duplicate_supplier · data_quality), `severity`, `message`, `citation_kind` (policy · supplier · document), `citation_ref`, `citation_text` | Every finding cited and categorised (R31, R31a) |
+| **finding** | `request_id` FK, `source` (check · agent · assembly), `risk_category` (compliance · financial_fraud · duplicate_supplier · data_quality; geopolitical dropped by B37), `severity`, `message`, `citation_kind` (policy · supplier · document), `citation_ref`, `citation_text` | Every finding cited and categorised (R31, R31a) |
 | **pipeline_step** | `email_id` FK, `request_id` FK (nullable), `step`, `status` (started · done · failed), `detail` (JSON), `started_at`, `finished_at` | Feeds the live view (T48) |
 | **decision** | `email_id` FK (nullable), `request_id` FK (nullable), `action` (approve · reject · correct · mark_onboarding · mark_not_onboarding), `officer`, `note` | Audit trail (R42) |
 | **supplier** | `name`, `registration_number`, `vat_number`, `country`, `category`, `iban`, `account_holder`, `status`, `source_request_id` (nullable) | Existing supplier list + approved suppliers |

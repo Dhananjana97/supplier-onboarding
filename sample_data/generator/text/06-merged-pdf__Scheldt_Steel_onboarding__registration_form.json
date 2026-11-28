@@ -1,0 +1,92 @@
+{
+  "key": "bc5317de321229a1",
+  "content": {
+    "title": "Supplier Registration Form",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Company and Contact Details",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Please complete the details below to register as a supplier.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Legal name of the company",
+        "value": "Scheldt Steel Supply BV"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Company registration number",
+        "value": "0712.458.903"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "VAT identification number",
+        "value": "BE0712458903"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Country of registration",
+        "value": "Belgium"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Registered office address",
+        "value": "Kaaistraat 41, 2000 Antwerpen"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Goods or services provided",
+        "value": "Raw materials"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact person",
+        "value": "Sofie Peeters"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact email address",
+        "value": "sofie.peeters@scheldtsteel.example"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact phone number",
+        "value": "+32 3 248 71 15"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN for payments",
+        "value": "BE42 7310 0452 8154"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date signed",
+        "value": "25.11.2026"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I declare that the information given on this form is complete and correct to the best of my knowledge.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

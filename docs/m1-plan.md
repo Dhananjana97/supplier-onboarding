@@ -53,17 +53,18 @@ health page at http://localhost:8010, ping through RabbitMQ, all 13 domain table
 `0002`), LLM and embedding wrappers (live Claude and Voyage calls, LangSmith trace), shared test
 fakes, README; pushed to GitHub. All acceptance boxes ticked.
 
-### Phase 2 — Sample data
-**Builds:** fictional Supplier Onboarding Policy (sections incl. §4.2 cover minimums, §4.4
-exceptions, restricted countries); existing supplier list (~30 records incl. bank details);
-generated supplier documents in every accepted format (text PDF, scanned PDF, XLSX, CSV, PNG,
-JPG); `.eml` files for the 3 demo scenarios plus edge cases (no attachment, not onboarding,
-unclear, merged PDF, corrupt file, two insurance certificates, missing registration form);
-expected answers for each document (used in Phase 8).
+### Phase 2 — Sample data ✅
+**Builds:** fictional Supplier Onboarding Policy (§1–§6 incl. §4.2 two cover tiers and §4.4
+exceptions; no restricted-country rule, B37); existing supplier list (30 records incl. bank
+details); generated supplier documents in every accepted format (text PDF, scanned PDF, XLSX,
+CSV, PNG, JPG) plus a corrupt PDF and a .docx; `.eml` files for the 6 sample cases (B38: three
+demo scenarios, not onboarding, bad files, merged PDF); expected answers for every document
+(used in Phase 8).
 **Requirements:** R58, R47 (test-set answers).
-**Exit test:** every sample file opens; every `.eml` parses; answers file covers every document.
-**Decisions needed first:** D-P2a.
+**Decisions needed first:** ~~D-P2a~~ resolved (T60).
 **Acceptance criteria:** checklist in the [phase doc](phases/phase-2-sample-data.md#acceptance-criteria).
+**Status:** ✅ Complete — signed off Sat 28 Nov. 6 cases (15 attachments, 6 `.eml`), `answers.yaml`,
+`suppliers.csv`, policy, document-type schemas (T63); all acceptance boxes ticked.
 
 ### Phase 3 — Intake, gate and live UI skeleton
 **Builds:** drop-folder watcher (T28); `.eml` reader (sender, to, subject, date, body,
@@ -150,7 +151,7 @@ the category is unknown (B34).
 **Builds:** tool registry (T14); tools `search_policy` and `lookup_supplier`; LangGraph
 verification agent producing findings with citation + risk category (R31, R31a); duplicate
 supplier and bank-change detection; confidence score in code (T23; High ≥ 90, B26a) with
-reasons; routing rules in code (R36: bank change, restricted country, possible duplicate →
+reasons; routing rules in code (R36: bank change, possible duplicate →
 High risk); the three queues.
 **Requirements:** R27, R28, R29, R30, R31, R31a, R32, R34, R35, R36, R37, R37a, R37b.
 
@@ -227,7 +228,7 @@ README draft of how to run.
 | D-P1c | 1 | ~~Database access~~ | Resolved: T52 (SQLAlchemy 2 + Alembic) |
 | D-P1d | 1 | ~~Data model~~ | Resolved: T56 (13 tables, migration `0002`) |
 | D-P1e | 1 | ~~Level 1 container diagram redraw~~ | Resolved: Level 0 v2 and Level 1 v2 approved (architecture.md) |
-| D-P2a | 2 | How sample documents are made | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
+| D-P2a | 2 | ~~How sample documents are made~~ Resolved: T60 | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
 | D-P3a | 3 | Where the drop-folder watcher runs | Inside the app process · its own small service in Docker Compose |
 | D-P3b | 3 | Watcher method | `watchdog` file events · simple polling loop every ~1 s |
 | D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |

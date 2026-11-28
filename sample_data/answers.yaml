@@ -1,0 +1,469 @@
+note: Generated from sample_data/generator/facts.yaml — do not edit by hand.
+cases:
+  01-clean-it-services:
+    summary: New IT-services supplier, clean pack
+    message_id: <case01.lumen-onboarding@lumendata.example>
+    email_status: onboarding
+    queue: fast_track
+    reasons: []
+    files:
+    - file: Lumen_registration_form.xlsx
+      status: ok
+      documents:
+      - doc_type: registration_form
+        first_page: 1
+        last_page: 1
+        fields:
+          company_name:
+            shown: Lumen Data Systems B.V.
+            value: Lumen Data Systems B.V.
+          trading_name:
+            shown: Lumen Data
+            value: Lumen Data
+          registration_number:
+            shown: '74120385'
+            value: '74120385'
+          vat_number:
+            shown: NL859201734B01
+            value: NL859201734B01
+          country:
+            shown: Netherlands
+            value: NL
+          registered_address:
+            shown: Stationsplein 14, 3511 ED Utrecht
+            value: Stationsplein 14, 3511 ED Utrecht
+          supplier_category:
+            shown: IT services
+            value: it_services
+          contact_name:
+            shown: Femke de Wit
+            value: Femke de Wit
+          contact_email:
+            shown: f.dewit@lumendata.example
+            value: f.dewit@lumendata.example
+          contact_phone:
+            shown: +31 30 712 4408
+            value: +31 30 712 4408
+          iban:
+            shown: NL61 NHVB 0417 2905 31
+            value: NL61 NHVB 0417 2905 31
+          signed_date:
+            shown: 20-11-2026
+            value: '2026-11-20'
+    - file: Lumen_insurance_certificate.pdf
+      status: ok
+      documents:
+      - doc_type: insurance_certificate
+        first_page: 1
+        last_page: 1
+        fields:
+          insured_name:
+            shown: Lumen Data Systems B.V.
+            value: Lumen Data Systems B.V.
+          insurer_name:
+            shown: Harbourline Insurance N.V.
+            value: Harbourline Insurance N.V.
+          policy_number:
+            shown: HL-GL-2026-118734
+            value: HL-GL-2026-118734
+          coverage_type:
+            shown: General liability
+            value: General liability
+          cover_amount:
+            shown: EUR 2,000,000
+            value:
+              amount: 2000000
+              currency: EUR
+          valid_from:
+            shown: 1 January 2026
+            value: '2026-01-01'
+          valid_until:
+            shown: 31 December 2028
+            value: '2028-12-31'
+    - file: Lumen_bank_confirmation.pdf
+      status: ok
+      documents:
+      - doc_type: bank_letter
+        first_page: 1
+        last_page: 1
+        fields:
+          account_holder:
+            shown: Lumen Data Systems B.V.
+            value: Lumen Data Systems B.V.
+          iban:
+            shown: NL61 NHVB 0417 2905 31
+            value: NL61 NHVB 0417 2905 31
+          bic:
+            shown: NHVBNL2A
+            value: NHVBNL2A
+          bank_name:
+            shown: Noordhaven Bank N.V.
+            value: Noordhaven Bank N.V.
+          letter_date:
+            shown: 18 November 2026
+            value: '2026-11-18'
+  02-messy-cleaning-contractor:
+    summary: New on-site cleaning contractor, messy pack
+    message_id: <case02.brightside-docs@brightside-fs.example>
+    email_status: onboarding
+    queue: needs_attention
+    reasons:
+    - Liability cover EUR 1,000,000 is below the EUR 2,500,000 minimum for on-site contractors (Policy
+      §4.2)
+    - Bank confirmation letter missing (Policy §3)
+    files:
+    - file: scan_registration.pdf
+      status: ok
+      documents:
+      - doc_type: registration_form
+        first_page: 1
+        last_page: 1
+        fields:
+          company_name:
+            shown: Brightside Facility Services B.V.
+            value: Brightside Facility Services B.V.
+          trading_name: null
+          registration_number:
+            shown: '81736420'
+            value: '81736420'
+          vat_number:
+            shown: NL862514097B01
+            value: NL862514097B01
+          country:
+            shown: NL
+            value: NL
+          registered_address:
+            shown: Industrieweg 7, 2652 AB Berkel en Rodenrijs
+            value: Industrieweg 7, 2652 AB Berkel en Rodenrijs
+          supplier_category:
+            shown: On-site contractor (cleaning)
+            value: on_site_contractors
+          contact_name:
+            shown: Ruben Jansen
+            value: Ruben Jansen
+          contact_email:
+            shown: ruben@brightside-fs.example
+            value: ruben@brightside-fs.example
+          contact_phone:
+            shown: 06 4127 9930
+            value: 06 4127 9930
+          iban:
+            shown: NL56NHVB0623184470
+            value: NL56NHVB0623184470
+          signed_date:
+            shown: 21/11/2026
+            value: '2026-11-21'
+    - file: IMG_20261122_insurance.png
+      status: ok
+      documents:
+      - doc_type: insurance_certificate
+        first_page: 1
+        last_page: 1
+        fields:
+          insured_name:
+            shown: Brightside Facility Services B.V.
+            value: Brightside Facility Services B.V.
+          insurer_name:
+            shown: Delta Shield Verzekeringen N.V.
+            value: Delta Shield Verzekeringen N.V.
+          policy_number:
+            shown: DS-AVB-552190
+            value: DS-AVB-552190
+          coverage_type:
+            shown: Business liability (AVB)
+            value: Business liability (AVB)
+          cover_amount:
+            shown: € 1.000.000
+            value:
+              amount: 1000000
+              currency: EUR
+          valid_from:
+            shown: 01-03-2026
+            value: '2026-03-01'
+          valid_until:
+            shown: 28-02-2029
+            value: '2029-02-28'
+  03-existing-supplier-new-iban:
+    summary: Existing supplier under a slightly different name, new IBAN
+    message_id: <case03.vdmolen-registration@vdmolen-logistiek.example>
+    email_status: onboarding
+    queue: high_risk
+    reasons:
+    - Possible duplicate of existing supplier Vandermolen Logistics B.V. (same registration and VAT number)
+    - Bank details differ from the IBAN on record for that supplier
+    - Insurance certificate missing (Policy §3)
+    files:
+    - file: Registration_VanDerMolen.pdf
+      status: ok
+      documents:
+      - doc_type: registration_form
+        first_page: 1
+        last_page: 1
+        fields:
+          company_name:
+            shown: Van der Molen Logistiek B.V.
+            value: Van der Molen Logistiek B.V.
+          trading_name: null
+          registration_number:
+            shown: '60318274'
+            value: '60318274'
+          vat_number:
+            shown: NL853920176B01
+            value: NL853920176B01
+          country:
+            shown: Netherlands
+            value: NL
+          registered_address:
+            shown: Havenweg 112, 3089 KA Rotterdam
+            value: Havenweg 112, 3089 KA Rotterdam
+          supplier_category:
+            shown: Logistics
+            value: logistics
+          contact_name:
+            shown: Petra van der Molen
+            value: Petra van der Molen
+          contact_email:
+            shown: administratie@vdmolen-logistiek.example
+            value: administratie@vdmolen-logistiek.example
+          contact_phone: null
+          iban:
+            shown: NL52 GRBK 0551 0273 84
+            value: NL52 GRBK 0551 0273 84
+          signed_date:
+            shown: 22 November 2026
+            value: '2026-11-22'
+    - file: bank_letter.jpg
+      status: ok
+      documents:
+      - doc_type: bank_letter
+        first_page: 1
+        last_page: 1
+        fields:
+          account_holder:
+            shown: Van der Molen Logistiek B.V.
+            value: Van der Molen Logistiek B.V.
+          iban:
+            shown: NL52 GRBK 0551 0273 84
+            value: NL52 GRBK 0551 0273 84
+          bic:
+            shown: GRBKNL2R
+            value: GRBKNL2R
+          bank_name:
+            shown: Greenbridge Bank N.V.
+            value: Greenbridge Bank N.V.
+          letter_date:
+            shown: 19-11-2026
+            value: '2026-11-19'
+  04-not-onboarding:
+    summary: Sales pitch, not an onboarding request
+    message_id: <case04.orbitly-offer@orbitly-marketing.example>
+    email_status: not_onboarding
+    queue: null
+    reasons:
+    - Marketing offer, no onboarding documents
+    files: []
+  05-bad-files:
+    summary: Onboarding pack with a corrupt PDF and an unsupported .docx
+    message_id: <case05.hollandia-onboarding@hollandia-packaging.example>
+    email_status: onboarding
+    queue: needs_attention
+    reasons:
+    - File scan_0042.pdf could not be read
+    - File company_profile.docx is not a supported type
+    files:
+    - file: Hollandia_registration.pdf
+      status: ok
+      documents:
+      - doc_type: registration_form
+        first_page: 1
+        last_page: 1
+        fields:
+          company_name:
+            shown: Hollandia Packaging B.V.
+            value: Hollandia Packaging B.V.
+          trading_name: null
+          registration_number:
+            shown: '52984106'
+            value: '52984106'
+          vat_number:
+            shown: NL851047392B01
+            value: NL851047392B01
+          country:
+            shown: Netherlands
+            value: NL
+          registered_address:
+            shown: Kartonweg 3, 7442 PB Nijverdal
+            value: Kartonweg 3, 7442 PB Nijverdal
+          supplier_category:
+            shown: Raw materials (packaging)
+            value: raw_materials
+          contact_name:
+            shown: Lars Hoekstra
+            value: Lars Hoekstra
+          contact_email:
+            shown: l.hoekstra@hollandia-packaging.example
+            value: l.hoekstra@hollandia-packaging.example
+          contact_phone:
+            shown: +31 548 61 2290
+            value: +31 548 61 2290
+          iban:
+            shown: NL79 NHVB 0738 2910 46
+            value: NL79 NHVB 0738 2910 46
+          signed_date:
+            shown: 24-11-2026
+            value: '2026-11-24'
+    - file: Hollandia_insurance.pdf
+      status: ok
+      documents:
+      - doc_type: insurance_certificate
+        first_page: 1
+        last_page: 1
+        fields:
+          insured_name:
+            shown: Hollandia Packaging B.V.
+            value: Hollandia Packaging B.V.
+          insurer_name:
+            shown: Harbourline Insurance N.V.
+            value: Harbourline Insurance N.V.
+          policy_number:
+            shown: HL-GL-2025-097215
+            value: HL-GL-2025-097215
+          coverage_type:
+            shown: General and product liability
+            value: General and product liability
+          cover_amount:
+            shown: EUR 1,500,000
+            value:
+              amount: 1500000
+              currency: EUR
+          valid_from:
+            shown: 1 July 2025
+            value: '2025-07-01'
+          valid_until:
+            shown: 30 June 2029
+            value: '2029-06-30'
+    - file: Hollandia_bank_letter.pdf
+      status: ok
+      documents:
+      - doc_type: bank_letter
+        first_page: 1
+        last_page: 1
+        fields:
+          account_holder:
+            shown: Hollandia Packaging B.V.
+            value: Hollandia Packaging B.V.
+          iban:
+            shown: NL79 NHVB 0738 2910 46
+            value: NL79 NHVB 0738 2910 46
+          bic:
+            shown: NHVBNL2A
+            value: NHVBNL2A
+          bank_name:
+            shown: Noordhaven Bank N.V.
+            value: Noordhaven Bank N.V.
+          letter_date:
+            shown: 20 November 2026
+            value: '2026-11-20'
+    - file: scan_0042.pdf
+      status: failed
+      documents: []
+    - file: company_profile.docx
+      status: unsupported
+      documents: []
+  06-merged-pdf:
+    summary: Registration form and insurance certificate merged into one PDF
+    message_id: <case06.scheldt-onboarding@scheldtsteel.example>
+    email_status: onboarding
+    queue: fast_track
+    reasons: []
+    files:
+    - file: Scheldt_Steel_onboarding.pdf
+      status: ok
+      documents:
+      - doc_type: registration_form
+        first_page: 1
+        last_page: 1
+        fields:
+          company_name:
+            shown: Scheldt Steel Supply BV
+            value: Scheldt Steel Supply BV
+          trading_name: null
+          registration_number:
+            shown: 0712.458.903
+            value: 0712.458.903
+          vat_number:
+            shown: BE0712458903
+            value: BE0712458903
+          country:
+            shown: Belgium
+            value: BE
+          registered_address:
+            shown: Kaaistraat 41, 2000 Antwerpen
+            value: Kaaistraat 41, 2000 Antwerpen
+          supplier_category:
+            shown: Raw materials
+            value: raw_materials
+          contact_name:
+            shown: Sofie Peeters
+            value: Sofie Peeters
+          contact_email:
+            shown: sofie.peeters@scheldtsteel.example
+            value: sofie.peeters@scheldtsteel.example
+          contact_phone:
+            shown: +32 3 248 71 15
+            value: +32 3 248 71 15
+          iban:
+            shown: BE42 7310 0452 8154
+            value: BE42 7310 0452 8154
+          signed_date:
+            shown: 25.11.2026
+            value: '2026-11-25'
+      - doc_type: insurance_certificate
+        first_page: 2
+        last_page: 2
+        fields:
+          insured_name:
+            shown: Scheldt Steel Supply BV
+            value: Scheldt Steel Supply BV
+          insurer_name:
+            shown: Meridian Assurances SA
+            value: Meridian Assurances SA
+          policy_number:
+            shown: MA-RC-77310482
+            value: MA-RC-77310482
+          coverage_type:
+            shown: Civil liability (RC exploitation)
+            value: Civil liability (RC exploitation)
+          cover_amount:
+            shown: EUR 1,250,000
+            value:
+              amount: 1250000
+              currency: EUR
+          valid_from:
+            shown: 15 February 2026
+            value: '2026-02-15'
+          valid_until:
+            shown: 14 February 2029
+            value: '2029-02-14'
+    - file: bank_details_export.csv
+      status: ok
+      documents:
+      - doc_type: bank_letter
+        first_page: 1
+        last_page: 1
+        fields:
+          account_holder:
+            shown: Scheldt Steel Supply BV
+            value: Scheldt Steel Supply BV
+          iban:
+            shown: BE42 7310 0452 8154
+            value: BE42 7310 0452 8154
+          bic:
+            shown: AMBKBEBB
+            value: AMBKBEBB
+          bank_name:
+            shown: Antwerp Merchant Bank NV
+            value: Antwerp Merchant Bank NV
+          letter_date:
+            shown: '2026-11-24'
+            value: '2026-11-24'

@@ -1,0 +1,86 @@
+{
+  "key": "84bdbb07358e13b3",
+  "content": {
+    "title": "Supplier Registration Form",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Company Details",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Please complete the details below to register as a supplier.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Legal company name",
+        "value": "Van der Molen Logistiek B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Chamber of commerce registration number",
+        "value": "60318274"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "VAT identification number",
+        "value": "NL853920176B01"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Country of registration",
+        "value": "Netherlands"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Registered office address",
+        "value": "Havenweg 112, 3089 KA Rotterdam"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Goods or services provided",
+        "value": "Logistics"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact person",
+        "value": "Petra van der Molen"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact email address",
+        "value": "administratie@vdmolen-logistiek.example"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN for payments",
+        "value": "NL52 GRBK 0551 0273 84"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date signed",
+        "value": "22 November 2026"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I declare that the information provided on this form is complete and correct to the best of my knowledge.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

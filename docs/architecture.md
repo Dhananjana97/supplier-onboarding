@@ -217,7 +217,7 @@ flowchart TD
     O --> P["Verification agent (LangGraph)<br/>tools: policy search, supplier lookup<br/>cited findings + risk category"]
     P --> Q["Confidence score in code (High ≥ 90)"]
     Q --> R{"Routing rules in code"}
-    R -- "bank change · restricted country · possible duplicate" --> R1["🔴 High risk"]
+    R -- "bank change · possible duplicate" --> R1["🔴 High risk"]
     R -- "Low confidence or findings" --> R2["🟠 Needs attention"]
     R -- "High confidence, no findings" --> R3["🟢 Fast-track<br/>Verified – awaiting sign-off"]
 

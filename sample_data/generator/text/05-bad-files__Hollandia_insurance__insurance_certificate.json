@@ -1,0 +1,68 @@
+{
+  "key": "66b5eea060a026dc",
+  "content": {
+    "title": "Certificate of Insurance",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Confirmation of Liability Cover",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Harbourline Insurance N.V. hereby certifies that the company named below holds valid liability insurance under the policy and conditions stated in this certificate.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured company",
+        "value": "Hollandia Packaging B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insurer",
+        "value": "Harbourline Insurance N.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Policy number",
+        "value": "HL-GL-2025-097215"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Type of cover",
+        "value": "General and product liability"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured amount per claim",
+        "value": "EUR 1,500,000"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid from",
+        "value": "1 July 2025"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid until",
+        "value": "30 June 2029"
+      },
+      {
+        "kind": "paragraph",
+        "text": "This certificate is issued for information purposes only. It confirms the cover in force and does not amend, extend or replace the terms, conditions and exclusions of the policy.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

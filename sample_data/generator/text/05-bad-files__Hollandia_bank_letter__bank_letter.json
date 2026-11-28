@@ -1,0 +1,62 @@
+{
+  "key": "badc78bdb8217639",
+  "content": {
+    "title": "Bank Confirmation Letter",
+    "blocks": [
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date of letter",
+        "value": "20 November 2026"
+      },
+      {
+        "kind": "heading",
+        "text": "To whom it may concern",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby confirm that the account described below is held with our bank and is currently open and active.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Account holder",
+        "value": "Hollandia Packaging B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN",
+        "value": "NL79 NHVB 0738 2910 46"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "BIC / SWIFT code",
+        "value": "NHVBNL2A"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Bank",
+        "value": "Noordhaven Bank N.V."
+      },
+      {
+        "kind": "paragraph",
+        "text": "This letter is issued at the request of the account holder for general reference purposes and carries no guarantee or liability on the part of the bank.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Yours faithfully, Client Services, on behalf of the bank.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

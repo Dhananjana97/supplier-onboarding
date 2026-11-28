@@ -1,0 +1,27 @@
+# Bank confirmation letter (D-P4a field list, T57). See registration_form.yaml for the flags.
+doc_type: bank_letter
+title: Bank confirmation letter
+description: >-
+  Letter from the supplier's bank confirming the account holder and account number.
+fields:
+  - name: account_holder
+    type: text
+    description: Name of the account holder
+    required: true
+    critical: true
+  - name: iban
+    type: iban
+    description: IBAN of the account
+    required: true
+    critical: true
+  - name: bic
+    type: bic
+    description: BIC / SWIFT code of the bank
+  - name: bank_name
+    type: text
+    description: Name of the bank
+    required: true
+  - name: letter_date
+    type: date
+    description: Date of the letter
+    required: true

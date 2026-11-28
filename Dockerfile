@@ -12,11 +12,12 @@ WORKDIR /app
 
 # Dependencies first, so code changes don't reinstall them
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-default-groups --no-install-project
 
 COPY src ./src
 COPY alembic.ini ./
 COPY migrations ./migrations
-RUN uv sync --frozen --no-dev
+COPY config ./config
+RUN uv sync --frozen --no-default-groups
 
 EXPOSE 8000

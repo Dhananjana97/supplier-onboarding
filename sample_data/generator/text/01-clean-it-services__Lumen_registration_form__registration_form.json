@@ -1,0 +1,98 @@
+{
+  "key": "bafb1f8b417fde70",
+  "content": {
+    "title": "Supplier Registration Form",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Supplier Details",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Please complete the fields below with the registration details of your company.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Legal name of the company",
+        "value": "Lumen Data Systems B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Trading name (if different)",
+        "value": "Lumen Data"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Chamber of commerce / company registration number",
+        "value": "74120385"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "VAT identification number",
+        "value": "NL859201734B01"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Country of registration",
+        "value": "Netherlands"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Registered office address",
+        "value": "Stationsplein 14, 3511 ED Utrecht"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Goods or services provided",
+        "value": "IT services"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact person",
+        "value": "Femke de Wit"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact email address",
+        "value": "f.dewit@lumendata.example"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Contact phone number",
+        "value": "+31 30 712 4408"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN for payments",
+        "value": "NL61 NHVB 0417 2905 31"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date signed",
+        "value": "20-11-2026"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I declare that the information provided on this form is complete and accurate to the best of my knowledge.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

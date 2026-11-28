@@ -44,7 +44,6 @@ def test_risk_categories_match_b18b():
     assert _values(RiskCategory) == [
         "compliance",
         "financial_fraud",
-        "geopolitical",
         "duplicate_supplier",
         "data_quality",
     ]

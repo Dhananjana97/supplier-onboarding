@@ -1,0 +1,44 @@
+{
+  "key": "7a6d0674c6b4edee",
+  "content": {
+    "title": "Hollandia Packaging: Company Profile",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "History",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Hollandia Packaging began as a small family workshop that made practical cartons and wrapping materials for local growers and food producers in the Netherlands. Over several generations, the company invested in modern machinery, trained its workforce and built lasting relationships with customers across Europe. Today it is known for reliable delivery, careful craftsmanship and a steady focus on reducing the environmental impact of its materials.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "heading",
+        "text": "Products",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "The company offers corrugated boxes, folding cartons, protective inserts and printed retail packaging. Its range is designed for food and horticulture, e-commerce and light industrial goods. Customers can order standard formats or have custom structures and branded print designed with the in-house team. Recycled and recyclable materials are used wherever possible, and lighter designs help to cut transport emissions and waste.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "heading",
+        "text": "Locations",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Hollandia Packaging operates from its home base in the Netherlands, where design, production and customer service work closely together. A network of regional warehouses and logistics partners supports delivery to neighbouring countries. Customers are served through local sales contacts and a central support desk, which keeps lead times short and communication simple.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

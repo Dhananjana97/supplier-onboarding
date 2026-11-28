@@ -17,6 +17,7 @@ dependencies = [
     "anthropic",
     "voyageai",
     "langsmith",
+    "pyyaml>=6.0.4",
 ]
 
 [dependency-groups]
@@ -26,6 +27,17 @@ dev = [
     "httpx",
     "ruff",
 ]
+samples = [
+    "openpyxl>=3.1.5",
+    "pillow>=13.0.0",
+    "pymupdf>=2.2",
+    "python-docx>=1.2.0",
+    "reportlab>=5.1.2",
+]
+
+[tool.uv]
+# samples = sample-data generator libraries (P5): installed locally for tests, not in the app image
+default-groups = ["dev", "samples"]
 
 [build-system]
 requires = ["hatchling"]

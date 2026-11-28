@@ -1,0 +1,68 @@
+{
+  "key": "718086b7523bcc29",
+  "content": {
+    "title": "Bank Confirmation Letter",
+    "blocks": [
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date of letter",
+        "value": "2026-11-24"
+      },
+      {
+        "kind": "paragraph",
+        "text": "To whom it may concern,",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby confirm that the following account is held with our bank and is currently open and active. The details of the account are set out below.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Account holder",
+        "value": "Scheldt Steel Supply BV"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN",
+        "value": "BE42 7310 0452 8154"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "BIC / SWIFT code",
+        "value": "AMBKBEBB"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Bank",
+        "value": "Antwerp Merchant Bank NV"
+      },
+      {
+        "kind": "paragraph",
+        "text": "This confirmation is issued at the request of the account holder and is provided for information purposes only, without any liability on the part of the bank.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Yours faithfully,",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Customer Services, on behalf of the bank",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

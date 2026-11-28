@@ -91,7 +91,7 @@ supplier added to the supplier list.
 - **US-8** As a procurement officer, I want clean cases and problem cases in separate queues, so
   that I can approve clean ones quickly and spend my time on the hard ones.
 - **US-8a** As a procurement officer, I want every problem labelled with its kind of risk
-  (compliance, financial & fraud, geopolitical, duplicate supplier, data quality), so that I can
+  (compliance, financial & fraud, duplicate supplier, data quality), so that I can
   see at a glance what I am dealing with.
 - **US-9** As a procurement officer, I want to approve, correct or reject a case, so that the final
   decision is always mine.
@@ -106,8 +106,8 @@ supplier added to the supplier list.
 - **US-12a** As a procurement manager, I want every compliance decision to carry a confidence
   level, and low-confidence decisions flagged for my team's feedback, so that people spend their
   time where the system is unsure.
-- **US-13** As a procurement manager, I want high-risk cases (changed bank details, restricted
-  country) marked clearly and never fast-tracked, so that the riskiest cases always get a careful
+- **US-13** As a procurement manager, I want high-risk cases (changed bank details, possible
+  duplicate suppliers) marked clearly and never fast-tracked, so that the riskiest cases always get a careful
   look.
 - **US-14** As a procurement manager, I want a record of every case — what arrived, what was
   extracted, which rules and policy sections were used, and who decided what — so that I can
@@ -127,8 +127,9 @@ supplier added to the supplier list.
 | 2 | **New supplier, messy pack** (on-site cleaning contractor) | Registration form (scanned PDF), insurance certificate (phone-photo PNG) with cover below the policy minimum, bank letter missing | **Needs attention** — cover below Policy §4.2, bank letter missing; officer uses the chat |
 | 3 | **"New" supplier that already exists, with new bank details** | Registration form (text PDF) under a slightly different company name, bank letter with a different IBAN | **High risk** — possible duplicate of an existing supplier + bank-detail change; never fast-tracked |
 
-Edge cases to show if time allows: an email with no attachment, a corrupt PDF, an unsupported
-file type.
+Edge cases to show if time allows (sample cases 4–6, B38): an email that is not an onboarding
+request (no attachment), a pack with a corrupt PDF and an unsupported .docx, and a merged PDF
+holding two documents.
 
 ## 7. Out of scope (for this story)
 

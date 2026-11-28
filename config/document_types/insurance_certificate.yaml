@@ -1,0 +1,38 @@
+# Insurance certificate (D-P4a field list, T57). See registration_form.yaml for the flags.
+doc_type: insurance_certificate
+title: Insurance certificate
+description: >-
+  Certificate from the supplier's insurer showing the liability cover and its validity period.
+fields:
+  - name: insured_name
+    type: text
+    description: Name of the insured company
+    required: true
+    critical: true
+  - name: insurer_name
+    type: text
+    description: Name of the insurance company
+    required: true
+  - name: policy_number
+    type: text
+    description: Insurance policy number
+    required: true
+  - name: coverage_type
+    type: text
+    description: Type of cover, e.g. general liability
+    required: true
+  - name: cover_amount
+    type: money
+    description: Insured amount per claim, with currency
+    required: true
+    critical: true
+  - name: valid_from
+    type: date
+    description: First day the cover is valid
+    required: true
+    critical: true
+  - name: valid_until
+    type: date
+    description: Last day the cover is valid
+    required: true
+    critical: true

@@ -58,7 +58,7 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 | R29 | The agent detects an existing supplier, even under a slightly different name | US-7 | M1 |
 | R30 | The agent detects bank details that differ from those held for an existing supplier | US-7, US-16 | M1 |
 | R31 | Every finding cites its policy section or supplier record | US-6, US-14 | M1 |
-| R31a | Every finding carries a risk category: Compliance, Financial & fraud, Geopolitical, Duplicate supplier or Data quality | US-6, US-13 | M1 |
+| R31a | Every finding carries a risk category: Compliance, Financial & fraud, Duplicate supplier or Data quality | US-6, US-13 | M1 |
 | R32 | Tools are registered in a tool registry; a new tool is one module, with no change to the agent | — | M1 |
 | R33 | "Extend with one tool" demo (e.g. VIES VAT validation) | — | Later (required before recording) |
 
@@ -67,7 +67,7 @@ Milestone tags: **M1** MVP · **M1.1** Celery workers · **M2** Hybrid OCR · **
 |---|---|---|---|
 | R34 | Each case ends in one queue: **Fast-track** ("Verified – awaiting sign-off"), **Needs attention** or **High risk** | US-8 | M1 |
 | R35 | Fast-track cases are stored automatically as verified, but are not onboarded until a human approves | US-8, US-12 | M1 |
-| R36 | Bank-detail changes, restricted countries and possible duplicates always go to High risk, enforced in code whatever the model says | US-13, US-16 | M1 |
+| R36 | Bank-detail changes and possible duplicates always go to High risk, enforced in code whatever the model says | US-13, US-16 | M1 |
 | R37 | The system never approves or rejects a supplier on its own | US-9, US-12 | M1 |
 | R37a | The compliance decision gets a confidence level (High / Low), a score and the reasons that lowered it, **calculated in code** from measurable signals | US-8a, US-12a | M1 |
 | R37b | High confidence → Fast-track; Low confidence → Needs attention, flagged for human feedback with the reasons | US-12a | M1 |

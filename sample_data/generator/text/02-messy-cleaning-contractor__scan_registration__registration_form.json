@@ -1,0 +1,92 @@
+{
+  "key": "e51be0c5f16f26f0",
+  "content": {
+    "title": "Supplier Registration Form",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Company and Contact Details",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Please complete the details below to register as a supplier.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Legal name of the company",
+        "value": "Brightside Facility Services B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Chamber of commerce / company registration number",
+        "value": "81736420"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "VAT identification number",
+        "value": "NL862514097B01"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Country of registration (ISO 3166-1 alpha-2)",
+        "value": "NL"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Registered office address",
+        "value": "Industrieweg 7, 2652 AB Berkel en Rodenrijs"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "What the supplier provides",
+        "value": "On-site contractor (cleaning)"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Name of the contact person",
+        "value": "Ruben Jansen"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Email address of the contact person",
+        "value": "ruben@brightside-fs.example"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Phone number of the contact person",
+        "value": "06 4127 9930"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN for payments",
+        "value": "NL56NHVB0623184470"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I declare that the information provided on this form is complete and correct.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date signed",
+        "value": "21/11/2026"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "key": "18e947d6be5cfab9",
+  "content": {
+    "title": "Certificate of Insurance",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Certificate of Business Liability Insurance",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby certify that the company named below holds the insurance cover described in this certificate, subject to the terms and conditions of the policy.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured company",
+        "value": "Brightside Facility Services B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insurer",
+        "value": "Delta Shield Verzekeringen N.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Policy number",
+        "value": "DS-AVB-552190"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Type of cover",
+        "value": "Business liability (AVB)"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Insured amount per claim",
+        "value": "\u20ac 1.000.000"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid from",
+        "value": "01-03-2026"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Cover valid until",
+        "value": "28-02-2029"
+      },
+      {
+        "kind": "paragraph",
+        "text": "This certificate is issued for information purposes only. It does not amend, extend or replace the terms, conditions and exclusions of the policy, which alone determine the scope of cover.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

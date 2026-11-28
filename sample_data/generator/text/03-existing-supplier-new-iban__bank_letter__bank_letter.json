@@ -1,0 +1,62 @@
+{
+  "key": "5b1b446e128738f4",
+  "content": {
+    "title": "Bank Confirmation Letter",
+    "blocks": [
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Date of letter",
+        "value": "19-11-2026"
+      },
+      {
+        "kind": "heading",
+        "text": "To whom it may concern",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "We hereby confirm that the account described below is held with our bank and is registered in the name of the account holder stated.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Account holder",
+        "value": "Van der Molen Logistiek B.V."
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "IBAN",
+        "value": "NL52 GRBK 0551 0273 84"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "BIC / SWIFT code",
+        "value": "GRBKNL2R"
+      },
+      {
+        "kind": "field",
+        "text": "",
+        "label": "Bank",
+        "value": "Greenbridge Bank N.V."
+      },
+      {
+        "kind": "paragraph",
+        "text": "This confirmation is issued at the request of the account holder and reflects the information held by our bank on the date of this letter.",
+        "label": "",
+        "value": ""
+      },
+      {
+        "kind": "paragraph",
+        "text": "Yours faithfully, Customer Services, Greenbridge Bank N.V.",
+        "label": "",
+        "value": ""
+      }
+    ]
+  }
+}

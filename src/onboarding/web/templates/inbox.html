@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Inbox · Supplier Onboarding{% endblock %}
+{% block content %}
+<h2>Inbox</h2>
+<p class="muted">Copy <code>.eml</code> files into <code>data/inbox/</code> in the project folder; new emails appear here within a few seconds.</p>
+<table>
+  <thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Email</th><th>Request</th></tr></thead>
+  <tbody id="rows" hx-get="/inbox/rows" hx-trigger="every 2s" hx-swap="innerHTML">
+    {% include "_rows.html" %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ email.subject }} · Supplier Onboarding{% endblock %}
+{% block content %}
+<p><a href="/">← Inbox</a></p>
+<h2>{{ email.subject }}</h2>
+<p class="muted">From {{ email.sender }} · to {{ email.to or '—' }} · {{ email.received_at.strftime('%d %b %Y %H:%M') }}</p>
+<div class="card" id="email-status">{% include "_email_status.html" %}</div>
+<div class="grid">
+  <section>
+    <h3>Live pipeline</h3>
+    <ul class="steps" id="steps">{% for step in steps %}{% include "_step.html" %}{% endfor %}</ul>
+  </section>
+  <section>
+    <h3>Attachments</h3>
+    {% if email.attachments %}
+    <table>{% for a in email.attachments %}<tr><td>{{ a.filename }}</td><td class="muted">{{ a.type }}</td><td class="muted">{{ (a.size / 1024) | round(1) }} KB</td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">None stored.</p>{% endif %}
+    {% if email.decisions %}
+    <h3>Decisions</h3>
+    <table>{% for d in email.decisions %}<tr><td>{{ d.action | replace('_', ' ') }}</td><td>{{ d.officer }}</td><td class="muted">{{ d.note or '' }}</td></tr>{% endfor %}</table>
+    {% endif %}
+    <h3>Email body</h3>
+    <pre class="card" style="white-space:pre-wrap">{{ email.body }}</pre>
+  </section>
+</div>
+<script>
+  const source = new EventSource("/emails/{{ email.id }}/stream");
+  source.addEventListener("step", (e) => {
+    const { id, html } = JSON.parse(e.data);
+    const existing = document.getElementById("step-" + id);
+    if (existing) existing.outerHTML = html;
+    else document.getElementById("steps").insertAdjacentHTML("beforeend", html);
+  });
+  source.addEventListener("email", (e) => {
+    const box = document.getElementById("email-status");
+    const { html } = JSON.parse(e.data);
+    if (!box.querySelector("textarea:focus")) box.innerHTML = html;
+  });
+</script>
+{% endblock %}

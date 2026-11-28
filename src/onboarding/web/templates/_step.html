@@ -1,0 +1,7 @@
+<li id="step-{{ step.id }}" class="st-{{ step.status }}">
+  <strong>{{ step.label }}</strong>
+  <span class="badge s-{{ 'onboarding' if step.status == 'done' else step.status }}">{{ step.status }}</span>
+  {% if step.duration is not none %}<span class="muted">{{ '%.1f' % step.duration }} s</span>{% endif %}
+  {% if step.detail %}<pre>{% for k, v in step.detail.items() %}{{ k }}: {{ v }}
+{% endfor %}</pre>{% endif %}
+</li>

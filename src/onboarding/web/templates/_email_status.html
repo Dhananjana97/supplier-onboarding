@@ -1,0 +1,14 @@
+<span class="badge s-{{ email.status }}">{{ email.status | replace('_', ' ') }}</span>
+{% if email.gate_method %}<span class="muted">decided by {{ email.gate_method }}</span>{% endif %}
+{% if email.reason %}<p>{{ email.reason }}</p>{% endif %}
+{% if email.request %}<p>Onboarding request: <span class="badge s-{{ email.request.status }}">{{ email.request.status | replace('_', ' ') }}</span></p>{% endif %}
+{% if email.status == 'flagged' %}
+<div class="actions card">
+  <strong>This email needs your decision.</strong>
+  <form method="post" action="/emails/{{ email.id }}/mark-onboarding">
+    <textarea name="note" placeholder="Note (optional)"></textarea>
+    <button class="primary" type="submit">Mark onboarding</button>
+    <button type="submit" formaction="/emails/{{ email.id }}/mark-not-onboarding">Mark not onboarding</button>
+  </form>
+</div>
+{% endif %}

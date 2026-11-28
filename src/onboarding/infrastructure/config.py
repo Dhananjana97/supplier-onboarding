@@ -2,6 +2,7 @@
 
 import os
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,6 +19,25 @@ class Settings(BaseSettings):
     broker_url: str = "amqp://guest:guest@localhost:5672//"
     data_dir: str = "data"
     document_types_dir: str = "config/document_types"  # T57
+    gate_config: str = "config/gate.yaml"  # P5
+    officer_name: str = "Demo Officer"  # D-P3i: fixed demo user, no login
+    watch_interval_seconds: float = 1.0  # D-P3b
+
+    @property
+    def inbox_dir(self) -> Path:
+        return Path(self.data_dir) / "inbox"
+
+    @property
+    def processed_dir(self) -> Path:
+        return Path(self.data_dir) / "processed"
+
+    @property
+    def failed_dir(self) -> Path:
+        return Path(self.data_dir) / "failed"
+
+    @property
+    def storage_dir(self) -> Path:
+        return Path(self.data_dir) / "storage"
 
     # LLM provider and models (T3, T53) — change provider or model here, never in code
     llm_provider: Literal["anthropic"] = "anthropic"

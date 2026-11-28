@@ -1,0 +1,12 @@
+# Gate keywords (P5, D-P3d). An email whose subject or body contains one of these (case-insensitive)
+# AND has at least one attachment is an onboarding request without asking the LLM.
+# Anything else goes to the LLM gate (onboarding / not onboarding / unsure).
+keywords:
+  - onboarding
+  - on-boarding
+  - supplier registration
+  - registration form
+  - register as a supplier
+  - registration
+  - vendor registration
+  - new supplier

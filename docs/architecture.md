@@ -93,7 +93,7 @@ flowchart LR
     subgraph compose["Docker Compose (local)"]
         direction LR
         inbox[/"📂 data/inbox/<br/>(mounted folder)"/]
-        watcher["👀 Intake watcher<br/>(where it runs: D-P3a)"]
+        watcher["👀 Intake watcher<br/>(own Compose service, T64)"]
         subgraph app["🐍 App container (FastAPI)"]
             direction TB
             web["Web UI<br/>Jinja + HTMX pages<br/>+ officer actions"]

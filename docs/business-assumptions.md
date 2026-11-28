@@ -23,6 +23,9 @@ Technical decisions live in [technical-decisions.md](technical-decisions.md).
 | ID | Type | Assumption / decision | Reason |
 |---|---|---|---|
 | B5 | Assumption | Suppliers send their onboarding pack by **email** to one shared address | Matches the assignment (email intake) and how many companies work today |
+| B39 | Decision | **Gate rule:** an email with onboarding wording **and** at least one attachment is an onboarding request; anything else is decided by the LLM (onboarding / not onboarding / unsure → flagged) (D-P3d) | Clear cases need no LLM; unclear ones are never silently dropped |
+| B40 | Decision | **R3 narrowed:** an email the gate calls *onboarding* but with nothing attached still becomes a request ("no attachment" finding added at assembly); an email with no attachment and no onboarding intent (e.g. a sales pitch) is *not onboarding* (D-P3f) | Matches what an officer would do; keeps spam out of the case list |
+| B41 | Decision | **The officer is a fixed demo user** (`OFFICER_NAME`, default "Demo Officer"), no login; used on every decision row (D-P3i, resolves D-P7a) | No authentication needed for the demo; the decision log still records who decided |
 | B6 | Decision | **One email = one onboarding request (case)** | Simple, traceable unit of work |
 | B7 | Assumption | An onboarding pack contains three documents: **registration form, insurance certificate, bank confirmation letter** | The minimum set a buyer needs to trust, insure against and pay a supplier |
 | B8 | Decision | MVP accepts **text PDF, scanned PDF, XLSX, CSV, PNG and JPG**; other formats are recorded as "unsupported" and flagged | Covers the formats suppliers most often send (office files, exports, phone photos); scope fits the time available |

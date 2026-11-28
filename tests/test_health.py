@@ -24,8 +24,8 @@ def test_health_503_when_no_worker(monkeypatch):
     assert r.json()["ok"] is False
 
 
-def test_home_page_shows_status(monkeypatch):
-    r = _client(monkeypatch, Health(database=True, broker=False, workers=0)).get("/")
+def test_status_page_shows_status(monkeypatch):
+    r = _client(monkeypatch, Health(database=True, broker=False, workers=0)).get("/status")
     assert r.status_code == 200
     assert "RabbitMQ" in r.text and "Down" in r.text
 

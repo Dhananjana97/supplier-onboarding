@@ -3,9 +3,9 @@
 An agent that turns a supplier's onboarding email (with its attachments) into a checked,
 scored and routed onboarding request for an officer to sign off.
 
-> **Status:** M1 Phase 1 (foundations) built: the running stack, configuration, database
-> schema, LLM and embedding wrappers, and tests. The onboarding pipeline is built in the next
-> phases. Plan: [docs/m1-plan.md](docs/m1-plan.md).
+> **Status:** M1 Phases 1–3 built: the running stack, sample data, and email intake with the
+> onboarding gate, inbox and live pipeline view. Reading and extracting documents comes next.
+> Plan: [docs/m1-plan.md](docs/m1-plan.md).
 
 ## How to run
 
@@ -17,7 +17,7 @@ scored and routed onboarding request for an officer to sign off.
    ```
    `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` are needed for the LLM steps.
    `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` turns on tracing.
-2. Start everything (app, Celery worker, RabbitMQ, Postgres with pgvector):
+2. Start everything (app, Celery worker, intake watcher, RabbitMQ, Postgres with pgvector):
    ```bash
    docker compose up -d --build
    ```
@@ -25,12 +25,27 @@ scored and routed onboarding request for an officer to sign off.
 
 | What | Where |
 |---|---|
-| Status page | http://localhost:8010 |
+| Inbox (live) | http://localhost:8010 |
+| System status | http://localhost:8010/status |
 | Health JSON | http://localhost:8010/health |
 | RabbitMQ console | http://localhost:15672 (guest / guest) |
 | Postgres | `localhost:5433`, database / user / password `onboarding` |
 
 Port 8010 can be changed with `APP_PORT` (for example `APP_PORT=8020 docker compose up -d`).
+
+### Send an email to the system
+
+Email arrives through a drop folder (no mailbox in the MVP): copy an `.eml` file into
+`data/inbox/`. The six sample emails are in `sample_data/emails/`:
+
+```bash
+cp sample_data/emails/01-clean-it-services.eml data/inbox/
+```
+
+Within a few seconds it appears in the inbox. Open it to watch the pipeline live: received →
+gate (rules, or Claude when unclear) → request created → attachments stored → processing.
+Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
+Sending the same file twice is skipped (same Message-ID).
 
 ## Tests
 

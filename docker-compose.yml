@@ -59,5 +59,16 @@ services:
       db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
 
+  intake:   # drop-folder watcher (T28, D-P3a): copy .eml files into ./data/inbox/
+    build: .
+    <<: *app-env
+    command: python -m onboarding.worker.watcher
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      app: { condition: service_started }   # app runs the migrations
+
 volumes:
   pgdata:

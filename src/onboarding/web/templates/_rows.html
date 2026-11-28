@@ -1,0 +1,13 @@
+{% for r in rows %}
+<tr>
+  <td class="muted">{{ r.received_at.strftime('%d %b %H:%M') }}</td>
+  <td>{{ r.sender }}</td>
+  <td><a href="/emails/{{ r.id }}">{{ r.subject }}</a></td>
+  <td><span class="badge s-{{ r.status }}">{{ r.status | replace('_', ' ') }}</span>
+    {% if r.gate_method %}<span class="muted">· {{ r.gate_method }}</span>{% endif %}
+    {% if r.reason %}<div class="muted">{{ r.reason }}</div>{% endif %}</td>
+  <td>{% if r.request_status %}<span class="badge s-{{ r.request_status }}">{{ r.request_status | replace('_', ' ') }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="muted">No emails yet.</td></tr>
+{% endfor %}

@@ -66,7 +66,7 @@ demo scenarios, not onboarding, bad files, merged PDF); expected answers for eve
 **Status:** ✅ Complete — signed off Sat 28 Nov. 6 cases (15 attachments, 6 `.eml`), `answers.yaml`,
 `suppliers.csv`, policy, document-type schemas (T63); all acceptance boxes ticked.
 
-### Phase 3 — Intake, gate and live UI skeleton
+### Phase 3 — Intake, gate and live UI skeleton ✅
 **Builds:** drop-folder watcher (T28); `.eml` reader (sender, to, subject, date, body,
 Message-ID); email row + raw file saved, file moved to `processed/` or `failed/`;
 `process_email` task; **gate** (rules first, LLM if unclear) → *onboarding* / *not onboarding*
@@ -92,7 +92,10 @@ SSE live view (T48); inbox page.
 - [ ] Demo shown and approved
 - [ ] Committed and pushed; phase marked ✅ here
 
-**Decisions needed first:** D-P3a, D-P3b.
+**Decisions needed first:** ~~D-P3a, D-P3b~~ resolved (T64, T65).
+**Detailed plan and acceptance criteria:** [phases/phase-3-intake-gate-ui.md](phases/phase-3-intake-gate-ui.md).
+**Status:** ✅ Complete — signed off Sat 28 Nov. Drop-folder intake service, gate (rule + LLM),
+requests with attachment rows, flagged-email actions, inbox and SSE live view.
 
 ### Phase 4 — Reading, classification and extraction
 **Builds:** readers to Markdown pages / images (T32, T33: pymupdf4llm, openpyxl, csv; scanned
@@ -196,7 +199,7 @@ citations (T50).
 - [ ] Demo shown and approved
 - [ ] Committed and pushed; phase marked ✅ here
 
-**Decisions needed first:** D-P7a.
+**Decisions needed first:** ~~D-P7a~~ resolved (B41).
 
 ### Phase 8 — Accuracy and tests
 **Builds:** per-field accuracy script against the Phase 2 answers (R47); pipeline tests with
@@ -229,14 +232,14 @@ README draft of how to run.
 | D-P1d | 1 | ~~Data model~~ | Resolved: T56 (13 tables, migration `0002`) |
 | D-P1e | 1 | ~~Level 1 container diagram redraw~~ | Resolved: Level 0 v2 and Level 1 v2 approved (architecture.md) |
 | D-P2a | 2 | ~~How sample documents are made~~ Resolved: T60 | Python scripts generate them (reportlab / openpyxl / Pillow; "scans" = rendered images with noise and rotation) · made by hand |
-| D-P3a | 3 | Where the drop-folder watcher runs | Inside the app process · its own small service in Docker Compose |
-| D-P3b | 3 | Watcher method | `watchdog` file events · simple polling loop every ~1 s |
+| D-P3a | 3 | ~~Where the drop-folder watcher runs~~ Resolved: T64 | Inside the app process · its own small service in Docker Compose |
+| D-P3b | 3 | ~~Watcher method~~ Resolved: T65 | `watchdog` file events · simple polling loop every ~1 s |
 | D-P4a | 4 | Fields in each document schema | Format decided (T57: domain entity, data from YAML); field list to be proposed at the start of Phase 4 |
 | D-P4b | 4 | Rendering of scanned pages for vision | Resolution (DPI) and max pages per call |
 | D-P5a | 5 | Retrieval | Vector search only · hybrid (vector + keyword) for policy and supplier names |
 | D-P6a | 6 | Confidence formula | Weights of each signal, proposed at the start of Phase 6 |
 | D-P6b | 6 | Duplicate-supplier matching | Embedding similarity · plus fuzzy name / registration-number / VAT match in code |
-| D-P7a | 7 | Who the officer is (for the decision log) | No login, officer name chosen on the page · fixed demo user · simple login |
+| D-P7a | 7 | ~~Who the officer is (for the decision log)~~ Resolved: B41 (fixed demo user) | No login, officer name chosen on the page · fixed demo user · simple login |
 
 ## 5. Time estimate
 

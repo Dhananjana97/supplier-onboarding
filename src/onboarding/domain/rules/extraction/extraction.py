@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, Field, create_model
 
-from onboarding.domain.document_schema import DocumentSchema, FieldSpec, FieldType
-from onboarding.domain.normalise import normalise
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema, FieldSpec, FieldType
+from onboarding.domain.rules.extraction.normalise import normalise
 
 QUOTE_NOT_FOUND_CAP = 0.5  # D-P4f
 STILL_INVALID_CAP = 0.3  # D-P4f / D-P4h

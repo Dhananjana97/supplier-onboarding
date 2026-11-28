@@ -5,16 +5,21 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from onboarding.application.ports import Dispatcher
 from onboarding.application.requests import create_request, start_request
 from onboarding.application.steps import step
-from onboarding.domain.email import ParsedEmail
 from onboarding.domain.enums import EmailStatus, GateMethod
-from onboarding.domain.gate import GateAnswer, LlmGateDecision, apply_rules, email_status_for
+from onboarding.domain.interfaces.dispatcher import Dispatcher
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.rules.intake.email import ParsedEmail
+from onboarding.domain.rules.intake.gate import (
+    GateAnswer,
+    LlmGateDecision,
+    apply_rules,
+    email_status_for,
+)
 from onboarding.infrastructure.eml_reader import parse_eml
-from onboarding.infrastructure.llm.client import LLM
 from onboarding.infrastructure.models import Email
-from onboarding.infrastructure.storage import FileStorage
 
 BODY_LIMIT = 4000
 

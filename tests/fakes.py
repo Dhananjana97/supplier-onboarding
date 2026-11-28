@@ -10,7 +10,7 @@ import math
 from collections import defaultdict, deque
 from typing import Any
 
-from onboarding.infrastructure.llm.client import LLMError
+from onboarding.domain.exceptions import LLMError
 
 
 class FakeLLM:

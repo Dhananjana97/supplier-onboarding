@@ -4,11 +4,7 @@ from io import BytesIO
 
 from PIL import Image
 
-from onboarding.domain.pages import MAX_IMAGE_EDGE
-
-
-class ReadError(ValueError):
-    """The file could not be read (T45: counts as done, becomes a finding)."""
+from onboarding.domain.rules.extraction.pages import MAX_IMAGE_EDGE
 
 
 def to_png(image: Image.Image) -> bytes:

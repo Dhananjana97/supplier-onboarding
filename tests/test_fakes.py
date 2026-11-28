@@ -1,7 +1,7 @@
 import pytest
 from pydantic import BaseModel
 
-from onboarding.infrastructure.llm.client import LLMError, LLMRefusal
+from onboarding.domain.exceptions import LLMError, LLMRefusal
 
 
 class Answer(BaseModel):

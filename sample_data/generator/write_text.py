@@ -12,7 +12,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
-from onboarding.domain.document_schema import DocumentSchema
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from sample_data.generator.facts import CaseFacts, DocumentFacts, ExtraFile
 
 MODEL = "claude-sonnet-5-5"  # P4

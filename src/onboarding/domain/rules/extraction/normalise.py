@@ -8,7 +8,7 @@ from decimal import Decimal, InvalidOperation
 import pycountry
 from dateutil import parser as date_parser
 
-from onboarding.domain.document_schema import FieldSpec, FieldType
+from onboarding.domain.rules.extraction.document_schema import FieldSpec, FieldType
 
 _CURRENCY = {"€": "EUR", "eur": "EUR", "euro": "EUR", "euros": "EUR", "$": "USD", "usd": "USD",
              "£": "GBP", "gbp": "GBP", "chf": "CHF"}  # fmt: skip

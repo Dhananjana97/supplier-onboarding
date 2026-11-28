@@ -4,69 +4,14 @@ Callers name a *role* ("gate", "classify", "extract", "agent", "chat"), never a 
 """
 
 from collections.abc import Iterator
-from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any, Protocol, TypeVar
+from typing import Any
 
 import anthropic
-from pydantic import BaseModel
 
-from onboarding.infrastructure.config import LLMRole, Settings, get_settings
-
-T = TypeVar("T", bound=BaseModel)
-
-Message = dict[str, Any]  # {"role": "user" | "assistant", "content": str | list[content blocks]}
-
-
-class LLMError(Exception):
-    """The LLM call did not produce a usable answer."""
-
-
-class LLMRefusal(LLMError):
-    """The model declined the request (stop_reason == "refusal")."""
-
-
-@dataclass(frozen=True)
-class ToolTurn:
-    """One model turn with tools available (D-P6f). `content` holds plain dicts:
-    {"type": "text", "text": ...} and {"type": "tool_use", "id": ..., "name": ..., "input": {...}}."""
-
-    stop_reason: str
-    content: list[dict[str, Any]]
-
-    @property
-    def tool_calls(self) -> list[dict[str, Any]]:
-        return [b for b in self.content if b["type"] == "tool_use"]
-
-    @property
-    def text(self) -> str:
-        return "".join(b["text"] for b in self.content if b["type"] == "text")
-
-
-class LLM(Protocol):
-    def text(
-        self, role: LLMRole, messages: list[Message], *, system: str = "", max_tokens: int = 4096
-    ) -> str: ...
-
-    def structured(
-        self,
-        role: LLMRole,
-        messages: list[Message],
-        schema: type[T],
-        *,
-        system: str = "",
-        max_tokens: int = 16000,
-    ) -> T: ...
-
-    def tools(
-        self,
-        role: LLMRole,
-        messages: list[Message],
-        tools: list[dict[str, Any]],
-        *,
-        system: str = "",
-        max_tokens: int = 4096,
-    ) -> ToolTurn: ...
+from onboarding.domain.exceptions import LLMError, LLMRefusal
+from onboarding.domain.interfaces.llm import LLM, LLMRole, Message, T, ToolTurn
+from onboarding.infrastructure.config import Settings, get_settings
 
 
 def _strip_images(value: Any) -> Any:

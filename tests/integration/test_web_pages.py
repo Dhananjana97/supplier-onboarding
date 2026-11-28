@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from onboarding.application import gate, intake
-from onboarding.domain.gate import GateAnswer, LlmGateDecision
+from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.config import get_settings
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.models import Decision, OnboardingRequest

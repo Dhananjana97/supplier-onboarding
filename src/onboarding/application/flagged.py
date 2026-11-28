@@ -6,13 +6,13 @@ import uuid
 
 from sqlalchemy.orm import Session
 
-from onboarding.application.ports import Dispatcher
 from onboarding.application.requests import create_request, start_request
 from onboarding.application.steps import record_step
 from onboarding.domain.enums import DecisionAction, EmailStatus, GateMethod
+from onboarding.domain.interfaces.dispatcher import Dispatcher
+from onboarding.domain.interfaces.storage import FileStorage
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.models import Decision, Email
-from onboarding.infrastructure.storage import FileStorage
 
 
 class NotFlagged(ValueError):

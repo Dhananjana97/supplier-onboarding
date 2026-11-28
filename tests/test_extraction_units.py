@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from onboarding.domain.assembly import DocInfo, FileInfo, assemble
 from onboarding.domain.enums import (
     AttachmentStatus,
     DocType,
@@ -13,26 +12,27 @@ from onboarding.domain.enums import (
     RiskCategory,
     SupplierCategory,
 )
-from onboarding.domain.extraction import (
+from onboarding.domain.exceptions import LLMError, ReadError
+from onboarding.domain.redaction import contains_iban, redact, restore
+from onboarding.domain.rules.extraction.assembly import DocInfo, FileInfo, assemble
+from onboarding.domain.rules.extraction.extraction import (
     FieldAnswer,
     check_field,
     extraction_model,
     field_confidence,
 )
-from onboarding.domain.file_type import FileType
-from onboarding.domain.grouping import ClassifiedPage, group_pages
-from onboarding.domain.normalise import (
+from onboarding.domain.rules.extraction.grouping import ClassifiedPage, group_pages
+from onboarding.domain.rules.extraction.normalise import (
     normalise_choice,
     normalise_country,
     normalise_date,
     normalise_iban,
     normalise_money,
 )
-from onboarding.domain.redaction import contains_iban, redact, restore
+from onboarding.domain.rules.intake.file_type import FileType
 from onboarding.infrastructure.document_types import load_document_schemas
-from onboarding.infrastructure.llm.client import LLMError
 from onboarding.infrastructure.llm.redacting import RedactingLLM, RedactionBlocked
-from onboarding.infrastructure.readers import ReadError, read_file
+from onboarding.infrastructure.readers import read_file
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "sample_data" / "cases"

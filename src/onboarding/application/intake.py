@@ -16,12 +16,14 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from onboarding.application.ports import Dispatcher
 from onboarding.application.steps import record_step
 from onboarding.domain.enums import EmailStatus, StepStatus
-from onboarding.infrastructure.eml_reader import EmlError, fallback_message_id, parse_eml
+from onboarding.domain.exceptions import EmlError
+from onboarding.domain.interfaces.dispatcher import Dispatcher
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.infrastructure.eml_reader import fallback_message_id, parse_eml
 from onboarding.infrastructure.models import Email
-from onboarding.infrastructure.storage import FileStorage, email_key
+from onboarding.infrastructure.storage import email_key
 
 
 @dataclass(frozen=True)

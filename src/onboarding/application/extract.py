@@ -7,18 +7,18 @@ from sqlalchemy.orm import Session
 
 from onboarding.application.reading import page_blocks, prompt
 from onboarding.application.steps import step
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocumentStatus
-from onboarding.domain.extraction import (
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
+from onboarding.domain.rules.extraction.extraction import (
     CheckedField,
     FieldAnswer,
     check_field,
     extraction_model,
     field_confidence,
 )
-from onboarding.infrastructure.llm.client import LLM
 from onboarding.infrastructure.models import Document, ExtractedField, Page
-from onboarding.infrastructure.storage import FileStorage
 
 MAX_PAGES = 10  # D-P4c2
 

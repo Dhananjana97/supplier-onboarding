@@ -15,7 +15,7 @@ from onboarding.domain.enums import (
     GateMethod,
     RequestStatus,
 )
-from onboarding.domain.gate import GateAnswer, LlmGateDecision
+from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.models import (
     Attachment,

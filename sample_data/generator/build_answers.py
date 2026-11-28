@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from onboarding.domain.document_schema import DocumentSchema, FieldType
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema, FieldType
 from onboarding.domain.enums import DocType
 from sample_data.generator.facts import CaseFacts, Facts
 

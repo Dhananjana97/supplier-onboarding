@@ -4,8 +4,8 @@ number or IBAN match against the supplier table, or an equal normalised name (D-
 import re
 from dataclasses import dataclass
 
-from onboarding.domain.iban import compact_iban
-from onboarding.domain.names import names_match
+from onboarding.domain.rules.verification.iban import compact_iban
+from onboarding.domain.rules.verification.names import names_match
 
 
 @dataclass(frozen=True)

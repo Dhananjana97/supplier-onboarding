@@ -6,11 +6,8 @@ from email.message import EmailMessage
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
 
-from onboarding.domain.email import ParsedAttachment, ParsedEmail
-
-
-class EmlError(ValueError):
-    """The file is not a readable email (D-P3g)."""
+from onboarding.domain.exceptions import EmlError
+from onboarding.domain.rules.intake.email import ParsedAttachment, ParsedEmail
 
 
 def fallback_message_id(raw: bytes) -> str:

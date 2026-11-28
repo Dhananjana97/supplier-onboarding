@@ -10,7 +10,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from onboarding.domain.document_schema import FieldType
+from onboarding.domain.rules.extraction.document_schema import FieldType
 
 CORRECT, WRONG, MISSED, INVENTED = "correct", "wrong", "missed", "invented"
 BANDS = [(0.9, "≥ 0.90"), (0.7, "0.70–0.89"), (0.0, "< 0.70")]

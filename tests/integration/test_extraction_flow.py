@@ -63,7 +63,7 @@ class AnswerKeyLLM:
         return out
 
     def tools(self, role, messages, tools, *, system="", max_tokens=0):
-        from onboarding.infrastructure.llm.client import ToolTurn
+        from onboarding.domain.interfaces.llm import ToolTurn
 
         assert not any(contains_iban(t) for t in [system, *self._all_text(messages)])
         self.calls.append("agent:tools")

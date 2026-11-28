@@ -3,7 +3,8 @@
 
 from datetime import date, timedelta
 
-from onboarding.domain.checks.base import (
+from onboarding.domain.enums import DocType, RiskCategory, Severity
+from onboarding.domain.rules.verification.checks.base import (
     CaseValues,
     CheckRow,
     FindingDraft,
@@ -12,8 +13,7 @@ from onboarding.domain.checks.base import (
     passed,
     skipped,
 )
-from onboarding.domain.enums import DocType, RiskCategory, Severity
-from onboarding.domain.names import names_match
+from onboarding.domain.rules.verification.names import names_match
 
 
 def _money(amount: float, currency: str) -> str:

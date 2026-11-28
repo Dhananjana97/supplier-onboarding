@@ -2,13 +2,6 @@
 
 import re
 from pathlib import Path
-from typing import Protocol
-
-
-class FileStorage(Protocol):
-    def save(self, key: str, data: bytes) -> str: ...
-
-    def read(self, key: str) -> bytes: ...
 
 
 def safe_name(filename: str) -> str:

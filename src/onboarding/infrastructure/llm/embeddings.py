@@ -5,21 +5,14 @@ no IBAN (D-P5c, checked by the loader) and search queries are redacted before th
 """
 
 from functools import lru_cache
-from typing import Any, Protocol
+from typing import Any
 
 from openai import OpenAI
 
+from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.infrastructure.config import Settings, get_settings
 
 BATCH_SIZE = 256
-
-
-class Embedder(Protocol):
-    dimensions: int
-
-    def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
-
-    def embed_query(self, text: str) -> list[float]: ...
 
 
 class OpenAIEmbedder:

@@ -7,9 +7,7 @@ The password is never put in an error message or a log line.
 
 import imaplib
 
-
-class MailboxError(RuntimeError):
-    """An IMAP command failed (the server's reply is in the message; no credentials)."""
+from onboarding.domain.exceptions import MailboxError
 
 
 class ImapMailbox:

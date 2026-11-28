@@ -3,8 +3,9 @@
 import csv
 import io
 
-from onboarding.domain.pages import PageContent
-from onboarding.infrastructure.readers.common import ReadError, markdown_table
+from onboarding.domain.exceptions import ReadError
+from onboarding.domain.rules.extraction.pages import PageContent
+from onboarding.infrastructure.readers.common import markdown_table
 
 
 def read_csv(data: bytes) -> list[PageContent]:

@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from onboarding.domain.document_schema import DocumentSchema, FieldType
 from onboarding.domain.enums import DocType, SupplierCategory
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema, FieldType
 from onboarding.infrastructure.document_types import load_document_schemas
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "config" / "document_types"

@@ -7,9 +7,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from onboarding.domain.file_type import FileType, detect_type
-from onboarding.domain.gate import GateAnswer, apply_rules, email_status_for
-from onboarding.infrastructure.eml_reader import EmlError, parse_eml
+from onboarding.domain.exceptions import EmlError
+from onboarding.domain.rules.intake.file_type import FileType, detect_type
+from onboarding.domain.rules.intake.gate import GateAnswer, apply_rules, email_status_for
+from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.storage import LocalStorage, attachment_key, email_key
 from onboarding.presentation.intake.watcher import StableFiles

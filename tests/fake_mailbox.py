@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from onboarding.infrastructure.imap_mailbox import MailboxError
+from onboarding.domain.exceptions import MailboxError
 
 
 class FakeMailbox:

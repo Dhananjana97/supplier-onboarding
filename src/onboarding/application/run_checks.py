@@ -10,10 +10,15 @@ from sqlalchemy.orm import Session
 
 from onboarding.application.kb import policy_section
 from onboarding.application.steps import step
-from onboarding.domain.checks import run_all
-from onboarding.domain.checks.base import CaseValues, DocValues, FieldValue, PolicyRules
 from onboarding.domain.enums import CitationKind, DocumentStatus, FindingSource
-from onboarding.domain.file_type import MIME
+from onboarding.domain.rules.intake.file_type import MIME
+from onboarding.domain.rules.verification.checks import run_all
+from onboarding.domain.rules.verification.checks.base import (
+    CaseValues,
+    DocValues,
+    FieldValue,
+    PolicyRules,
+)
 from onboarding.infrastructure.models import (
     Attachment,
     CheckResult,

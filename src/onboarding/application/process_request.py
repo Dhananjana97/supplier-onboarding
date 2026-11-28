@@ -21,10 +21,6 @@ from onboarding.application.requests import claim_request
 from onboarding.application.run_checks import run_checks
 from onboarding.application.steps import step
 from onboarding.application.verify_request import verify_request
-from onboarding.domain.assembly import DocInfo, FileInfo, assemble
-from onboarding.domain.checks.base import PolicyRules
-from onboarding.domain.confidence import ConfidenceRules
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import (
     AttachmentStatus,
     CitationKind,
@@ -32,9 +28,15 @@ from onboarding.domain.enums import (
     DocumentStatus,
     FindingSource,
 )
+from onboarding.domain.interfaces.embedder import Embedder
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.rules.extraction.assembly import DocInfo, FileInfo, assemble
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
+from onboarding.domain.rules.verification.checks.base import PolicyRules
+from onboarding.domain.rules.verification.confidence import ConfidenceRules
 from onboarding.infrastructure.kb_sources import get_confidence_rules, get_policy_rules
-from onboarding.infrastructure.llm.client import LLM
-from onboarding.infrastructure.llm.embeddings import Embedder, get_embedder
+from onboarding.infrastructure.llm.embeddings import get_embedder
 from onboarding.infrastructure.models import (
     Attachment,
     Document,
@@ -42,7 +44,6 @@ from onboarding.infrastructure.models import (
     Finding,
     OnboardingRequest,
 )
-from onboarding.infrastructure.storage import FileStorage
 
 log = logging.getLogger(__name__)
 SessionFactory = Callable[[], Session]

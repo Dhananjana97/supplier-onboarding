@@ -1,7 +1,8 @@
 """Bank checks (§4.3): IBAN checksum (R23), account holder = company name (R25), form IBAN =
 bank-letter IBAN."""
 
-from onboarding.domain.checks.base import (
+from onboarding.domain.enums import DocType, RiskCategory, Severity
+from onboarding.domain.rules.verification.checks.base import (
     CaseValues,
     CheckRow,
     FindingDraft,
@@ -10,9 +11,8 @@ from onboarding.domain.checks.base import (
     passed,
     skipped,
 )
-from onboarding.domain.enums import DocType, RiskCategory, Severity
-from onboarding.domain.iban import compact_iban, iban_checksum_valid
-from onboarding.domain.names import names_match
+from onboarding.domain.rules.verification.iban import compact_iban, iban_checksum_valid
+from onboarding.domain.rules.verification.names import names_match
 
 
 def iban_checksum(case: CaseValues, rules: PolicyRules) -> list[CheckRow]:

@@ -10,7 +10,7 @@ from typing import Any
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.interfaces.embedder import Embedder
 
 
 @dataclass(frozen=True)

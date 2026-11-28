@@ -5,8 +5,9 @@ import pymupdf
 import pymupdf4llm
 from PIL import Image
 
-from onboarding.domain.pages import SCAN_DPI, PageContent, is_scanned
-from onboarding.infrastructure.readers.common import ReadError, to_png
+from onboarding.domain.exceptions import ReadError
+from onboarding.domain.rules.extraction.pages import SCAN_DPI, PageContent, is_scanned
+from onboarding.infrastructure.readers.common import to_png
 
 
 def read_pdf(data: bytes) -> list[PageContent]:

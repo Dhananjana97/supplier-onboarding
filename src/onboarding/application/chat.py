@@ -14,10 +14,10 @@ from onboarding.application.agent import AgentFailed, run_tool_loop
 from onboarding.application.reading import prompt
 from onboarding.application.tools import ToolContext, all_tools
 from onboarding.application.verify_request import summary_for
-from onboarding.domain.chat_citations import check_citations
 from onboarding.domain.enums import ChatRole, KbKind
-from onboarding.infrastructure.llm.client import LLM
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.interfaces.embedder import Embedder
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.rules.review.chat_citations import check_citations
 from onboarding.infrastructure.models import (
     Attachment,
     ChatMessage,

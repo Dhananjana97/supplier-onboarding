@@ -3,8 +3,9 @@ from types import SimpleNamespace
 import pytest
 from pydantic import BaseModel
 
+from onboarding.domain.exceptions import LLMError, LLMRefusal
 from onboarding.infrastructure.config import Settings
-from onboarding.infrastructure.llm.client import AnthropicLLM, LLMError, LLMRefusal
+from onboarding.infrastructure.llm.client import AnthropicLLM
 from onboarding.infrastructure.llm.embeddings import OpenAIEmbedder
 
 

@@ -1,7 +1,8 @@
 """mandatory_documents (§3, R22): all three documents, for every category (B36)."""
 
-from onboarding.domain.assembly import LABEL
-from onboarding.domain.checks.base import (
+from onboarding.domain.enums import DocType, RiskCategory, Severity
+from onboarding.domain.rules.extraction.assembly import LABEL
+from onboarding.domain.rules.verification.checks.base import (
     CaseValues,
     CheckRow,
     FindingDraft,
@@ -9,7 +10,6 @@ from onboarding.domain.checks.base import (
     failed,
     passed,
 )
-from onboarding.domain.enums import DocType, RiskCategory, Severity
 
 NAME = "mandatory_documents"
 REQUIRED = (DocType.REGISTRATION_FORM, DocType.INSURANCE_CERTIFICATE, DocType.BANK_LETTER)

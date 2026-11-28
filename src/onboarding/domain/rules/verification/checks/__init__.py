@@ -2,15 +2,15 @@
 
 from collections.abc import Callable
 
-from onboarding.domain.checks.bank import (
+from onboarding.domain.rules.verification.checks.bank import (
     account_holder_match,
     bank_letter_format,
     form_iban_match,
     iban_checksum,
 )
-from onboarding.domain.checks.base import CaseValues, CheckRow, PolicyRules
-from onboarding.domain.checks.documents import mandatory_documents
-from onboarding.domain.checks.insurance import (
+from onboarding.domain.rules.verification.checks.base import CaseValues, CheckRow, PolicyRules
+from onboarding.domain.rules.verification.checks.documents import mandatory_documents
+from onboarding.domain.rules.verification.checks.insurance import (
     insurance_validity,
     insured_name_match,
     minimum_cover,

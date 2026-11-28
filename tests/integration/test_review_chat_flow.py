@@ -13,8 +13,8 @@ from sqlalchemy import func, select
 from onboarding.application import chat, review
 from onboarding.application.kb import load_kb
 from onboarding.domain.enums import ChatRole, DecisionAction, KbKind, RequestStatus
+from onboarding.domain.interfaces.llm import ToolTurn
 from onboarding.infrastructure.kb_sources import read_policy, read_suppliers
-from onboarding.infrastructure.llm.client import ToolTurn
 from onboarding.infrastructure.llm.redacting import RedactingLLM
 from onboarding.infrastructure.models import (
     ChatMessage,

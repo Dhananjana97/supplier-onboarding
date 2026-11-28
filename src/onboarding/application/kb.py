@@ -18,10 +18,10 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from onboarding.domain.enums import KbKind, SupplierCategory, SupplierStatus
-from onboarding.domain.policy import split_policy
+from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.redaction import contains_iban, redact
-from onboarding.domain.retrieval import query_terms, rrf_merge
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.rules.verification.policy import split_policy
+from onboarding.domain.rules.verification.retrieval import query_terms, rrf_merge
 from onboarding.infrastructure.models import KbChunk, KbSource, Supplier
 
 CANDIDATES = 20  # per side, before the merge

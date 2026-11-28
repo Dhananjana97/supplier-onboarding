@@ -10,11 +10,6 @@ from onboarding.application.agent import AgentFailed, run_agent
 from onboarding.application.kb import policy_section
 from onboarding.application.steps import step
 from onboarding.application.tools import ToolContext, all_tools
-from onboarding.domain.agent_findings import validate_findings
-from onboarding.domain.bank_change import find_bank_changes
-from onboarding.domain.confidence import ConfidenceRules, Signals, score
-from onboarding.domain.document_schema import DocumentSchema
-from onboarding.domain.duplicates import KnownSupplier, RequestIdentity, find_duplicates
 from onboarding.domain.enums import (
     AttachmentStatus,
     CheckOutcome,
@@ -26,9 +21,18 @@ from onboarding.domain.enums import (
     RiskCategory,
     Severity,
 )
-from onboarding.domain.routing import RouteFinding, RouteSignals, route
-from onboarding.infrastructure.llm.client import LLM
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.interfaces.embedder import Embedder
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
+from onboarding.domain.rules.verification.agent_findings import validate_findings
+from onboarding.domain.rules.verification.bank_change import find_bank_changes
+from onboarding.domain.rules.verification.confidence import ConfidenceRules, Signals, score
+from onboarding.domain.rules.verification.duplicates import (
+    KnownSupplier,
+    RequestIdentity,
+    find_duplicates,
+)
+from onboarding.domain.rules.verification.routing import RouteFinding, RouteSignals, route
 from onboarding.infrastructure.models import (
     Attachment,
     CheckResult,

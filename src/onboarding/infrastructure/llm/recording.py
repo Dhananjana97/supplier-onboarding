@@ -16,8 +16,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from onboarding.domain.interfaces.llm import LLM, ToolTurn
 from onboarding.domain.redaction import contains_iban
-from onboarding.infrastructure.llm.client import LLM, ToolTurn
 
 RECORD_HINT = "re-record with: uv run pytest -m integration --record (needs API keys)"
 

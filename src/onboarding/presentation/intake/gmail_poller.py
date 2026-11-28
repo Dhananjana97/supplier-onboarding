@@ -20,9 +20,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from onboarding.application.ports import MailboxClient
+from onboarding.domain.exceptions import MailboxError
+from onboarding.domain.interfaces.mailbox import MailboxClient
 from onboarding.infrastructure.config import Settings, get_settings
-from onboarding.infrastructure.imap_mailbox import ImapMailbox, MailboxError
+from onboarding.infrastructure.mailbox.imap import ImapMailbox
 
 log = logging.getLogger("onboarding.gmail")
 

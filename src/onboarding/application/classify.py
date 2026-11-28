@@ -9,10 +9,10 @@ from sqlalchemy.orm import Session
 from onboarding.application.reading import page_blocks, prompt
 from onboarding.application.steps import step
 from onboarding.domain.enums import DocType, DocumentStatus
-from onboarding.domain.grouping import ClassifiedPage, group_pages
-from onboarding.infrastructure.llm.client import LLM
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.rules.extraction.grouping import ClassifiedPage, group_pages
 from onboarding.infrastructure.models import Attachment, Document, Page
-from onboarding.infrastructure.storage import FileStorage
 
 
 class PageLabel(BaseModel):

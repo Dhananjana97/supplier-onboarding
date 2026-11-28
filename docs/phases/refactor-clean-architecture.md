@@ -221,7 +221,7 @@ Each step ends green (`uv run pytest`) before the next starts.
 | # | Task | Status |
 |---|---|---|
 | 1 | Move entry points to `presentation/` (web routes split, worker, intake, cli), Celery app + dispatcher to `infrastructure/queue/`; update Dockerfile, Compose, CI, README | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. `web/views.py` sits at `presentation/web/views.py` until step 6; `dependencies.py` holds templates, session factory and dispatcher (no `Depends()` yet, step 5); architecture test now also stops `infrastructure/` importing `presentation/`. Dockerfile and CI needed no change |
-| 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ⏳ |
+| 2 | Group `domain/` into `rules/<stage>/`; move the LLM, embedder, storage, reader and dispatcher protocols into `domain/interfaces/`; add `exceptions.py` | ✅ 28 Nov — 325 unit + 81 integration green, replay 108/108. Also `MailboxClient` → `domain/interfaces/mailbox.py`, IMAP adapter → `infrastructure/mailbox/imap.py` (D-R8), `LLMRole` → `domain/interfaces/llm.py`. `exceptions.py` holds the errors adapters raise and use cases catch (`LLMError`, `LLMRefusal`, `ReadError`, `EmlError`, `MailboxError`); use-case errors (`ReviewError`, `NotFlagged`, `ChatError`) wait for step 5. `DocumentReader` / `EmlParser` are defined but not yet injected (step 5) |
 | 3 | Domain entities + repository and unit-of-work interfaces | ⏳ |
 | 4 | `infrastructure/database/`: connection, models, mappers, SqlAlchemy repositories, unit of work | ⏳ |
 | 5 | Rewire use cases one by one (intake → gate → create request → stages → verify → review → flagged → chat → load KB), tests after each | ⏳ |

@@ -19,8 +19,8 @@ from onboarding.application.evaluation.accuracy import (
     threshold_check,
     to_markdown,
 )
-from onboarding.domain.document_schema import FieldType
-from onboarding.infrastructure.llm.client import ToolTurn
+from onboarding.domain.interfaces.llm import ToolTurn
+from onboarding.domain.rules.extraction.document_schema import FieldType
 from onboarding.infrastructure.llm.recording import (
     RecordingEmbedder,
     RecordingLLM,

@@ -7,10 +7,6 @@ import pytest
 
 from onboarding.application.agent import MAX_TURNS, AgentFailed, run_agent
 from onboarding.application.tools import Tool, ToolContext, all_tools
-from onboarding.domain.agent_findings import AgentAnswer, AgentFinding, validate_findings
-from onboarding.domain.bank_change import find_bank_changes
-from onboarding.domain.confidence import Signals, score
-from onboarding.domain.duplicates import KnownSupplier, RequestIdentity, find_duplicates
 from onboarding.domain.enums import (
     CitationKind,
     ConfidenceLevel,
@@ -18,9 +14,21 @@ from onboarding.domain.enums import (
     RiskCategory,
     Severity,
 )
-from onboarding.domain.routing import RouteFinding, RouteSignals, route
+from onboarding.domain.interfaces.llm import ToolTurn
+from onboarding.domain.rules.verification.agent_findings import (
+    AgentAnswer,
+    AgentFinding,
+    validate_findings,
+)
+from onboarding.domain.rules.verification.bank_change import find_bank_changes
+from onboarding.domain.rules.verification.confidence import Signals, score
+from onboarding.domain.rules.verification.duplicates import (
+    KnownSupplier,
+    RequestIdentity,
+    find_duplicates,
+)
+from onboarding.domain.rules.verification.routing import RouteFinding, RouteSignals, route
 from onboarding.infrastructure.kb_sources import load_confidence_rules
-from onboarding.infrastructure.llm.client import ToolTurn
 from onboarding.infrastructure.llm.redacting import RedactingLLM, RedactionBlocked
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -7,13 +7,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from onboarding.domain.checks import CHECKS, run_all
-from onboarding.domain.checks.base import CaseValues, DocValues, FieldValue
 from onboarding.domain.enums import CheckOutcome, DocType, RiskCategory, Severity, SupplierCategory
-from onboarding.domain.iban import iban_checksum_valid
-from onboarding.domain.names import names_match, normalise_name
-from onboarding.domain.policy import split_policy
-from onboarding.domain.retrieval import query_terms, rrf_merge
+from onboarding.domain.rules.verification.checks import CHECKS, run_all
+from onboarding.domain.rules.verification.checks.base import CaseValues, DocValues, FieldValue
+from onboarding.domain.rules.verification.iban import iban_checksum_valid
+from onboarding.domain.rules.verification.names import names_match, normalise_name
+from onboarding.domain.rules.verification.policy import split_policy
+from onboarding.domain.rules.verification.retrieval import query_terms, rrf_merge
 from onboarding.infrastructure.kb_sources import load_policy_rules, read_policy, read_suppliers
 
 ROOT = Path(__file__).resolve().parents[1]

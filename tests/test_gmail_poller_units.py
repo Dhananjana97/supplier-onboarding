@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
+from onboarding.domain.exceptions import MailboxError
 from onboarding.infrastructure.config import Settings
-from onboarding.infrastructure.imap_mailbox import ImapMailbox, MailboxError
+from onboarding.infrastructure.mailbox.imap import ImapMailbox
 from onboarding.presentation.intake.gmail_poller import (
     MAX_BACKOFF_SECONDS,
     Backoff,

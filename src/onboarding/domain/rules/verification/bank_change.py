@@ -3,8 +3,8 @@ extracted IBAN differs from the IBAN on record."""
 
 from dataclasses import dataclass
 
-from onboarding.domain.duplicates import SupplierMatch
-from onboarding.domain.iban import compact_iban
+from onboarding.domain.rules.verification.duplicates import SupplierMatch
+from onboarding.domain.rules.verification.iban import compact_iban
 
 
 @dataclass(frozen=True)

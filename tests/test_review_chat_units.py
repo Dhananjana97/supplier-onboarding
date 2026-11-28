@@ -3,10 +3,10 @@ checks and rendering, and redacted streaming through RedactingLLM."""
 
 import pytest
 
-from onboarding.domain.chat_citations import check_citations
 from onboarding.domain.enums import DecisionAction, RequestStatus
-from onboarding.domain.review import can_act, can_approve, note_required
-from onboarding.domain.stream_restore import MAX_HOLD, StreamRestorer
+from onboarding.domain.rules.review.chat_citations import check_citations
+from onboarding.domain.rules.review.review import can_act, can_approve, note_required
+from onboarding.domain.rules.review.stream_restore import MAX_HOLD, StreamRestorer
 from onboarding.infrastructure.llm.redacting import RedactingLLM, RedactionBlocked
 from onboarding.presentation.web.views import render_answer
 

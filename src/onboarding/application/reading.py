@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 
 from onboarding.application.steps import step
 from onboarding.domain.enums import AttachmentStatus
-from onboarding.domain.file_type import MIME, SUPPORTED, FileType
+from onboarding.domain.exceptions import ReadError
+from onboarding.domain.interfaces.storage import FileStorage
+from onboarding.domain.rules.intake.file_type import MIME, SUPPORTED, FileType
 from onboarding.infrastructure.models import Attachment, Page
-from onboarding.infrastructure.readers import ReadError, read_file
-from onboarding.infrastructure.storage import FileStorage
+from onboarding.infrastructure.readers import read_file
 
 _TYPE_BY_MIME = {mime: t for t, mime in MIME.items()}
 PROMPTS = Path(__file__).with_name("prompts")

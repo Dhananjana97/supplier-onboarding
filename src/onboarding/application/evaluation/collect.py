@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from onboarding.application.evaluation.accuracy import CaseResult, FieldResult, compare
 from onboarding.application.evaluation.runner import CaseRun
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocType, DocumentStatus
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.infrastructure.models import (
     Attachment,
     Document,

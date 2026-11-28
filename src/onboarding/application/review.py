@@ -27,9 +27,9 @@ from onboarding.domain.enums import (
     StepStatus,
     SupplierStatus,
 )
+from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.redaction import contains_iban
-from onboarding.domain.review import can_act, can_approve, note_required
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.rules.review.review import can_act, can_approve, note_required
 from onboarding.infrastructure.models import (
     CheckResult,
     Decision,

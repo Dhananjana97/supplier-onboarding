@@ -13,10 +13,10 @@ from sqlalchemy.orm import Session
 
 from onboarding.application import gate, intake
 from onboarding.application.process_request import process_request
-from onboarding.domain.document_schema import DocumentSchema
 from onboarding.domain.enums import DocType
-from onboarding.infrastructure.llm.client import LLM
-from onboarding.infrastructure.llm.embeddings import Embedder
+from onboarding.domain.interfaces.embedder import Embedder
+from onboarding.domain.interfaces.llm import LLM
+from onboarding.domain.rules.extraction.document_schema import DocumentSchema
 from onboarding.infrastructure.models import OnboardingRequest
 from onboarding.infrastructure.storage import LocalStorage
 

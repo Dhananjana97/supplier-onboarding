@@ -65,8 +65,11 @@ def process_email(
     dispatcher: Dispatcher,
     keywords: list[str],
     parse_email: EmlParser,
+    final_attempt: bool = True,
 ) -> EmailStatus | None:
-    """Returns the new email status, or None if the email was already gated (redelivery)."""
+    """Returns the new email status, or None if the email was already gated (redelivery).
+    On a failure the error is re-raised so the worker can retry (T121). Only the final attempt
+    marks the email FAILED; before that it stays RECEIVED so the retry gates it again."""
     with uow:
         email = uow.emails.get(email_id)
         if email is None or email.status is not EmailStatus.RECEIVED:
@@ -83,6 +86,8 @@ def process_email(
                 email.gate_method = method
                 uow.emails.update(email)
         except Exception as e:
+            if not final_attempt:
+                raise
             email = uow.emails.get(email_id)
             email.status = EmailStatus.FAILED
             email.status_reason = f"Gate failed: {type(e).__name__}: {e}"

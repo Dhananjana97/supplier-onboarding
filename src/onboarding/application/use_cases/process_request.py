@@ -26,6 +26,7 @@ from onboarding.domain.enums import (
     DocType,
     DocumentStatus,
     FindingSource,
+    RequestStatus,
 )
 from onboarding.domain.interfaces.embedder import Embedder
 from onboarding.domain.interfaces.llm import LLM
@@ -137,17 +138,56 @@ def process_request(
     search: KnowledgeSearch,
     max_workers: int = 4,
     today: date | None = None,
+    final_attempt: bool = True,
 ) -> bool:
     """Returns False when the request was already claimed (a repeated message).
     After assembly: checks (Phase 5), then verification, confidence and routing (Phase 6).
     The whole run is one LangSmith trace whose URL is saved on the request (D-P6j).
-    Each file runs in its own thread with its own unit of work from `uow_factory`."""
+    Each file runs in its own thread with its own unit of work from `uow_factory`.
+    If a stage raises, the error is re-raised so the worker can retry (T121): before the final
+    attempt the claim is released (back to pending) so the retry runs again; the final attempt
+    marks the request FAILED."""
     with uow_factory() as uow:
         if not claim_request(uow, request_id):
             return False
         email_id = uow.requests.get(request_id).email_id
         attachment_ids = [a.id for a in uow.requests.attachments(request_id)]
 
+    try:
+        _run_stages(
+            request_id, email_id, attachment_ids, uow_factory=uow_factory, storage=storage,
+            llm=llm, schemas=schemas, read_file=read_file, rules=rules,
+            confidence_rules=confidence_rules, embedder=embedder, search=search,
+            max_workers=max_workers, today=today,
+        )  # fmt: skip
+    except Exception:
+        log.exception("request %s failed (final attempt: %s)", request_id, final_attempt)
+        with uow_factory() as uow:
+            request = uow.requests.get(request_id)
+            request.status = RequestStatus.FAILED if final_attempt else RequestStatus.PENDING
+            uow.requests.update(request)
+            uow.commit()
+        raise
+    return True
+
+
+def _run_stages(
+    request_id: uuid.UUID,
+    email_id: uuid.UUID,
+    attachment_ids: list[uuid.UUID],
+    *,
+    uow_factory: UowFactory,
+    storage: FileStorage,
+    llm: LLM,
+    schemas: dict[DocType, DocumentSchema],
+    read_file: DocumentReader,
+    rules: PolicyRules,
+    confidence_rules: ConfidenceRules,
+    embedder: Embedder,
+    search: KnowledgeSearch,
+    max_workers: int,
+    today: date | None,
+) -> None:
     with _trace(request_id) as trace_url:
         if trace_url:
             with uow_factory() as uow:
@@ -183,7 +223,6 @@ def process_request(
                 uow, request_id, llm=llm, embedder=embedder, search=search,
                 confidence_rules=confidence_rules, schemas=schemas,
             )  # fmt: skip
-    return True
 
 
 @contextmanager

@@ -88,6 +88,15 @@ files.
 Emails the gate is unsure about wait for the officer's *Mark onboarding / not onboarding*.
 Sending the same file twice is skipped (same Message-ID).
 
+### Retries and the dead-letter queue
+
+A pipeline task that fails is retried 3 times (about 10 s, 20 s, 40 s apart). If it still fails,
+the email or request is marked *failed* and the message goes to the `onboarding.dlq` queue: see it
+under *Queues* in the RabbitMQ UI at http://localhost:15672 (guest / guest). Upgrading a stack
+started before this change: the old `onboarding` queue has no dead-letter settings, so remove it
+once (`docker compose down -v`, or delete the empty queue in the RabbitMQ UI) before starting the
+new version (T121).
+
 ### Connect a Gmail inbox (optional)
 
 The app can read a real Gmail inbox without being deployed: a `gmail` service **pulls** unread

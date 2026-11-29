@@ -15,8 +15,8 @@ from onboarding.domain.rules.intake.email import ParsedEmail
 from onboarding.domain.rules.intake.gate import (
     GateAnswer,
     LlmGateDecision,
-    apply_rules,
     email_status_for,
+    keyword_hits,
 )
 
 BODY_LIMIT = 4000
@@ -25,28 +25,30 @@ GATE_SYSTEM = """You sort the inbox of a company's supplier-onboarding team.
 An onboarding request is an email from a supplier (or would-be supplier) that asks to be
 registered or sends registration documents (registration form, insurance certificate, bank
 confirmation letter). Sales pitches, newsletters, invoices for existing work and other mail are
-not onboarding requests. Answer "unsure" only when a person really needs to look."""
+not onboarding requests. The email lists the onboarding keywords found in it: they are only a
+hint, because the same words appear in other mail (event registration, staff onboarding).
+Answer "unsure" only when a person really needs to look."""
 
 
-def _gate_prompt(parsed: ParsedEmail) -> str:
+def _gate_prompt(parsed: ParsedEmail, hits: list[str]) -> str:
     files = ", ".join(f"{a.filename} ({a.declared_type})" for a in parsed.attachments) or "none"
+    found = ", ".join(repr(h) for h in hits) or "none"
     body = (parsed.body_text or "")[:BODY_LIMIT]
     return (
         f"From: {parsed.from_name} <{parsed.from_address}>\n"
         f"Subject: {parsed.subject or ''}\n"
-        f"Attachments: {files}\n\n{body}"
+        f"Attachments: {files}\n"
+        f"Onboarding keywords found: {found}\n\n{body}"
     )
 
 
 def decide(
     parsed: ParsedEmail, llm: LLM, keywords: list[str]
 ) -> tuple[GateAnswer, GateMethod, str]:
-    rules = apply_rules(parsed.subject, parsed.body_text, len(parsed.attachments), keywords)
-    if rules.onboarding:
-        return GateAnswer.ONBOARDING, GateMethod.RULES, rules.reason
+    hits = keyword_hits(parsed.subject, parsed.body_text, keywords)
     decision = llm.structured(
         "gate",
-        [{"role": "user", "content": _gate_prompt(parsed)}],
+        [{"role": "user", "content": _gate_prompt(parsed, hits)}],
         LlmGateDecision,
         system=GATE_SYSTEM,
         max_tokens=1000,

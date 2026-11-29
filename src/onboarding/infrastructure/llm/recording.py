@@ -19,7 +19,10 @@ from pydantic import BaseModel
 from onboarding.domain.interfaces.llm import LLM, ToolTurn
 from onboarding.domain.redaction import contains_iban
 
-RECORD_HINT = "re-record with: uv run pytest -m integration --record (needs API keys)"
+RECORD_HINT = (
+    "record with: uv run pytest -m integration --record-missing (new calls only) or --record"
+    " (everything); needs API keys"
+)
 
 
 class ReplayMiss(LookupError):
@@ -30,17 +33,42 @@ ROLES = ("gate", "classify", "extract", "agent", "chat")
 MODELS_FILE = "models.json"
 
 
-def pinned_models(root: Path, settings: Any, *, record: bool) -> dict[str, Any]:
+def _models_of(settings: Any) -> dict[str, Any]:
+    return {
+        "llm": {role: settings.model_for(role) for role in ROLES},
+        "embedding_model": settings.embedding_model,
+        "embedding_dimensions": settings.embedding_dimensions,
+    }
+
+
+class PinMismatch(ValueError):
+    """--record-missing would file a response from one model under another model's key."""
+
+
+def pinned_models(
+    root: Path, settings: Any, *, record: bool, missing_only: bool = False
+) -> dict[str, Any]:
     """The models a recording was made with. Recording writes them to `root/models.json`; replay
     reads them back and uses them whatever `.env` says, so replay keys match on any checkout
-    (decided 28 Nov). Changing a model therefore means re-recording."""
+    (decided 28 Nov). Changing a model therefore means re-recording.
+
+    `missing_only` (record only the calls with no recording yet, 29 Nov) keeps the pins as they
+    are. The embedding model must match `.env` here; RecordingLLM refuses a new call whose `.env`
+    model is not the pinned one, because its answer would be filed under the pinned model's key."""
     path = Path(root) / MODELS_FILE
+    if record and missing_only:
+        if not path.exists():
+            raise ReplayMiss(f"{path} not found — record everything with --record first")
+        pins = json.loads(path.read_text())
+        live = (settings.embedding_model, settings.embedding_dimensions)
+        if live != (pins["embedding_model"], pins["embedding_dimensions"]):
+            raise PinMismatch(
+                f"--record-missing: embeddings would run on {live} (.env) but are pinned to "
+                f"{pins['embedding_model']}/{pins['embedding_dimensions']}. Match .env or use --record."
+            )
+        return pins
     if record:
-        pins = {
-            "llm": {role: settings.model_for(role) for role in ROLES},
-            "embedding_model": settings.embedding_model,
-            "embedding_dimensions": settings.embedding_dimensions,
-        }
+        pins = _models_of(settings)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(pins, indent=1, sort_keys=True) + "\n")
         return pins
@@ -84,6 +112,9 @@ class _Store:
         self.folder.mkdir(parents=True, exist_ok=True)
         self.path(key).write_text(text + "\n")
 
+    def has(self, key: str) -> bool:
+        return self.path(key).exists()
+
     def load(self, key: str, what: str) -> dict[str, Any]:
         path = self.path(key)
         if not path.exists():
@@ -93,12 +124,25 @@ class _Store:
 
 class RecordingLLM:
     """Wraps the provider LLM: calls through and writes each response (record) or answers from
-    the files (replay, inner=None)."""
+    the files (replay, inner=None). With `missing_only`, a call that already has a recording is
+    answered from it and only the new calls go to the provider (29 Nov)."""
 
-    def __init__(self, folder: Path, inner: LLM | None = None, model_of=lambda role: role):
+    def __init__(
+        self,
+        folder: Path,
+        inner: LLM | None = None,
+        model_of=lambda role: role,
+        *,
+        missing_only: bool = False,
+        live_model_of=None,
+    ):
+        """`live_model_of`: the model the provider really uses per role (.env); with
+        `missing_only` a new call is refused when it differs from the pinned `model_of`."""
         self._store = _Store(folder)
         self._inner = inner
         self._model_of = model_of
+        self._missing_only = missing_only
+        self._live_model_of = live_model_of
         self.calls = 0
 
     def _payload(self, role, messages, system, **extra):
@@ -112,8 +156,17 @@ class RecordingLLM:
 
     def _replay(self, kind: str, payload: dict) -> tuple[str, dict | None]:
         key = call_key(kind, payload)
-        if self._inner is None:
+        if self._inner is None or (self._missing_only and self._store.has(key)):
             return key, self._store.load(key, f"{kind} call for role {payload['role']!r}")
+        role = payload["role"]
+        if self._missing_only and self._live_model_of is not None:
+            live, pinned = self._live_model_of(role), payload["model"]
+            if live != pinned:
+                raise PinMismatch(
+                    f"--record-missing: a new {role!r} call would run on {live} (.env) but is "
+                    f"filed under the pinned {pinned}. Set {pinned} for {role!r} in .env, or "
+                    "re-record everything with --record."
+                )
         return key, None
 
     def text(self, role, messages, *, system="", max_tokens=4096) -> str:
@@ -189,9 +242,18 @@ class RecordingLLM:
 class RecordingEmbedder:
     """Same idea for embeddings (D-P9f): vectors rounded to 6 decimals."""
 
-    def __init__(self, folder: Path, inner=None, model: str = "", dimensions: int = 1536):
+    def __init__(
+        self,
+        folder: Path,
+        inner=None,
+        model: str = "",
+        dimensions: int = 1536,
+        *,
+        missing_only: bool = False,
+    ):
         self._store = _Store(folder)
         self._inner = inner
+        self._missing_only = missing_only
         self._model = model
         self.dimensions = inner.dimensions if inner else dimensions
 
@@ -199,7 +261,7 @@ class RecordingEmbedder:
         key = call_key(
             f"embed-{kind}", {"model": self._model, "dimensions": self.dimensions, "texts": texts}
         )
-        if self._inner is None:
+        if self._inner is None or (self._missing_only and self._store.has(key)):
             return self._store.load(key, f"{kind} embedding of {len(texts)} text(s)")["vectors"]
         vectors = (
             self._inner.embed_documents(texts)

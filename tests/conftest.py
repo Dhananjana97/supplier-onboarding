@@ -27,3 +27,10 @@ def pytest_addoption(parser):
         default=False,
         help="re-record LLM / embedding responses for the replay tests (needs API keys)",
     )
+    parser.addoption(
+        "--record-missing",
+        action="store_true",
+        default=False,
+        help="record only the LLM / embedding calls that have no recording yet; replay the rest "
+        "(needs API keys and the pinned models in .env)",
+    )

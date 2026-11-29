@@ -1,6 +1,7 @@
 """Every sample case end to end on recorded responses — no API key (T20, D-P9h): intake → gate →
 reading → extraction → checks → agent → confidence → routing, asserted against answers.yaml.
-Re-record with `uv run pytest -m integration tests/integration/test_pipeline_replay.py --record`."""
+Re-record with `uv run pytest -m integration tests/integration/test_pipeline_replay.py --record`
+(everything) or `--record-missing` (only calls with no recording yet, e.g. after one prompt change)."""
 
 import json
 from pathlib import Path
@@ -33,7 +34,7 @@ SCHEMAS = load_document_schemas(ROOT / "config/document_types")
 KEYWORDS = load_keywords(ROOT / "config/gate.yaml")
 
 
-def _providers(record: bool, folder: Path):
+def _providers(record: bool, folder: Path, missing_only: bool = False):
     settings = Settings()
     if record:
         from onboarding.infrastructure.llm.client import AnthropicLLM
@@ -42,25 +43,33 @@ def _providers(record: bool, folder: Path):
         llm, emb = AnthropicLLM(settings), OpenAIEmbedder(settings)
     else:
         llm = emb = None
-    pins = pinned_models(RECORDINGS, settings, record=record)  # replay ignores .env models
+    # replay ignores .env models
+    pins = pinned_models(RECORDINGS, settings, record=record, missing_only=missing_only)
     return (
-        RecordingLLM(folder, llm, model_of=lambda role: pins["llm"][role]),
-        RecordingEmbedder(folder, emb, pins["embedding_model"], pins["embedding_dimensions"]),
-    )
+        RecordingLLM(
+            folder, llm, model_of=lambda role: pins["llm"][role], missing_only=missing_only,
+            live_model_of=settings.model_for,
+        ),
+        RecordingEmbedder(
+            folder, emb, pins["embedding_model"], pins["embedding_dimensions"],
+            missing_only=missing_only,
+        ),
+    )  # fmt: skip
 
 
 @pytest.mark.parametrize("case_id", list(ANSWERS))
 def test_case_end_to_end_on_recordings(case_id, db_session, tmp_path, request):
-    record = request.config.getoption("--record")
+    missing_only = request.config.getoption("--record-missing")
+    record = request.config.getoption("--record") or missing_only
     conn = db_session.connection()
 
     def factory():
         return Session(bind=conn, join_transaction_mode="create_savepoint")
 
-    _, kb_embedder = _providers(record, RECORDINGS / "_kb")
+    _, kb_embedder = _providers(record, RECORDINGS / "_kb", missing_only)
     load_kb(SharedSessionUnitOfWork(db_session), kb_embedder, read_policy(ROOT / "sample_data/policy/supplier-onboarding-policy.md"),
             read_suppliers(ROOT / "sample_data/suppliers.csv"))  # fmt: skip
-    llm, embedder = _providers(record, RECORDINGS / case_id)
+    llm, embedder = _providers(record, RECORDINGS / case_id, missing_only)
     deps = bootstrap.pipeline(factory, llm_=RedactingLLM(llm), embedder_=embedder)
     assert deps.schemas == SCHEMAS and deps.keywords == KEYWORDS  # the files the app loads
     run = run_email(

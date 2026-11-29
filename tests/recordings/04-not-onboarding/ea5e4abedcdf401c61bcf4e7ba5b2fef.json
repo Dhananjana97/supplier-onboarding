@@ -1,0 +1,10 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "decision": "not_onboarding",
+  "reason": "This is a marketing sales pitch offering lead generation services, not a supplier registering or submitting onboarding documents."
+ },
+ "role": "gate",
+ "schema": "LlmGateDecision"
+}

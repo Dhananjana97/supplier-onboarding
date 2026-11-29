@@ -1,0 +1,10 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "decision": "onboarding",
+  "reason": "A supplier asks to be registered and attaches a completed registration form, so this is an onboarding request even though it also mentions a bank account change."
+ },
+ "role": "gate",
+ "schema": "LlmGateDecision"
+}

@@ -15,7 +15,7 @@ class EmailStatus(StrEnum):
 
 
 class GateMethod(StrEnum):
-    RULES = "rules"
+    RULES = "rules"  # no longer written (T66 revised 29 Nov); kept for rows gated before that
     LLM = "llm"
     OFFICER = "officer"  # officer decided a flagged email
 

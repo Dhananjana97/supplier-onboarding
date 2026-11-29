@@ -3,10 +3,14 @@
 **Purpose:** Flat Rock Technology "Agentic AI Engineer" test task (interview, not production).
 **Deadline:** Sun 29 Nov 2026, 12:00 (+0530). Plan written Fri 27 Nov, 10:30 → ~49 h left.
 **Status:** DRAFT — awaiting approval.
-**Current status (Sat 28 Nov, evening):** **M1 MVP complete** — all 9 phases signed off, M1 exit
-test passed live, pushed to GitHub with CI. **Not built yet:** M1.1, M2, M3, the required
-"extend with one tool" demo (parking lot) and Ship. Which of these come next, before the Sun 12:00
-deadline, is an open decision (see §7).
+**Current status (Sun 29 Nov):** **M1 MVP complete** — all 9 phases signed off, M1 exit
+test passed live, pushed to GitHub with CI. **Done since M1** (see §5a): Gmail intake over IMAP,
+clean-architecture refactor (merged to `main`, PRs #1 and #2), attachment downloads, pipeline
+timeline and chat layout, README for Ship. **In progress, not committed:** gate change T120 (LLM
+decides every email, keywords only a hint) and `--record-missing` replay mode with new recordings.
+**Not built yet:** M1.1, M2, M3, the required "extend with one tool" demo (parking lot) and the
+screen recording. Which of these come next, before the Sun 12:00 deadline, is an open decision
+(see §7).
 
 ---
 
@@ -74,6 +78,22 @@ Each milestone gets its own plan, split into phases. Each phase: plan → build 
 
 **Built beyond the first sketch:** per-field accuracy report (108/108 fields on the sample set, [accuracy-report.md](accuracy-report.md)); replay tests on recorded LLM responses (no API key); GitHub Actions CI; Message-ID dedupe in intake (listed under M1.1 below, already done). **Known open item:** the live test `test_review_chat_e2e` failed in the last full integration run, not yet diagnosed.
 
+### 5a. Done after M1 (not in the first plan)
+- **Gmail intake over IMAP** — built and pushed Sat 28 Nov (18700aa); live check passed, demo
+  sign-off pending. Plan: [phases/gmail-imap-intake.md](phases/gmail-imap-intake.md). Covers the
+  parking-lot item "IMAP polling for a real mailbox".
+- **Clean-architecture refactor** (domain → application → infrastructure → presentation,
+  repositories + unit of work, tests by layer with in-memory fakes) — steps 1–9 done Sat 28 Nov,
+  merged to `main` (PR #1, d478a3a). Plan: [phases/refactor-clean-architecture.md](phases/refactor-clean-architecture.md).
+- **UI additions** — attachment downloads (T119), pipeline timeline (stages across, events down),
+  live chat searches and chat layout (8a0cdd5, d65d68f).
+- **README for Ship** — architecture, how to run, Gmail setup, tests, accuracy, project layout
+  (8045861, 3f45d16; merged in PR #2). Decisions, limitations, roadmap and tool how-to were
+  drafted and then removed from the README (3f45d16).
+- **In progress, not committed (29 Nov):** gate change T120 — the LLM decides every email,
+  keywords are only a hint (code, tests, B39, T66 → superseded, architecture.md); replay tests
+  gain `--record-missing` plus new recordings for the six sample cases.
+
 ### M1.1 — Scale-out basics — not started
 Celery + RabbitMQ are already in the MVP (T30, T31). M1.1 adds: separate `gate` and `extraction` queues with their own worker counts (T46); Message-ID dedupe (R5) — **already built in M1** (intake skips a known Message-ID); burst test (R52).
 
@@ -90,13 +110,16 @@ Celery + RabbitMQ are already in the MVP (T30, T31). M1.1 adds: separate `gate` 
 - After a reviewer correction, re-run checks, agent, confidence and routing (R41a).
 - Mask IBANs / personal data in logs; per-case token and cost tracking.
 
-### Final — Ship — not started
+### Final — Ship — partly done
 README (architecture, decisions, trade-offs, limitations, roadmap), clean public GitHub repo, screen recording.
+**Status 29 Nov:** README written (architecture, how to run, tests, accuracy, layout; decisions /
+limitations / roadmap sections removed again in 3f45d16); repo on GitHub with CI. **Not done:**
+screen recording.
 
 ## 6. Parking lot (decide later)
 
 - "Extend with one tool" demo (VIES VAT validation or another tool) — **required by the assignment before recording**. **Not built yet** (status 28 Nov).
-- IMAP polling for a real mailbox, if time allows (intake code keeps "get raw email" separate from "process raw email", so this adds one fetcher).
+- ~~IMAP polling for a real mailbox~~ — **done Sat 28 Nov** (Gmail over IMAP, see §5a).
 - Drafted "missing information" email to supplier.
 - Other file types (e.g. DOCX), ISO certificate, compliance questionnaire.
 - **Sensitive data in images and scanned PDFs (R49b, TQ12):** M1 redacts only text content by regex (T71); bank details or personal data inside images/scans still reach LLM vision until this is built. Candidate home: M2 with hybrid OCR.
@@ -104,13 +127,16 @@ README (architecture, decisions, trade-offs, limitations, roadmap), clean public
 
 ## 7. Time budget (rough, to be checked at each milestone)
 
-| Milestone | Target finish | Actual (28 Nov) |
+| Milestone | Target finish | Actual (29 Nov) |
 |---|---|---|
 | M1 MVP | Fri 27 Nov, late night | ✅ Done Sat 28 Nov |
-| M1.1 Celery | Sat 28 Nov, morning | Not started |
+| Gmail intake (unplanned) | — | ✅ Done Sat 28 Nov |
+| Clean-architecture refactor (unplanned) | — | ✅ Done and merged Sat 28 Nov |
+| M1.1 Celery | Sat 28 Nov, morning | Not started (Message-ID dedupe already in M1) |
 | M2 Hybrid OCR | Sat 28 Nov, afternoon | Not started |
 | M3 Robustness | Sat 28 Nov, night | Not started |
-| Ship (README + recording) | Sun 29 Nov, before 12:00 | Not started (README partly written in Phase 9) |
+| Tool demo (required) | before recording | Not started |
+| Ship (README + recording) | Sun 29 Nov, before 12:00 | README done; recording not started |
 
 M1 overran its target by about a day. **Open decision:** which of the tool demo, M1.1, M2 and M3
 fit before Ship; the rule below says later milestones are cut, not Ship.

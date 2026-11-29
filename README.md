@@ -144,6 +144,14 @@ your `.env` says. Re-record after changing a prompt, schema or model (needs both
 uv run pytest -m integration tests/integration/test_pipeline_replay.py --record
 ```
 
+After a change to one prompt, `--record-missing` replays the existing responses and calls the
+API only for the calls that have no recording yet. It refuses a new call whose model in `.env`
+differs from the pinned one in `models.json`:
+
+```bash
+uv run pytest -m integration tests/integration/test_pipeline_replay.py --record-missing
+```
+
 ## Extraction accuracy
 
 The accuracy report compares every extracted field with the answer key

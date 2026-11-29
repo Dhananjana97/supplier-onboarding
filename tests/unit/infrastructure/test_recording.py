@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from onboarding.domain.interfaces.llm import ToolTurn
 from onboarding.infrastructure.llm.recording import (
+    PinMismatch,
     RecordingEmbedder,
     RecordingLLM,
     ReplayMiss,
@@ -55,7 +56,7 @@ def test_record_then_replay_without_the_provider(tmp_path):
 
 
 def test_replay_miss_says_how_to_re_record(tmp_path):
-    with pytest.raises(ReplayMiss, match="--record"):
+    with pytest.raises(ReplayMiss, match="--record-missing"):
         RecordingLLM(tmp_path, None).structured(
             "extract", [{"role": "user", "content": "new"}], Answer
         )
@@ -116,3 +117,76 @@ def test_replay_uses_the_pinned_models_not_the_settings(tmp_path):
     pinned_models(tmp_path, S("recorded"), record=True)
     pins = pinned_models(tmp_path, S("local-env"), record=False)
     assert pins["llm"]["extract"] == "recorded-extract" and pins["embedding_dimensions"] == 8
+
+
+class _Settings:
+    embedding_model, embedding_dimensions = "e-1", 8
+
+    def __init__(self, model):
+        self.model = model
+
+    def model_for(self, role):
+        return f"{self.model}-{role}"
+
+
+def test_record_missing_calls_the_provider_only_for_new_calls(tmp_path):
+    old = [{"role": "user", "content": "recorded before"}]
+    new = [{"role": "user", "content": "new prompt"}]
+    RecordingLLM(tmp_path, Inner()).structured("gate", old, Answer)
+    inner = Inner()
+    rec = RecordingLLM(tmp_path, inner, missing_only=True)
+    assert rec.structured("gate", old, Answer).value == "ok [IBAN_1]"
+    assert inner.calls == 0  # answered from the file
+    rec.structured("gate", new, Answer)
+    assert inner.calls == 1 and len(list(tmp_path.glob("*.json"))) == 2
+    assert RecordingLLM(tmp_path, None).structured("gate", new, Answer).value == "ok [IBAN_1]"
+
+
+def test_record_missing_embedder_reuses_existing_vectors(tmp_path):
+    class E:
+        dimensions = 3
+
+        def __init__(self):
+            self.calls = 0
+
+        def embed_query(self, text):
+            self.calls += 1
+            return [0.5, 0.5, 0.5]
+
+    RecordingEmbedder(tmp_path, E(), "m").embed_query("q")
+    inner = E()
+    rec = RecordingEmbedder(tmp_path, inner, "m", missing_only=True)
+    rec.embed_query("q")
+    assert inner.calls == 0
+    rec.embed_query("other")
+    assert inner.calls == 1
+
+
+def test_record_missing_keeps_the_pins(tmp_path):
+    with pytest.raises(ReplayMiss, match="--record first"):
+        pinned_models(tmp_path, _Settings("a"), record=True, missing_only=True)
+    pinned_models(tmp_path, _Settings("pinned"), record=True)
+    before = (tmp_path / "models.json").read_text()
+    pins = pinned_models(tmp_path, _Settings("other"), record=True, missing_only=True)
+    assert pins["llm"]["gate"] == "pinned-gate"  # LLM models are checked per call, not here
+    assert (tmp_path / "models.json").read_text() == before  # never rewritten
+    other_embedding = _Settings("pinned")
+    other_embedding.embedding_model = "e-2"
+    with pytest.raises(PinMismatch, match="embeddings"):
+        pinned_models(tmp_path, other_embedding, record=True, missing_only=True)
+
+
+def test_record_missing_refuses_a_new_call_on_another_model(tmp_path):
+    def pinned(role):
+        return "sonnet" if role == "extract" else "haiku"
+
+    def live(role):
+        return "haiku"
+
+    msgs = [{"role": "user", "content": "x"}]
+    rec = RecordingLLM(tmp_path, Inner(), pinned, missing_only=True, live_model_of=live)
+    rec.structured("gate", msgs, Answer)  # same model: recorded
+    with pytest.raises(PinMismatch, match="'extract'"):
+        rec.structured("extract", msgs, Answer)
+    RecordingLLM(tmp_path, Inner(), pinned).structured("extract", msgs, Answer)  # full record
+    assert rec.structured("extract", msgs, Answer).value  # now recorded: replayed, no check

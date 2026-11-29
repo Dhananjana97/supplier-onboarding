@@ -29,7 +29,7 @@ from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 from onboarding.infrastructure.llm.redacting import RedactingLLM
 from onboarding.infrastructure.storage import LocalStorage
-from tests.fakes import FakeEmbedder, FakeLLM
+from tests.fakes import FakeEmbedder, onboarding_llm
 from tests.integration.conftest import pipeline_kwargs
 from tests.integration.test_intake_flow import FakeDispatcher
 
@@ -121,7 +121,7 @@ def run(tmp_path, db_session, uow, uow_factory, search):
             processed_dir=tmp_path / "p", failed_dir=tmp_path / "f",
         ).email_id  # fmt: skip
         gate.process_email(
-            email_id, uow=uow, storage=storage, llm=FakeLLM(),
+            email_id, uow=uow, storage=storage, llm=onboarding_llm(),
             dispatcher=dispatcher, keywords=KEYWORDS, parse_email=parse_eml,
         )  # fmt: skip
         request_id = dispatcher.requests[0]

@@ -1,6 +1,6 @@
-# Gate keywords (P5, D-P3d). An email whose subject or body contains one of these (case-insensitive)
-# AND has at least one attachment is an onboarding request without asking the LLM.
-# Anything else goes to the LLM gate (onboarding / not onboarding / unsure).
+# Gate keywords (P5, D-P3d, T120). The ones found in an email's subject or body (case-insensitive)
+# are passed to the LLM gate as a hint only; the LLM decides every email
+# (onboarding / not onboarding / unsure). A keyword alone never makes an email an onboarding request.
 keywords:
   - onboarding
   - on-boarding

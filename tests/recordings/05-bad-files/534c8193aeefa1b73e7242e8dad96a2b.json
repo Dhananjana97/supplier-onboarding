@@ -1,0 +1,10 @@
+{
+ "image_call": false,
+ "kind": "structured",
+ "response": {
+  "decision": "onboarding",
+  "reason": "A prospective supplier sends a completed registration form, insurance certificate and bank letter to be registered as a supplier."
+ },
+ "role": "gate",
+ "schema": "LlmGateDecision"
+}

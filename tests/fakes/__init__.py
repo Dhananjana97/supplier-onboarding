@@ -7,8 +7,15 @@
 
 from tests.fakes.dispatcher import FakeDispatcher
 from tests.fakes.embedder import FakeEmbedder
-from tests.fakes.llm import FakeLLM
+from tests.fakes.llm import FakeLLM, onboarding_llm
 from tests.fakes.storage import MemoryStorage
 from tests.fakes.unit_of_work import InMemoryUnitOfWork
 
-__all__ = ["FakeDispatcher", "FakeEmbedder", "FakeLLM", "InMemoryUnitOfWork", "MemoryStorage"]
+__all__ = [
+    "FakeDispatcher",
+    "FakeEmbedder",
+    "FakeLLM",
+    "InMemoryUnitOfWork",
+    "MemoryStorage",
+    "onboarding_llm",
+]

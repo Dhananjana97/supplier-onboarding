@@ -43,16 +43,14 @@ def web(tmp_path, db_session, monkeypatch, uow_factory, search):
     monkeypatch.setattr(settings, "data_dir", str(tmp_path))
     storage = LocalStorage(settings.storage_dir)  # the same folder the web actions read
 
-    def drop(case_id: str, llm_answer: GateAnswer | None = None):
+    def drop(case_id: str, llm_answer: GateAnswer = GateAnswer.ONBOARDING):
         path = tmp_path / f"{case_id}.eml"
         shutil.copy(ROOT / "sample_data/emails" / f"{case_id}.eml", path)
         email_id = intake.intake_file(
             path, uow=SharedSessionUnitOfWork(db_session), storage=storage,
             dispatcher=dispatcher, parse_email=parse_eml, processed_dir=tmp_path / "processed", failed_dir=tmp_path / "failed",
         ).email_id  # fmt: skip
-        llm = FakeLLM()
-        if llm_answer:
-            llm.queue("gate", LlmGateDecision(decision=llm_answer, reason="LLM says so"))
+        llm = FakeLLM().queue("gate", LlmGateDecision(decision=llm_answer, reason="LLM says so"))
         gate.process_email(
             email_id,
             uow=SharedSessionUnitOfWork(db_session),
@@ -152,7 +150,7 @@ def test_stream_snapshot_renders_the_timeline(web):
     html = dependencies.templates.get_template("_timeline.html").render(
         stages=view_helpers.timeline(steps)
     )
-    assert "Intake" in html and "Is it an onboarding request?" in html and "rules" in html
+    assert "Intake" in html and "Is it an onboarding request?" in html and "llm" in html
 
 
 def test_case_page_shows_files_documents_fields_and_findings(web):

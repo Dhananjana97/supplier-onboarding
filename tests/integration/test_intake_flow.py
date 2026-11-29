@@ -135,12 +135,18 @@ def test_unreadable_file_gets_a_failed_row_and_goes_to_failed(env):
 # ── gate + request ──────────────────────────────────────────────────────────────
 
 
-def test_rules_gate_creates_request_with_attachment_rows(env):
+def _onboarding(env, reason="Supplier sends registration documents"):
+    env["llm"].queue("gate", LlmGateDecision(decision=GateAnswer.ONBOARDING, reason=reason))
+
+
+def test_onboarding_gate_creates_request_with_attachment_rows(env):
+    _onboarding(env)
     email_id = _intake(env, _drop(env, "05-bad-files")).email_id
     assert _gate(env, email_id) is EmailStatus.ONBOARDING
     email = env["session"].get(Email, email_id)
-    assert email.gate_method is GateMethod.RULES and "attachment" in email.status_reason
-    assert env["llm"].calls == []  # rules decided, no LLM call
+    assert email.gate_method is GateMethod.LLM
+    assert email.status_reason == "Supplier sends registration documents"
+    assert [c["role"] for c in env["llm"].calls] == ["gate"]  # wording + files still ask the LLM
 
     request = env["session"].scalar(
         select(OnboardingRequest).where(OnboardingRequest.email_id == email_id)
@@ -170,7 +176,7 @@ def test_rules_gate_creates_request_with_attachment_rows(env):
         (GateAnswer.UNSURE, EmailStatus.FLAGGED),
     ],
 )
-def test_llm_gate_decides_when_rules_are_unclear(env, answer, status):
+def test_llm_gate_can_turn_an_email_down(env, answer, status):
     env["llm"].queue("gate", LlmGateDecision(decision=answer, reason="Sales pitch"))
     email_id = _intake(env, _drop(env, "04-not-onboarding")).email_id
     assert _gate(env, email_id) is status
@@ -186,7 +192,27 @@ def test_llm_gate_decides_when_rules_are_unclear(env, answer, status):
     assert env["dispatcher"].requests == []
 
 
+def test_onboarding_wording_with_attachments_can_still_be_not_onboarding(env):
+    """A keyword is only a hint (T66 revised 29 Nov): the LLM can turn the email down."""
+    env["llm"].queue(
+        "gate", LlmGateDecision(decision=GateAnswer.NOT_ONBOARDING, reason="Staff onboarding")
+    )
+    email_id = _intake(env, _drop(env, "05-bad-files")).email_id  # wording + 5 attachments
+    assert _gate(env, email_id) is EmailStatus.NOT_ONBOARDING
+    assert (
+        "Onboarding keywords found: 'onboarding'" in env["llm"].calls[0]["messages"][0]["content"]
+    )
+    assert (
+        env["session"].scalar(
+            select(OnboardingRequest).where(OnboardingRequest.email_id == email_id)
+        )
+        is None
+    )
+    assert env["dispatcher"].requests == []
+
+
 def test_gate_runs_once_per_email(env):
+    _onboarding(env)
     email_id = _intake(env, _drop(env, "01-clean-it-services")).email_id
     _gate(env, email_id)
     assert _gate(env, email_id) is None  # redelivered message: no second request
@@ -203,6 +229,7 @@ def test_llm_failure_marks_the_email_failed(env):
 
 
 def test_request_is_claimed_once(env):
+    _onboarding(env)
     email_id = _intake(env, _drop(env, "06-merged-pdf")).email_id
     _gate(env, email_id)
     request_id = env["dispatcher"].requests[0]

@@ -168,7 +168,7 @@ flowchart LR
 | **intake** (watcher) | Watches `data/inbox/`; parses each new `.eml`; skips a known Message-ID; saves the email row and the raw file; moves the file to `processed/` or `failed/`; sends `process_email` | M1 |
 | **app** (FastAPI) | UI pages (queues dashboard, inbox with filters, live view with four-stage timeline, two-column case page with confidence ledger and agent panel, system page), officer actions (approve / correct / reject, mark flagged email), SSE live view, case chat | M1 |
 | **RabbitMQ** | Durable task queue for Celery (`acks_late`) | M1 |
-| **worker** (Celery) | `process_email`: gate (keyword rules, else LLM) → request + attachments. `process_request`: read → classify → group → extract → assemble → 8 checks → duplicate and bank-change detection in code → agent → confidence → routing. Every step written to the steps table | M1 |
+| **worker** (Celery) | `process_email`: gate (LLM, keywords as a hint) → request + attachments. `process_request`: read → classify → group → extract → assemble → 8 checks → duplicate and bank-change detection in code → agent → confidence → routing. Every step written to the steps table | M1 |
 | **Postgres + pgvector** | Single source of truth, plus vectors for policy sections and supplier records | M1 |
 | **File volume** | Raw `.eml`, original attachments, rendered page images (for vision and evidence) | M1 |
 | **kb-load** (one-shot Compose service) | At start-up: migrate, split the policy into sections, load the supplier list (stable ids, T104), embed both, store in pgvector | M1 |

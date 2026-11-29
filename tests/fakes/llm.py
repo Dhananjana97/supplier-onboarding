@@ -49,3 +49,12 @@ class FakeLLM:
                 f"FakeLLM: queued reply is {type(reply).__name__}, expected {schema.__name__}"
             )
         return reply
+
+
+def onboarding_llm() -> FakeLLM:
+    """A FakeLLM whose gate answers "onboarding" once, for tests that start from an onboarding email."""
+    from onboarding.domain.rules.intake.gate import GateAnswer, LlmGateDecision
+
+    return FakeLLM().queue(
+        "gate", LlmGateDecision(decision=GateAnswer.ONBOARDING, reason="Registration documents")
+    )

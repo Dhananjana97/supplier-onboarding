@@ -1,11 +1,11 @@
-"""Gate keyword rules and the gate answer → email status mapping (D-P3d)."""
+"""Gate keyword hint and the gate answer → email status mapping (D-P3d, T66 revised 29 Nov)."""
 
 from pathlib import Path
 
 import pytest
 import yaml
 
-from onboarding.domain.rules.intake.gate import GateAnswer, apply_rules, email_status_for
+from onboarding.domain.rules.intake.gate import GateAnswer, email_status_for, keyword_hits
 from onboarding.infrastructure.eml_reader import parse_eml
 from onboarding.infrastructure.gate_config import load_keywords
 
@@ -26,27 +26,32 @@ def _eml(case_id: str) -> bytes:
 
 
 @pytest.mark.parametrize(
-    ("subject", "body", "attachments", "onboarding"),
+    ("subject", "body", "hits"),
     [
-        ("Supplier onboarding - Hollandia", "", 3, True),
-        ("Hello", "Please find our registration form attached", 1, True),
-        ("Supplier onboarding", "", 0, False),  # wording but nothing attached → LLM (D-P3f)
-        ("Quarterly offer", "Book a demo", 2, False),  # attachments but no wording → LLM
-        ("Grow your leads", "Book a demo", 0, False),
+        ("Supplier ONBOARDING - Hollandia", "", ["onboarding"]),
+        (
+            "Hello",
+            "Please find our registration form attached",
+            ["registration form", "registration"],
+        ),
+        ("Your webinar registration", "Agenda attached", ["registration"]),  # LLM must still judge
+        ("Grow your leads", "Book a demo", []),
+        (None, None, []),
     ],
 )
-def test_one_rule_wording_and_attachment(subject, body, attachments, onboarding):
-    assert apply_rules(subject, body, attachments, KEYWORDS).onboarding is onboarding
+def test_keyword_hits_case_insensitive_in_config_order(subject, body, hits):
+    assert keyword_hits(subject, body, KEYWORDS) == hits
 
 
 @pytest.mark.parametrize("case_id", list(ANSWERS))
-def test_rules_on_the_sample_emails(case_id):
+def test_keyword_hits_on_the_sample_emails(case_id):
     parsed = parse_eml(_eml(case_id))
-    result = apply_rules(parsed.subject, parsed.body_text, len(parsed.attachments), KEYWORDS)
-    # every onboarding sample is caught by the rule; case 4 goes to the LLM
-    assert result.onboarding is (ANSWERS[case_id]["email_status"] == "onboarding")
+    hits = keyword_hits(parsed.subject, parsed.body_text, KEYWORDS)
+    # every onboarding sample carries onboarding wording; the sales pitch (case 4) has none
+    assert bool(hits) is (ANSWERS[case_id]["email_status"] == "onboarding")
 
 
 def test_gate_answer_maps_to_email_status():
+    assert email_status_for(GateAnswer.ONBOARDING) == "onboarding"
     assert email_status_for(GateAnswer.UNSURE) == "flagged"
     assert email_status_for(GateAnswer.NOT_ONBOARDING) == "not_onboarding"

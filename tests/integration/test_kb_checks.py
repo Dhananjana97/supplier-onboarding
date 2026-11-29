@@ -187,7 +187,7 @@ def _process(db_session, tmp_path, case_id, llm_cls):
     from onboarding.infrastructure.gate_config import load_keywords
     from onboarding.infrastructure.llm.redacting import RedactingLLM
     from onboarding.infrastructure.storage import LocalStorage
-    from tests.fakes import FakeLLM
+    from tests.fakes import onboarding_llm
     from tests.integration.test_intake_flow import FakeDispatcher
 
     storage, dispatcher = LocalStorage(tmp_path / "files"), FakeDispatcher()
@@ -201,7 +201,7 @@ def _process(db_session, tmp_path, case_id, llm_cls):
         processed_dir=tmp_path / "p", failed_dir=tmp_path / "f",
     ).email_id  # fmt: skip
     gate.process_email(
-        email_id, uow=_uow(db_session), storage=storage, llm=FakeLLM(), dispatcher=dispatcher,
+        email_id, uow=_uow(db_session), storage=storage, llm=onboarding_llm(), dispatcher=dispatcher,
         keywords=load_keywords(ROOT / "config/gate.yaml"), parse_email=parse_eml,
     )  # fmt: skip
     conn = db_session.connection()

@@ -73,6 +73,7 @@ def test_inbox_lists_emails_with_status_and_request(web):
     web["drop"]("04-not-onboarding", GateAnswer.NOT_ONBOARDING)
     page = web["client"].get("/inbox")
     assert page.status_code == 200 and 'hx-trigger="every 2s"' in page.text
+    assert "New emails from the Gmail mailbox or <code>data/inbox/</code>" in page.text
     rows = web["client"].get("/inbox/rows").text
     assert "Onboarding documents - Lumen Data Systems B.V." in rows
     assert "Not onboarding" in rows and "LLM says so" in rows
@@ -192,6 +193,8 @@ def test_dashboard_inbox_filters_and_nav_counts(web):
     assert dash.status_code == 200 and "Fast-track" in dash.text and "High risk" in dash.text
     flagged = client.get("/inbox/rows?status=flagged").text
     assert "Grow your B2B leads" in flagged and "Lumen" not in flagged
+    empty = client.get("/inbox/rows?status=failed").text  # nothing failed in this test
+    assert "Send one to the Gmail mailbox, copy an .eml file into data/inbox/" in empty
     pending = client.get("/inbox/rows?queue=pending").text  # not a filter value → ignored
     assert "Lumen" in pending
     counts = client.get("/nav/counts").text

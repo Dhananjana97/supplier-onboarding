@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <h1>Inbox</h1>
-  <span class="muted">Copy <code>.eml</code> files into <code>data/inbox/</code>; new emails appear here within seconds.</span>
+  <span class="muted">New emails from the Gmail mailbox or <code>data/inbox/</code> appear here within seconds.</span>
 </div>
 {% set qs = ('status=' ~ status if status else '') ~ ('&' if status and queue else '') ~ ('queue=' ~ queue if queue else '') %}
 <nav class="filters" aria-label="Filter by email status">

@@ -9,5 +9,5 @@
   <td>{% if r.request_status %}<a href="/requests/{{ r.request_id }}">{{ badge(r.request_status) }}</a>{% if r.confidence is not none %} <span class="muted small">{{ r.confidence }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
 </tr>
 {% else %}
-<tr><td colspan="5" class="muted">No emails match. Drop an .eml file into data/inbox/ or clear the filters.</td></tr>
+<tr><td colspan="5" class="muted">No emails match. Send one to the Gmail mailbox, copy an .eml file into data/inbox/, or clear the filters.</td></tr>
 {% endfor %}

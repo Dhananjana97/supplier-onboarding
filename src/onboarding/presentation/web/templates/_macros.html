@@ -1,6 +1,6 @@
 {# Shared bits (P3): icons from the sprite (D-P8g) and status badges coloured from tokens (P2). #}
 {% macro icon(name, label=none) -%}
-<svg class="icon" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}><use href="/static/icons.svg#i-{{ name }}"></use></svg>
+<svg class="icon" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %}><use href="{{ asset_url('icons.svg') }}#i-{{ name }}"></use></svg>
 {%- endmacro %}
 
 {% macro badge(value, text=none) -%}

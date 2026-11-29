@@ -30,10 +30,35 @@ def test_no_inline_styles_and_every_page_uses_the_shell():
 
 def test_base_links_the_stylesheet_and_vendored_htmx():
     base = (TEMPLATES / "base.html").read_text()
-    assert "/static/app.css" in base and "/static/htmx.min.js" in base and "unpkg" not in base
+    assert "asset_url('app.css')" in base and "asset_url('htmx.min.js')" in base and "unpkg" not in base
     assert (WEB / "static" / "htmx.min.js").stat().st_size > 40_000
     sprite = (WEB / "static" / "icons.svg").read_text()
     assert "Lucide" in sprite and 'id="i-search"' in sprite
+
+
+def test_static_urls_carry_a_content_version(tmp_path, monkeypatch):
+    from onboarding.presentation.web import dependencies
+
+    monkeypatch.setattr(dependencies, "STATIC_DIR", tmp_path)
+    (tmp_path / "app.css").write_text("body { color: red; }")
+    first = dependencies.asset_url("app.css")
+    assert re.fullmatch(r"/static/app\.css\?v=[0-9a-f]{10}", first)
+    assert dependencies.asset_url("app.css") == first  # same file, same URL
+    (tmp_path / "app.css").write_text("body { color: blue; }")
+    assert dependencies.asset_url("app.css") != first  # changed file, new URL
+
+
+def test_pages_link_versioned_css_scripts_and_icons():
+    html = templates.get_template("base.html").render(nav="inbox")
+    assert re.search(r'href="/static/app\.css\?v=[0-9a-f]{10}"', html)
+    assert re.search(r'src="/static/htmx\.min\.js\?v=[0-9a-f]{10}"', html)
+    assert re.search(r'href="/static/icons\.svg\?v=[0-9a-f]{10}#i-inbox"', html)
+
+
+def test_pipeline_stays_horizontal_and_scrolls_sideways_when_narrow():
+    stepper = re.search(r"\.stepper \{[^}]*\}", CSS).group(0)
+    assert "repeat(4, minmax(220px, 1fr))" in stepper and "overflow-x: auto" in stepper
+    assert CSS.count(".stepper {") == 1  # no narrow-screen rule stacks the stages
 
 
 # ── contrast (WCAG AA, P4) ──────────────────────────────────────────────────────
